@@ -6,7 +6,7 @@ defmodule OpenSbc.Directory.Infrastructure.EctoHomeReader do
   import Ecto.Query
 
   alias OpenSbc.Community.Infrastructure.UpdateRecord
-  alias OpenSbc.Directory.Infrastructure.{DirectoryEntryQuery, SandboxRecord}
+  alias OpenSbc.Directory.Infrastructure.{DirectoryEntryQuery, SandboxRecord, ScreenshotRecord}
   alias OpenSbc.Media.Infrastructure.MediaRecord
   alias OpenSbc.Repo
   alias OpenSbc.Reviews.Infrastructure.ReviewRecord
@@ -44,6 +44,39 @@ defmodule OpenSbc.Directory.Infrastructure.EctoHomeReader do
     |> where([sandbox: s], s.notice == "featured")
     |> DirectoryEntryQuery.order_by_reviews()
     |> DirectoryEntryQuery.entries(row_limit)
+  end
+
+  @impl true
+  def featured_imagery(row_limit) do
+    featured =
+      from(s in SandboxRecord,
+        where: s.published and s.notice == "featured" and is_nil(s.shut_down_on),
+        select: s.id
+      )
+
+    banners =
+      from(s in SandboxRecord,
+        join: m in MediaRecord,
+        on: m.id == s.banner_media_id,
+        where: s.id in subquery(featured),
+        order_by: [asc: s.id],
+        select: coalesce(m.display_file, m.original_file)
+      )
+      |> Repo.all()
+
+    screenshots =
+      from(shot in ScreenshotRecord,
+        join: m in MediaRecord,
+        on: m.id == shot.media_id,
+        where: shot.sandbox_id in subquery(featured),
+        order_by: [asc: shot.position, asc: shot.sandbox_id, asc: shot.id],
+        select: coalesce(m.display_file, m.original_file)
+      )
+      |> Repo.all()
+
+    (banners ++ screenshots)
+    |> Enum.uniq()
+    |> Enum.take(row_limit)
   end
 
   @impl true

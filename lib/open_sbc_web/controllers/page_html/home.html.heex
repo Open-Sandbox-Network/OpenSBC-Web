@@ -1,4 +1,16 @@
 <section class="home-hero">
+  <div
+    :if={@home.backdrop != []}
+    class={["home-hero__backdrop", length(@home.backdrop) == 1 && "home-hero__backdrop--still"]}
+    aria-hidden="true"
+  >
+    <img
+      :for={file <- backdrop_slots(@home.backdrop)}
+      src={OpenSbcWeb.MediaUrls.url(file)}
+      alt=""
+      decoding="async"
+    />
+  </div>
   <div class={["container home-hero__inner", @home.mosaic != [] && "home-hero__inner--mosaic"]}>
     <div class="home-hero__copy stack stack--loose">
       <h1 class="home-hero__title">Find a sandbox to call home.</h1>

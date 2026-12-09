@@ -5,6 +5,7 @@ defmodule OpenSbc.Directory.Application.ShowHome do
   alias OpenSbc.Directory.Domain.HomeSnapshot
 
   @mosaic_size 12
+  @backdrop_size 4
   @featured_size 6
   @highest_rated_size 6
   @minimum_ratings 3
@@ -18,6 +19,7 @@ defmodule OpenSbc.Directory.Application.ShowHome do
     {:ok,
      %HomeSnapshot{
        mosaic: reader.icon_mosaic(@mosaic_size),
+       backdrop: reader.featured_imagery(@backdrop_size),
        sandbox_count: totals.sandboxes,
        review_count: totals.reviews,
        featured: reader.featured(@featured_size),

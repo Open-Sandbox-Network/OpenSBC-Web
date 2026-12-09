@@ -4,6 +4,7 @@ defmodule OpenSbc.Directory.Domain.HomeSnapshot do
   alias OpenSbc.Directory.Domain.DirectoryEntry
 
   defstruct mosaic: [],
+            backdrop: [],
             featured: [],
             highest_rated: [],
             latest_updates: [],
@@ -21,6 +22,7 @@ defmodule OpenSbc.Directory.Domain.HomeSnapshot do
 
   @type t :: %__MODULE__{
           mosaic: [DirectoryEntry.t()],
+          backdrop: [String.t()],
           featured: [DirectoryEntry.t()],
           highest_rated: [DirectoryEntry.t()],
           latest_updates: [update()],
