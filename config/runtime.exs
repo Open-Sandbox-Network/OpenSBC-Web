@@ -9,7 +9,7 @@ config :open_sbc, OpenSbcWeb.Endpoint,
 
 config :open_sbc, :community,
   discord_url: "https://discord.gg/EZUAwm5sY8",
-  source_url: "https://codeberg.org/OpenSBC"
+  source_url: "https://git.open-sbc.org/"
 
 config :open_sbc, :public_url, "http://localhost:4000"
 
