@@ -7,6 +7,7 @@
 @import "./components/controls.css" layer(components);
 @import "./components/content.css" layer(components);
 @import "./components/feedback.css" layer(components);
+@import "./components/monitoring.css" layer(components);
 @import "./pages/site.css" layer(pages);
 @import "./pages/sandbox.css" layer(pages);
 @import "./pages/directory.css" layer(pages);

@@ -11,6 +11,36 @@ defmodule OpenSbcWeb.EmbedHTML do
 
   embed_templates "embed_html/*"
 
+  @badge_label_width 58
+  @badge_states %{
+    up: {"up", 34, "#1d7a4d"},
+    down: {"down", 46, "#b02e2e"},
+    unknown: {"unknown", 64, "#6b6f76"}
+  }
+
+  @spec status_badge(:up | :down | :unknown) :: String.t()
+  def status_badge(state) do
+    {value, value_width, colour} = Map.get(@badge_states, state, @badge_states.unknown)
+    width = @badge_label_width + value_width
+    label_x = div(@badge_label_width, 2)
+    value_x = @badge_label_width + div(value_width, 2)
+
+    """
+    <svg xmlns="http://www.w3.org/2000/svg" width="#{width}" height="20" role="img" aria-label="website: #{value}">\
+    <title>website: #{value}</title>\
+    <clipPath id="r"><rect width="#{width}" height="20" rx="4"/></clipPath>\
+    <g clip-path="url(#r)">\
+    <rect width="#{@badge_label_width}" height="20" fill="#2f343b"/>\
+    <rect x="#{@badge_label_width}" width="#{value_width}" height="20" fill="#{colour}"/>\
+    </g>\
+    <g fill="#fff" text-anchor="middle" font-family="Manrope,Segoe UI,Helvetica,Arial,sans-serif" font-size="11" font-weight="600">\
+    <text x="#{label_x}" y="14">website</text>\
+    <text x="#{value_x}" y="14">#{value}</text>\
+    </g>\
+    </svg>\
+    """
+  end
+
   attr :title, :string, required: true
   attr :palette, :string, required: true
   slot :inner_block, required: true

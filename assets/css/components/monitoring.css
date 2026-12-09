@@ -1,0 +1,88 @@
+.site-status__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.site-status__state {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-ink-subtle);
+  color: var(--color-on-accent);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-strong);
+  line-height: 1.5;
+}
+
+.site-status__state--up {
+  background: var(--color-positive);
+}
+
+.site-status__state--down {
+  background: var(--color-danger);
+}
+
+.site-status__uptime {
+  font-size: var(--text-sm);
+}
+
+.site-status__subtitle {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+}
+
+.site-status__outages {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.site-status__outages li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.uptime-strip {
+  display: grid;
+  grid-template-columns: repeat(90, minmax(0, 1fr));
+  gap: 1px;
+  block-size: 1.75rem;
+  list-style: none;
+}
+
+.uptime-strip__day {
+  border-radius: 1px;
+  background: var(--color-line);
+}
+
+.uptime-strip__day--up {
+  background: var(--color-positive);
+}
+
+.uptime-strip__day--partial {
+  background: var(--color-warning);
+}
+
+.uptime-strip__day--down {
+  background: var(--color-danger);
+}
+
+.site-marker {
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  flex: none;
+  border-radius: var(--radius-full);
+}
+
+.site-marker--up {
+  background: var(--color-positive);
+}
+
+.site-marker--down {
+  background: var(--color-danger);
+}

@@ -6,6 +6,7 @@ defmodule OpenSbcWeb.SandboxController do
   alias OpenSbc.Community.Application.Comments.ListSandboxComments
   alias OpenSbc.Directory.Application.{FetchSandboxOverview, FetchSandboxSummary}
   alias OpenSbc.Directory.Domain.SandboxSummary
+  alias OpenSbc.Monitoring.Application.FetchSiteStatus
   alias OpenSbcWeb.MediaUrls
 
   def show(conn, %{"slug" => slug} = params) do
@@ -36,12 +37,18 @@ defmodule OpenSbcWeb.SandboxController do
       sandbox: sandbox,
       overview: overview,
       comments: comments,
+      site_status: site_status(sandbox),
       comment_form: Keyword.get_lazy(options, :comment_form, fn -> form_for(%{}, "comment") end),
       comment_error: Keyword.get(options, :comment_error),
       source_link_form:
         Keyword.get_lazy(options, :source_link_form, fn -> form_for(%{}, "source_link") end)
     )
   end
+
+  defp site_status(%SandboxSummary{website_url: url} = sandbox) when is_binary(url) and url != "",
+    do: FetchSiteStatus.call(sandbox.id, Date.utc_today())
+
+  defp site_status(%SandboxSummary{}), do: nil
 
   defp page_description(%SandboxSummary{description: description, name: name})
        when is_binary(description) do

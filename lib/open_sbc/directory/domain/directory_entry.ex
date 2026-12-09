@@ -11,6 +11,7 @@ defmodule OpenSbc.Directory.Domain.DirectoryEntry do
     :average_rating,
     :access_stage,
     :dimension,
+    :site_state,
     rating_count: 0,
     review_count: 0,
     verified: false,
@@ -29,6 +30,7 @@ defmodule OpenSbc.Directory.Domain.DirectoryEntry do
           rating_count: non_neg_integer(),
           review_count: non_neg_integer(),
           verified: boolean(),
-          featured: boolean()
+          featured: boolean(),
+          site_state: :up | :down | nil
         }
 end

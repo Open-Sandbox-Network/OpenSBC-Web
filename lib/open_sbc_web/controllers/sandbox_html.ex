@@ -4,6 +4,7 @@ defmodule OpenSbcWeb.SandboxHTML do
   use OpenSbcWeb, :html
 
   import OpenSbcWeb.DirectoryComponents
+  import OpenSbcWeb.MonitoringComponents
 
   alias OpenSbc.Directory.Domain.{CommentRules, SandboxOverview, SandboxSummary, SourceLinkRules}
 

@@ -4,6 +4,7 @@ defmodule OpenSbcWeb.ManageHTML do
   use OpenSbcWeb, :html
 
   import OpenSbcWeb.ManageComponents
+  import OpenSbcWeb.MonitoringComponents, only: [state_label: 1, percentage: 1]
 
   alias OpenSbc.Directory.Domain.SandboxSummary
   alias OpenSbcWeb.MediaUrls
@@ -20,6 +21,11 @@ defmodule OpenSbcWeb.ManageHTML do
       |> Phoenix.HTML.safe_to_string()
 
     ~s(<iframe src="#{source}" title="#{title}" width="100%" height="420" style="border:0" loading="lazy"></iframe>)
+  end
+
+  @spec status_badge_snippet(SandboxSummary.t()) :: String.t()
+  def status_badge_snippet(%SandboxSummary{} = sandbox) do
+    ~s(<a href="#{url(~p"/sandboxes/#{sandbox.slug}")}"><img src="#{url(~p"/embed/status/#{sandbox.id}")}" alt="Website status on the OpenSBC Index" height="20"></a>)
   end
 
   @spec rating(SandboxSummary.t()) :: String.t()

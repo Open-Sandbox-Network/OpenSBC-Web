@@ -19,7 +19,10 @@ defmodule OpenSbc.Application do
 
   defp scheduled_work do
     if Application.get_env(:open_sbc, :scheduled_work, true),
-      do: [OpenSbc.Verification.Infrastructure.RecheckScheduler],
+      do: [
+        OpenSbc.Verification.Infrastructure.RecheckScheduler,
+        OpenSbc.Monitoring.Infrastructure.MonitorScheduler
+      ],
       else: []
   end
 

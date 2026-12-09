@@ -6,6 +6,7 @@ defmodule OpenSbc.Directory.Infrastructure.DirectoryEntryQuery do
   alias OpenSbc.Directory.Domain.DirectoryEntry
   alias OpenSbc.Directory.Infrastructure.SandboxRecord
   alias OpenSbc.Media.Infrastructure.MediaRecord
+  alias OpenSbc.Monitoring.Infrastructure.SiteMonitorRecord
   alias OpenSbc.Reviews.Infrastructure.ReviewRecord
   alias OpenSbc.Verification.Infrastructure.VerificationRecord
 
@@ -24,28 +25,35 @@ defmodule OpenSbc.Directory.Infrastructure.DirectoryEntryQuery do
       on: icon.id == s.icon_media_id,
       left_join: verification in VerificationRecord,
       as: :verification,
-      on: verification.sandbox_id == s.id and verification.status == "verified"
+      on: verification.sandbox_id == s.id and verification.status == "verified",
+      left_join: monitor in SiteMonitorRecord,
+      as: :monitor,
+      on: monitor.sandbox_id == s.id and monitor.url == s.website_url
   end
 
   @spec entries(Ecto.Query.t(), pos_integer()) :: [DirectoryEntry.t()]
   def entries(query, row_limit) do
     query
     |> limit(^row_limit)
-    |> select([sandbox: s, stats: stats, icon: icon, verification: verification], %{
-      id: s.id,
-      slug: s.slug,
-      name: s.name,
-      description: fragment("substr(?, 1, ?)", s.description, ^@description_length),
-      icon_file: coalesce(icon.display_file, icon.original_file),
-      average_rating: stats.average,
-      rating_count: coalesce(stats.rating_count, 0),
-      review_count: coalesce(stats.review_count, 0),
-      access_stage: s.access_stage,
-      dimension: s.dimension,
-      notice: s.notice,
-      website_url: s.website_url,
-      verification_domain: verification.domain
-    })
+    |> select(
+      [sandbox: s, stats: stats, icon: icon, verification: verification, monitor: monitor],
+      %{
+        id: s.id,
+        slug: s.slug,
+        name: s.name,
+        description: fragment("substr(?, 1, ?)", s.description, ^@description_length),
+        icon_file: coalesce(icon.display_file, icon.original_file),
+        average_rating: stats.average,
+        rating_count: coalesce(stats.rating_count, 0),
+        review_count: coalesce(stats.review_count, 0),
+        access_stage: s.access_stage,
+        dimension: s.dimension,
+        notice: s.notice,
+        website_url: s.website_url,
+        verification_domain: verification.domain,
+        site_state: monitor.state
+      }
+    )
     |> OpenSbc.Repo.all()
     |> Enum.map(&to_entry/1)
   end
@@ -96,9 +104,14 @@ defmodule OpenSbc.Directory.Infrastructure.DirectoryEntryQuery do
       dimension: row.dimension,
       verified:
         OpenSbc.Verification.Domain.Host.verifies?(row.website_url, row.verification_domain),
-      featured: row.notice == "featured"
+      featured: row.notice == "featured",
+      site_state: site_state(row.site_state)
     }
   end
+
+  defp site_state("up"), do: :up
+  defp site_state("down"), do: :down
+  defp site_state(_state), do: nil
 
   defp average(nil), do: nil
   defp average(value) when is_number(value), do: value * 1.0

@@ -63,6 +63,10 @@ defmodule OpenSbcWeb.Router do
     get "/reviews/:sandbox_id", EmbedController, :reviews
   end
 
+  scope "/embed", OpenSbcWeb do
+    get "/status/:sandbox_id", EmbedController, :status
+  end
+
   scope "/", OpenSbcWeb do
     pipe_through [:browser, :live_page]
 
@@ -237,6 +241,7 @@ defmodule OpenSbcWeb.Router do
     put "/manage/:slug", ListingController, :update
     post "/manage/:slug/screenshots", ListingController, :add_screenshot
     delete "/manage/:slug/screenshots/:id", ListingController, :remove_screenshot
+    put "/manage/:slug/monitoring", ManageController, :update_monitoring
     get "/manage/:slug/verification", VerificationController, :show
     post "/manage/:slug/verification/check", VerificationController, :check
   end

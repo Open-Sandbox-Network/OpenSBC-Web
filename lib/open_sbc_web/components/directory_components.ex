@@ -3,6 +3,8 @@ defmodule OpenSbcWeb.DirectoryComponents do
 
   use OpenSbcWeb, :html
 
+  import OpenSbcWeb.MonitoringComponents, only: [site_state_marker: 1]
+
   alias OpenSbc.Directory.Domain.{DirectoryEntry, DirectoryQuery}
   alias OpenSbcWeb.MediaUrls
 
@@ -38,6 +40,7 @@ defmodule OpenSbcWeb.DirectoryComponents do
           <a class="directory-row__name card__link" href={~p"/sandboxes/#{@entry.slug}"}>
             {@entry.name}
           </a>
+          <.site_state_marker state={@entry.site_state} />
           <.badge :if={@entry.verified} tone="accent">
             <.icon name="shield" class="icon--small" /> Verified
           </.badge>

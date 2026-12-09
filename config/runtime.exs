@@ -11,6 +11,8 @@ config :open_sbc, :community,
   discord_url: "https://discord.gg/EZUAwm5sY8",
   source_url: "https://codeberg.org/OpenSBC"
 
+config :open_sbc, :public_url, "http://localhost:4000"
+
 config :open_sbc, :discord,
   client_id: System.get_env("DISCORD_CLIENT_ID"),
   client_secret: System.get_env("DISCORD_CLIENT_SECRET")
@@ -118,6 +120,9 @@ config :open_sbc, :adapters, %{
     OpenSbc.Technologies.Infrastructure.EctoUsageReader,
   OpenSbc.Verification.Application.Admin.AdminVerificationRepository =>
     OpenSbc.Verification.Infrastructure.Admin.EctoAdminVerificationRepository,
+  OpenSbc.Monitoring.Application.MonitorRepository =>
+    OpenSbc.Monitoring.Infrastructure.EctoMonitorRepository,
+  OpenSbc.Monitoring.Application.SiteProber => OpenSbc.Monitoring.Infrastructure.MintSiteProber,
   OpenSbc.Verification.Application.DnsResolver =>
     OpenSbc.Verification.Infrastructure.InetDnsResolver,
   OpenSbc.Verification.Application.HttpFetcher =>
@@ -163,6 +168,8 @@ if config_env() == :prod do
   config :open_sbc, :media_path, required_env.("MEDIA_PATH")
 
   host = required_env.("PHX_HOST")
+
+  config :open_sbc, :public_url, "https://" <> host
 
   config :open_sbc, OpenSbcWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],

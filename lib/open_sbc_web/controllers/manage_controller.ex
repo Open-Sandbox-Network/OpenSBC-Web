@@ -3,6 +3,7 @@ defmodule OpenSbcWeb.ManageController do
 
   alias OpenSbc.Directory.Application.Listings.{ShowManageOverview, ShowOwnerDashboard}
   alias OpenSbc.Directory.Domain.RecordId
+  alias OpenSbc.Monitoring.Application.{FetchSiteStatus, SetDowntimeAlerts}
 
   def index(conn, params) do
     render_overview(conn, claim_slug(params), form_for(%{}, "claim"))
@@ -13,7 +14,7 @@ defmodule OpenSbcWeb.ManageController do
       {:ok, dashboard} ->
         conn
         |> put_page(page_title: "Manage #{dashboard.sandbox.name}")
-        |> render(:show, dashboard: dashboard)
+        |> render(:show, dashboard: dashboard, site_status: site_status(dashboard.sandbox))
 
       {:error, :forbidden} ->
         forbidden(conn)
@@ -22,6 +23,36 @@ defmodule OpenSbcWeb.ManageController do
         redirect_legacy_id(conn, slug)
     end
   end
+
+  def update_monitoring(conn, %{"slug" => slug} = params) do
+    enabled = params["alerts"] == "on"
+
+    case SetDowntimeAlerts.call(conn.assigns.viewer, slug, enabled) do
+      {:ok, slug} ->
+        conn
+        |> put_flash(:info, alerts_notice(enabled))
+        |> redirect(to: ~p"/manage/#{slug}")
+
+      {:error, :no_website} ->
+        conn
+        |> put_flash(:error, "Add a website to your listing before turning on downtime emails.")
+        |> redirect(to: ~p"/manage/#{slug}")
+
+      {:error, :forbidden} ->
+        forbidden(conn)
+
+      {:error, :not_found} ->
+        not_found(conn)
+    end
+  end
+
+  defp alerts_notice(true), do: "We will email you when your website goes down."
+  defp alerts_notice(false), do: "Downtime emails are off."
+
+  defp site_status(%{website_url: url} = sandbox) when is_binary(url) and url != "",
+    do: FetchSiteStatus.call(sandbox.id, Date.utc_today())
+
+  defp site_status(_sandbox), do: nil
 
   def render_overview(conn, claim_slug, claim_form, options \\ []) do
     {:ok, overview} = ShowManageOverview.call(conn.assigns.viewer, claim_slug)
