@@ -17,6 +17,7 @@ defmodule OpenSbc.Records.Application.RecordRepository do
   @callback list(filters()) :: [Entry.t()]
   @callback get(pos_integer()) :: Entry.t() | nil
   @callback chain(pos_integer()) :: [Entry.t()]
+  @callback head(pos_integer()) :: head()
   @callback sandbox_by_slug(String.t()) :: sandbox() | nil
 
   def impl, do: OpenSbc.Adapters.of(__MODULE__)

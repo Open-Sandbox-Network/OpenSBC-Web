@@ -127,6 +127,10 @@ config :open_sbc, :adapters, %{
   OpenSbc.Monitoring.Application.MonitorRepository =>
     OpenSbc.Monitoring.Infrastructure.EctoMonitorRepository,
   OpenSbc.Monitoring.Application.SiteProber => OpenSbc.Monitoring.Infrastructure.MintSiteProber,
+  OpenSbc.Records.Application.DraftRepository =>
+    OpenSbc.Records.Infrastructure.EctoDraftRepository,
+  OpenSbc.Records.Application.SuggestionRepository =>
+    OpenSbc.Records.Infrastructure.EctoSuggestionRepository,
   OpenSbc.Records.Application.RecordRepository =>
     OpenSbc.Records.Infrastructure.EctoRecordRepository,
   OpenSbc.Records.Application.RecordSigner => OpenSbc.Records.Infrastructure.Ed25519RecordSigner,

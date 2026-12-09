@@ -1,0 +1,35 @@
+<.admin_shell current={:record_suggestions} title="Record suggestions">
+  <.empty_state :if={@suggestions == []} title="No suggestions waiting" />
+
+  <ol :if={@suggestions != []} class="admin-queue">
+    <li :for={suggestion <- @suggestions} class="card stack">
+      <div class="stack stack--tight">
+        <a href={~p"/records?#{[sandbox: suggestion.sandbox_slug]}"} class="admin-identity__name">
+          {suggestion.sandbox_name}
+        </a>
+        <span class="subtle">
+          From @{suggestion.username} on <.date at={suggestion.inserted_at} />
+        </span>
+      </div>
+      <h2 class="card__title">{suggestion.title}</h2>
+      <p :if={suggestion.occurred_on} class="muted">
+        Happened on <.date at={suggestion.occurred_on} />
+      </p>
+      <div :if={suggestion.body} class="prose">
+        {OpenSbcWeb.Markdown.to_html(suggestion.body)}
+      </div>
+      <div class="cluster cluster--tight">
+        <.form for={%{}} action={~p"/admin/record-suggestions/#{suggestion.id}/approve"}>
+          <.button type="submit" variant="primary" size="small">Approve and sign</.button>
+        </.form>
+        <.form
+          for={%{}}
+          action={~p"/admin/record-suggestions/#{suggestion.id}"}
+          method="delete"
+        >
+          <.button type="submit" size="small">Decline</.button>
+        </.form>
+      </div>
+    </li>
+  </ol>
+</.admin_shell>

@@ -1,0 +1,44 @@
+<div class="container container--form stack stack--loose">
+  <.page_header title="New record" lede="Records are signed and cannot be edited afterwards.">
+    <:breadcrumbs>
+      <li><a href={~p"/manage"}>Your sandboxes</a></li>
+      <li><a href={~p"/manage/#{@sandbox.slug}"}>{@sandbox.name}</a></li>
+      <li aria-current="page">New record</li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <.form for={@form} action={~p"/manage/#{@sandbox.slug}/records"} class="form">
+    <.input field={@form[:kind]} type="select" label="Kind" options={kind_options()} />
+    <.input field={@form[:title]} label="Title" maxlength="120" required autocomplete="off" />
+    <.input
+      field={@form[:body]}
+      type="textarea"
+      label="Statement"
+      hint="Markdown works here."
+      rows="8"
+      maxlength="10000"
+      optional
+    />
+    <.input
+      field={@form[:occurred_on]}
+      type="date"
+      label="When it happened"
+      hint="Leave empty if it is happening now."
+      optional
+    />
+    <.input
+      :if={@last_sequence}
+      field={@form[:corrects]}
+      type="number"
+      label="Record number it corrects"
+      hint="Only for corrections."
+      min="1"
+      max={@last_sequence}
+      optional
+    />
+    <div class="form__actions">
+      <.button type="submit" variant="primary">Review and sign</.button>
+      <a href={~p"/manage/#{@sandbox.slug}"}>Cancel</a>
+    </div>
+  </.form>
+</div>

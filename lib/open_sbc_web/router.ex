@@ -164,6 +164,8 @@ defmodule OpenSbcWeb.Router do
 
     post "/settings/passkeys/options", PasskeyController, :options
     post "/settings/passkeys", PasskeyController, :create
+    post "/records/sign/:token/passkey/options", RecordSignController, :passkey_options
+    post "/records/sign/:token/passkey", RecordSignController, :sign_with_passkey
   end
 
   scope "/", OpenSbcWeb do
@@ -254,6 +256,12 @@ defmodule OpenSbcWeb.Router do
     post "/manage/:slug/monitoring/acknowledge", ManageController, :acknowledge_outage
     get "/manage/:slug/verification", VerificationController, :show
     post "/manage/:slug/verification/check", VerificationController, :check
+
+    get "/manage/:slug/records/new", RecordDraftController, :new
+    post "/manage/:slug/records", RecordDraftController, :create
+    post "/sandboxes/:slug/record-suggestions", RecordSuggestionController, :create
+    get "/records/sign/:token", RecordSignController, :show
+    post "/records/sign/:token", RecordSignController, :sign_with_code
   end
 
   scope "/admin", OpenSbcWeb.Admin, as: :admin do
@@ -282,6 +290,9 @@ defmodule OpenSbcWeb.Router do
     put "/claims/:id", ClaimController, :decide
     get "/suggestions", SuggestionController, :index
     put "/suggestions/:id", SuggestionController, :decide
+    get "/record-suggestions", RecordSuggestionController, :index
+    post "/record-suggestions/:id/approve", RecordSuggestionController, :approve
+    delete "/record-suggestions/:id", RecordSuggestionController, :decline
     get "/verifications", VerificationController, :index
     delete "/verifications/:sandbox_id", VerificationController, :revoke
 

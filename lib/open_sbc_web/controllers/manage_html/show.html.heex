@@ -98,6 +98,27 @@
       </div>
     </section>
 
+    <section class="card" aria-labelledby="records-heading">
+      <h2 id="records-heading" class="card__title">Records</h2>
+      <p class="muted">Signed statements and events that stay public for good.</p>
+      <div class="cluster cluster--tight">
+        <.link_button
+          href={~p"/manage/#{@dashboard.sandbox.slug}/records/new"}
+          variant="primary"
+          size="small"
+        >
+          <.icon name="plus" class="icon--small" /> Add a record
+        </.link_button>
+        <.link_button
+          href={~p"/records?#{[sandbox: @dashboard.sandbox.slug]}"}
+          variant="quiet"
+          size="small"
+        >
+          See records
+        </.link_button>
+      </div>
+    </section>
+
     <section :if={@site_status} class="card" aria-labelledby="monitoring-heading">
       <h2 id="monitoring-heading" class="card__title">Website status</h2>
       <div class="cluster cluster--tight">

@@ -27,6 +27,46 @@
 
   <p :if={@page.entries == []} class="muted">No records yet.</p>
 
+  <details :if={@page.sandbox && @viewer} class="panel record-suggest">
+    <summary>Suggest an event</summary>
+    <.form
+      for={%{}}
+      as={:suggestion}
+      action={~p"/sandboxes/#{@page.sandbox.slug}/record-suggestions"}
+      class="form"
+    >
+      <.input
+        id="suggestion-title"
+        name="suggestion[title]"
+        value=""
+        label="What happened"
+        maxlength="120"
+        required
+      />
+      <.input
+        id="suggestion-occurred-on"
+        name="suggestion[occurred_on]"
+        value=""
+        type="date"
+        label="When"
+        optional
+      />
+      <.input
+        id="suggestion-body"
+        name="suggestion[body]"
+        value=""
+        type="textarea"
+        label="Details and sources"
+        rows="4"
+        maxlength="10000"
+        optional
+      />
+      <div class="form__actions">
+        <.button type="submit">Send for review</.button>
+      </div>
+    </.form>
+  </details>
+
   <ol :if={@page.entries != []} class="record-list">
     <.record_card :for={entry <- @page.entries} entry={entry} />
   </ol>

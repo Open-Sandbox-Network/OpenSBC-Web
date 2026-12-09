@@ -16,16 +16,9 @@ defmodule OpenSbc.Records.Infrastructure.EctoRecordRepository do
   def append(sandbox_id, build) do
     Repo.transaction(fn ->
       with %SandboxRecord{} = sandbox <- Repo.get(SandboxRecord, sandbox_id) do
-        head =
-          from(e in RecordEntryRecord,
-            where: e.chain_sandbox_id == ^sandbox_id,
-            order_by: [desc: e.sequence],
-            limit: 1,
-            select: %{sequence: e.sequence, hash: e.hash}
-          )
-          |> Repo.one()
+        entry =
+          build.(%{id: sandbox.id, slug: sandbox.slug, name: sandbox.name}, head(sandbox_id))
 
-        entry = build.(%{id: sandbox.id, slug: sandbox.slug, name: sandbox.name}, head)
         record = Repo.insert!(to_record(entry))
         %{entry | id: record.id}
       else
@@ -59,6 +52,17 @@ defmodule OpenSbc.Records.Infrastructure.EctoRecordRepository do
     from(e in RecordEntryRecord, where: e.chain_sandbox_id == ^sandbox_id, order_by: e.sequence)
     |> Repo.all()
     |> Enum.map(&to_entry/1)
+  end
+
+  @impl true
+  def head(sandbox_id) do
+    from(e in RecordEntryRecord,
+      where: e.chain_sandbox_id == ^sandbox_id,
+      order_by: [desc: e.sequence],
+      limit: 1,
+      select: %{sequence: e.sequence, hash: e.hash}
+    )
+    |> Repo.one()
   end
 
   @impl true

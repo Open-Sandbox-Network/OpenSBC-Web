@@ -1,0 +1,72 @@
+<div class="container container--form stack stack--loose">
+  <.page_header
+    title="Sign this record"
+    lede={"It will be added to the public record of " <> @view.sandbox.name <> " and cannot be changed."}
+  />
+
+  <article class="record record--preview">
+    <div class="record__meta">
+      <span class={["record__kind", "record__kind--#{@view.preview.kind}"]}>
+        {Entry.label(@view.preview.kind)}
+      </span>
+      <span class="record__sandbox">{@view.sandbox.name}</span>
+      <span :if={@view.preview.occurred_on} class="subtle">
+        <.date at={@view.preview.occurred_on} />
+      </span>
+      <span :if={@view.preview.corrects} class="subtle">Corrects #{@view.preview.corrects}</span>
+    </div>
+    <h2 class="record__title">{@view.preview.title}</h2>
+    <div :if={@view.preview.body} class="prose">
+      {OpenSbcWeb.Markdown.to_html(@view.preview.body)}
+    </div>
+    <p :if={@view.preview.note} class="subtle">{@view.preview.note}</p>
+  </article>
+
+  <.form_alert message={@error} />
+
+  <div
+    :if={!@view.methods.passkey and !@view.methods.totp}
+    class="stack stack--tight"
+  >
+    <.notice icon="shield">
+      <p>
+        Signing needs a passkey or an authenticator app on your account.
+        <a href={~p"/settings/security"}>Add one in security settings</a>
+      </p>
+    </.notice>
+  </div>
+
+  <div
+    :if={@view.methods.passkey}
+    class="stack stack--tight"
+    data-passkey-confirm
+    data-options-url={~p"/records/sign/#{@view.token}/passkey/options"}
+    data-submit-url={~p"/records/sign/#{@view.token}/passkey"}
+    hidden
+  >
+    <.button type="button" variant="primary" block data-passkey-confirm-button>
+      <.icon name="key" /> Sign with your passkey
+    </.button>
+    <p class="field__error" data-passkey-message role="alert" hidden></p>
+  </div>
+
+  <.form
+    :if={@view.methods.totp}
+    for={@form}
+    action={~p"/records/sign/#{@view.token}"}
+    class="form"
+  >
+    <.input
+      field={@form[:code]}
+      label="Code from your authenticator app"
+      inputmode="numeric"
+      autocomplete="one-time-code"
+      maxlength="10"
+    />
+    <div class="form__actions">
+      <.button type="submit" variant={if @view.methods.passkey, do: nil, else: "primary"}>
+        Sign with code
+      </.button>
+    </div>
+  </.form>
+</div>

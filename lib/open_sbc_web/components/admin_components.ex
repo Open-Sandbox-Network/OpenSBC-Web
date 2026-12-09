@@ -11,6 +11,7 @@ defmodule OpenSbcWeb.AdminComponents do
     {:suggestions, "Suggestions", "/admin/suggestions"},
     {:technologies, "Technologies", "/admin/technologies"},
     {:technology_suggestions, "Technology suggestions", "/admin/technology-suggestions"},
+    {:record_suggestions, "Record suggestions", "/admin/record-suggestions"},
     {:verifications, "Verifications", "/admin/verifications"},
     {:banners, "Banners", "/admin/banners"},
     {:content, "Content", "/admin/owner-content"}
