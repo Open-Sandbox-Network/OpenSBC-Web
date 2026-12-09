@@ -18,7 +18,11 @@ defmodule OpenSbc.Records.Application.SuggestEvent do
            RecordRepository.impl().sandbox_by_slug(slug) || {:error, :not_found},
          :ok <- within_limit(repository, sandbox_id, viewer.id),
          {:ok, input} <-
-           EntryRules.validate(Map.put(params, "kind", "event"), nil, DateTime.to_date(now)) do
+           EntryRules.validate(
+             Map.put(params, "kind", "event"),
+             %{last_sequence: nil, shut_down: false},
+             DateTime.to_date(now)
+           ) do
       :ok =
         repository.add(
           %{

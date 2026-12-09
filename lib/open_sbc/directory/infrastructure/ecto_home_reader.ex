@@ -14,6 +14,7 @@ defmodule OpenSbc.Directory.Infrastructure.EctoHomeReader do
   @impl true
   def icon_mosaic(row_limit) do
     DirectoryEntryQuery.published()
+    |> DirectoryEntryQuery.operating()
     |> where([icon: icon], not is_nil(icon.id))
     |> order_by([sandbox: s], desc: fragment("? = 'featured'", s.notice))
     |> DirectoryEntryQuery.order_by_reviews()
@@ -39,6 +40,7 @@ defmodule OpenSbc.Directory.Infrastructure.EctoHomeReader do
   @impl true
   def featured(row_limit) do
     DirectoryEntryQuery.published()
+    |> DirectoryEntryQuery.operating()
     |> where([sandbox: s], s.notice == "featured")
     |> DirectoryEntryQuery.order_by_reviews()
     |> DirectoryEntryQuery.entries(row_limit)
@@ -47,6 +49,7 @@ defmodule OpenSbc.Directory.Infrastructure.EctoHomeReader do
   @impl true
   def highest_rated(minimum_ratings, row_limit) do
     DirectoryEntryQuery.published()
+    |> DirectoryEntryQuery.operating()
     |> where([stats: stats], coalesce(stats.rating_count, 0) >= ^minimum_ratings)
     |> DirectoryEntryQuery.order_by_rating()
     |> DirectoryEntryQuery.entries(row_limit)

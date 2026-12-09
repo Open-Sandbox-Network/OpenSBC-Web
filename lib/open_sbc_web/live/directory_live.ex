@@ -21,7 +21,8 @@ defmodule OpenSbcWeb.DirectoryLive do
   @status_options [
     {"Online", "online"},
     {"In development", "development"},
-    {"Offline", "offline"}
+    {"Offline", "offline"},
+    {"Shut down", "shut-down"}
   ]
 
   @platform_options [

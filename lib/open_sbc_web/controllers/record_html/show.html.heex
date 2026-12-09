@@ -27,6 +27,35 @@
     {OpenSbcWeb.Markdown.to_html(@record.entry.body)}
   </div>
 
+  <section :if={@record.snapshot} class="stack" aria-labelledby="record-snapshot">
+    <h2 id="record-snapshot">At shutdown</h2>
+    <dl class="definition-list">
+      <dt>Rating</dt>
+      <dd>
+        <span :if={@record.snapshot["rating_count"] > 0}>
+          {:erlang.float_to_binary(@record.snapshot["average_rating"] * 1.0, decimals: 1)} from {@record.snapshot[
+            "rating_count"
+          ]} ratings
+        </span>
+        <span :if={@record.snapshot["rating_count"] == 0} class="muted">No ratings</span>
+      </dd>
+      <dt>Website</dt>
+      <dd>{@record.snapshot["website_url"] || "None"}</dd>
+      <dt>Access</dt>
+      <dd>{@record.snapshot["access_stage"]}</dd>
+    </dl>
+    <p :if={@record.snapshot["description"]} class="muted">{@record.snapshot["description"]}</p>
+    <ul :if={@record.snapshot["screenshots"] != []} class="record-snapshot__shots">
+      <li :for={shot <- @record.snapshot["screenshots"]}>
+        <img
+          src={OpenSbcWeb.MediaUrls.url(shot["file"])}
+          alt={shot["caption"] || ""}
+          loading="lazy"
+        />
+      </li>
+    </ul>
+  </section>
+
   <section class="panel stack stack--tight" aria-labelledby="record-signature">
     <h2 id="record-signature" class="directory-aside-title">Signature</h2>
     <dl class="definition-list">

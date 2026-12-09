@@ -68,6 +68,8 @@ defmodule OpenSbc.Directory.Infrastructure.EctoSandboxReader do
       icon_file: row.icon_file,
       banner_file: row.banner_file,
       published: s.published,
+      shut_down_on: s.shut_down_on,
+      shutdown_record_id: s.shutdown_record_id,
       locked: s.locked,
       verified:
         row.verification_status == "verified" and

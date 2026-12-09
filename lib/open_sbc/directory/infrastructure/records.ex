@@ -20,6 +20,8 @@ defmodule OpenSbc.Directory.Infrastructure.SandboxRecord do
     field :discord_invite, :string
     field :community_url, :string
     field :published, :boolean, default: true
+    field :shut_down_on, :date
+    field :shutdown_record_id, :integer
     field :locked, :boolean, default: false
 
     belongs_to :icon, OpenSbc.Media.Infrastructure.MediaRecord,

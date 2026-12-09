@@ -3,20 +3,42 @@ defmodule OpenSbc.Records.Application.DraftActions do
 
   alias OpenSbc.Accounts.Domain.Viewer
   alias OpenSbc.Directory.Application.FetchSandboxSummary
-  alias OpenSbc.Directory.Application.Listings.TransferOwnership
+
+  alias OpenSbc.Directory.Application.Listings.{
+    CaptureListingSnapshot,
+    MarkReopened,
+    MarkShutDown,
+    TransferOwnership
+  }
+
   alias OpenSbc.Directory.Domain.Listings.ListingAccess
   alias OpenSbc.Directory.Domain.SandboxSummary
-  alias OpenSbc.Records.Application.{AppendEntry, SuggestionRepository, TransferRepository}
-  alias OpenSbc.Records.Domain.{Draft, Entry, Transfer}
+
+  alias OpenSbc.Records.Application.{
+    AppendEntry,
+    SnapshotRepository,
+    SuggestionRepository,
+    TransferRepository
+  }
+
+  alias OpenSbc.Records.Domain.{Draft, Entry, EntryRules, Transfer}
 
   @spec perform(Viewer.t(), Draft.t(), DateTime.t()) ::
           {:ok, {:entry, Entry.t()} | {:transfer_started, Transfer.t()}}
           | {:error, :not_found | :forbidden | :owner_changed | :already_pending}
   def perform(viewer, %Draft{action: :entry} = draft, now) do
+    content = entry_content(draft.content, viewer)
+
     with {:ok, sandbox} <- FetchSandboxSummary.call(draft.sandbox_id, viewer),
          :ok <- ListingAccess.authorize_manage(sandbox),
-         {:ok, entry} <- AppendEntry.call(sandbox.id, entry_content(draft.content, viewer), now) do
+         nil <- EntryRules.state_error(content.kind, sandbox.shut_down_on != nil),
+         {:ok, snapshot} <- snapshot(content.kind, sandbox.id),
+         {:ok, entry} <- AppendEntry.call(sandbox.id, content, now) do
+      :ok = apply_effect(entry, snapshot, now)
       {:ok, {:entry, entry}}
+    else
+      message when is_binary(message) -> {:error, {:invalid, [kind: message]}}
+      error -> error
     end
   end
 
@@ -99,6 +121,19 @@ defmodule OpenSbc.Records.Application.DraftActions do
       error -> error
     end
   end
+
+  defp snapshot(:shutdown, sandbox_id), do: CaptureListingSnapshot.call(sandbox_id)
+  defp snapshot(_kind, _sandbox_id), do: {:ok, nil}
+
+  defp apply_effect(%Entry{kind: :shutdown} = entry, snapshot, now) do
+    :ok = SnapshotRepository.impl().save(entry.id, snapshot)
+    MarkShutDown.call(entry.sandbox_id, entry.occurred_on || DateTime.to_date(now), entry.id)
+  end
+
+  defp apply_effect(%Entry{kind: :reopened} = entry, _snapshot, _now),
+    do: MarkReopened.call(entry.sandbox_id)
+
+  defp apply_effect(%Entry{}, _snapshot, _now), do: :ok
 
   defp move_ownership(repository, transfer, now) do
     case TransferOwnership.call(

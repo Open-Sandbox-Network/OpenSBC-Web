@@ -79,6 +79,8 @@ defmodule OpenSbcWeb.ManageController do
   defp alerts_notice(true), do: "We will email you when your website goes down."
   defp alerts_notice(false), do: "Downtime emails are off."
 
+  defp site_status(%{shut_down_on: %Date{}}), do: nil
+
   defp site_status(%{website_url: url} = sandbox) when is_binary(url) and url != "",
     do: FetchSiteStatus.call(sandbox.id, Date.utc_today())
 

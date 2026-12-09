@@ -45,6 +45,8 @@ defmodule OpenSbcWeb.SandboxController do
     )
   end
 
+  defp site_status(%SandboxSummary{shut_down_on: %Date{}}), do: nil
+
   defp site_status(%SandboxSummary{website_url: url} = sandbox) when is_binary(url) and url != "",
     do: FetchSiteStatus.call(sandbox.id, Date.utc_today())
 

@@ -31,6 +31,9 @@ defmodule OpenSbc.Directory.Infrastructure.DirectoryEntryQuery do
       on: monitor.sandbox_id == s.id and monitor.url == s.website_url
   end
 
+  @spec operating(Ecto.Query.t()) :: Ecto.Query.t()
+  def operating(query), do: where(query, [sandbox: s], is_nil(s.shut_down_on))
+
   @spec entries(Ecto.Query.t(), pos_integer()) :: [DirectoryEntry.t()]
   def entries(query, row_limit) do
     query

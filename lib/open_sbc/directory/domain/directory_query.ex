@@ -10,7 +10,7 @@ defmodule OpenSbc.Directory.Domain.DirectoryQuery do
   @default_sort "reviews"
 
   @dimensions %{"3d" => "3D", "2d" => "2D"}
-  @statuses ["online", "development", "offline"]
+  @statuses ["online", "development", "offline", "shut-down"]
   @platforms ["windows", "macos", "linux", "browser", "android"]
   @access_stages %{
     "open" => "Open",

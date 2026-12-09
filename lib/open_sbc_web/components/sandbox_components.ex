@@ -43,6 +43,7 @@ defmodule OpenSbcWeb.SandboxComponents do
               <.access_stage :if={@sandbox.access_stage != "Open"} stage={@sandbox.access_stage} />
               <.badge :if={@sandbox.notice == "featured"} tone="positive">Featured</.badge>
               <.badge :if={!@sandbox.published} tone="danger">Hidden</.badge>
+              <.badge :if={@sandbox.shut_down_on} tone="danger">Shut down</.badge>
             </div>
             <h1 class="sandbox-hero__name">{@sandbox.name}</h1>
             <div class="cluster">

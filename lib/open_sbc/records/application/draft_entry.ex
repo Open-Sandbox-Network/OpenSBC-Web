@@ -14,7 +14,11 @@ defmodule OpenSbc.Records.Application.DraftEntry do
     with {:ok, sandbox} <- FetchSandboxSummary.call(slug, viewer),
          :ok <- ListingAccess.authorize_manage(sandbox),
          {:ok, input} <-
-           EntryRules.validate(params, last_sequence(sandbox.id), DateTime.to_date(now)) do
+           EntryRules.validate(
+             params,
+             %{last_sequence: last_sequence(sandbox.id), shut_down: sandbox.shut_down_on != nil},
+             DateTime.to_date(now)
+           ) do
       {token, draft} = Draft.new(viewer.id, sandbox.id, :entry, content(input), now)
       :ok = DraftRepository.impl().save(draft)
       {:ok, token}

@@ -1,5 +1,14 @@
 {structured_data(@sandbox)}
 <OpenSbcWeb.SandboxComponents.sandbox_shell sandbox={@sandbox} current={:overview}>
+  <.notice :if={@sandbox.shut_down_on} icon="alert" tone="danger">
+    <p>
+      {@sandbox.name} shut down on <.date at={@sandbox.shut_down_on} />.
+      <a :if={@sandbox.shutdown_record_id} href={~p"/records/#{@sandbox.shutdown_record_id}"}>
+        Read the shutdown record
+      </a>
+    </p>
+  </.notice>
+
   <section class="stack" aria-labelledby="overview-about">
     <h2 id="overview-about">About</h2>
     <p :if={@sandbox.description} class="directory-description">{@sandbox.description}</p>

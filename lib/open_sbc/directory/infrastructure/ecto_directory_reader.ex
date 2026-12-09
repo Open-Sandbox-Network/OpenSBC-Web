@@ -95,13 +95,22 @@ defmodule OpenSbc.Directory.Infrastructure.EctoDirectoryReader do
     where(base, [sandbox: s], s.dimension == ^dimension)
   end
 
-  defp filter_status(base, nil), do: base
+  defp filter_status(base, "shut-down"),
+    do: where(base, [sandbox: s], not is_nil(s.shut_down_on))
 
-  defp filter_status(base, "offline") do
+  defp filter_status(base, status) do
+    base
+    |> where([sandbox: s], is_nil(s.shut_down_on))
+    |> filter_website_status(status)
+  end
+
+  defp filter_website_status(base, nil), do: base
+
+  defp filter_website_status(base, "offline") do
     where(base, [sandbox: s], fragment("instr(lower(?), 'offline') > 0", s.website_status))
   end
 
-  defp filter_status(base, "online") do
+  defp filter_website_status(base, "online") do
     where(
       base,
       [sandbox: s],
@@ -113,7 +122,7 @@ defmodule OpenSbc.Directory.Infrastructure.EctoDirectoryReader do
     )
   end
 
-  defp filter_status(base, "development") do
+  defp filter_website_status(base, "development") do
     where(
       base,
       [sandbox: s],

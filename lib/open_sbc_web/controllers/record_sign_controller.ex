@@ -112,6 +112,9 @@ defmodule OpenSbcWeb.RecordSignController do
       {:error, :already_pending} ->
         json_error(conn, 409, "This sandbox already has a transfer waiting to be accepted.")
 
+      {:error, {:invalid, [{_field, message} | _rest]}} ->
+        json_error(conn, 409, message)
+
       {:error, _reason} ->
         json_error(conn, 404, "This signing request has expired. Start again.")
     end
@@ -135,6 +138,12 @@ defmodule OpenSbcWeb.RecordSignController do
   defp failure(conn, :owner_changed) do
     conn
     |> put_flash(:error, "The owner changed before you signed, so the transfer was cancelled.")
+    |> redirect(to: ~p"/manage")
+  end
+
+  defp failure(conn, {:invalid, [{_field, message} | _rest]}) do
+    conn
+    |> put_flash(:error, message)
     |> redirect(to: ~p"/manage")
   end
 

@@ -23,7 +23,9 @@ defmodule OpenSbc.Monitoring.Infrastructure.EctoMonitorRepository do
   @impl true
   def sites_to_check do
     from(s in SandboxRecord,
-      where: s.published and not is_nil(s.website_url) and s.website_url != "",
+      where:
+        s.published and is_nil(s.shut_down_on) and not is_nil(s.website_url) and
+          s.website_url != "",
       order_by: s.id,
       select: %{sandbox_id: s.id, url: s.website_url, name: s.name, slug: s.slug}
     )
