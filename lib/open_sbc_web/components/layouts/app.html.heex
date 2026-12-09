@@ -37,7 +37,7 @@
 </header>
 
 <main id="main" class={["site-main", assigns[:flush] && "site-main--flush"]}>
-  <.page_notices :if={!assigns[:flush]} viewer={assigns[:viewer]} flash={assigns[:flash]} />
+  <.page_notices viewer={assigns[:viewer]} flash={assigns[:flash]} />
   {@inner_content}
 </main>
 

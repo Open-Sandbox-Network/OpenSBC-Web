@@ -39,8 +39,6 @@
     </div>
   </header>
 
-  <OpenSbcWeb.Layouts.page_notices viewer={assigns[:viewer]} flash={@flash} />
-
   <div class="container split profiles-body">
     <div class="stack stack--loose">
       <section :if={@profile.bio not in [nil, ""]} class="stack" aria-labelledby="profile-about">

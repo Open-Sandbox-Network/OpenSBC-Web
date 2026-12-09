@@ -266,8 +266,8 @@
   margin-bottom: var(--space-5);
 }
 
-.profiles-hero + .flash-container {
-  margin-top: calc(var(--space-7) * -1 + var(--space-5));
+.site-main--flush .flash-container {
+  margin-top: var(--space-5);
 }
 
 .site-footer {

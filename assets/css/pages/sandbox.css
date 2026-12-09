@@ -1,6 +1,13 @@
 .sandbox-hero {
-  margin-top: calc(var(--space-7) * -1);
   margin-bottom: var(--space-6);
+}
+
+.site-main > .sandbox-page {
+  margin-top: calc(var(--space-7) * -1);
+}
+
+.site-main > .flash-container ~ .sandbox-page {
+  margin-top: 0;
 }
 
 .sandbox-hero__banner {
