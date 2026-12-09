@@ -1,28 +1,23 @@
 # OpenSBC Web
-
-The website at open-sbc.org: the home of OpenSBC and the Index, a directory of
-sandbox communities with reviews, technologies, jobs and a leaderboard.
-
-Built with Phoenix 1.8, SQLite and plain CSS. Assets are bundled with esbuild;
-Bun installs the asset tooling.
+The one and only index.
 
 ## Run it locally
 
-Needs Elixir 1.20 (OTP 29), Bun and ffmpeg. On Windows, Argon2 also needs the
-Visual Studio C++ build tools.
+You'll need:
+- Elixir 1.20 
+- BunJS
+- ffmpeg
 
+If you are on Windows, you will also need to install VS C++ Build tools for Argon2.
+
+### Quick Start;
 ```sh
 mix setup
 mix phx.server
 ```
 
-Open http://localhost:4000. Emails show at http://localhost:4000/dev/mailbox.
-
-To load data from an export of the old Index database into an empty database:
-
-```sh
-mix open_sbc.import_legacy path/to/export.ndjson
-```
+Main: http://localhost:4000 
+Emails: http://localhost:4000/dev/mailbox
 
 ## Checks
 
