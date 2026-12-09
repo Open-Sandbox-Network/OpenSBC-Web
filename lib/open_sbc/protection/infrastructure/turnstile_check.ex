@@ -19,8 +19,8 @@ defmodule OpenSbc.Protection.Infrastructure.TurnstileCheck do
         if(remote_ip, do: [remoteip: remote_ip], else: [])
 
     case Req.post(@endpoint, form: form, receive_timeout: 5_000, retry: false) do
-      {:ok, %Req.Response{status: 200, body: %{"success" => true}}} ->
-        :ok
+      {:ok, %Req.Response{status: 200, body: %{"success" => true} = body}} ->
+        if allowed_hostname?(body["hostname"]), do: :ok, else: {:error, :failed}
 
       {:ok, %Req.Response{status: 200}} ->
         {:error, :failed}
@@ -37,4 +37,11 @@ defmodule OpenSbc.Protection.Infrastructure.TurnstileCheck do
 
   defp secret_key,
     do: Application.fetch_env!(:open_sbc, :turnstile) |> Keyword.fetch!(:secret_key)
+
+  defp allowed_hostname?(hostname) do
+    case Application.fetch_env!(:open_sbc, :turnstile) |> Keyword.get(:hostnames) do
+      nil -> true
+      hostnames -> hostname in hostnames
+    end
+  end
 end

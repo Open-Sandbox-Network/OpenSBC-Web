@@ -206,7 +206,8 @@ if config_env() == :prod do
 
   config :open_sbc, :turnstile,
     site_key: required_env.("TURNSTILE_SITE_KEY"),
-    secret_key: required_env.("TURNSTILE_SECRET_KEY")
+    secret_key: required_env.("TURNSTILE_SECRET_KEY"),
+    hostnames: [host]
 
   config :open_sbc, OpenSbc.Mailer,
     adapter: Swoosh.Adapters.Resend,
