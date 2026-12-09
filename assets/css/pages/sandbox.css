@@ -4,7 +4,7 @@
 }
 
 .sandbox-hero__banner {
-  height: clamp(9rem, 22vw, 16rem);
+  height: clamp(12rem, 28vw, 20rem);
   background-color: var(--color-surface-sunken);
   background-position: center;
   background-size: cover;
