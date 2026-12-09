@@ -242,6 +242,7 @@ defmodule OpenSbcWeb.Router do
     post "/manage/:slug/screenshots", ListingController, :add_screenshot
     delete "/manage/:slug/screenshots/:id", ListingController, :remove_screenshot
     put "/manage/:slug/monitoring", ManageController, :update_monitoring
+    post "/manage/:slug/monitoring/acknowledge", ManageController, :acknowledge_outage
     get "/manage/:slug/verification", VerificationController, :show
     post "/manage/:slug/verification/check", VerificationController, :check
   end

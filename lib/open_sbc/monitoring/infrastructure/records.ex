@@ -14,6 +14,9 @@ defmodule OpenSbc.Monitoring.Infrastructure.SiteMonitorRecord do
     field :changed_at, :utc_datetime
     field :last_checked_at, :utc_datetime
     field :alerts_enabled, :boolean, default: true
+    field :alerts_sent, :integer, default: 0
+    field :last_alert_at, :utc_datetime
+    field :acknowledged_at, :utc_datetime
   end
 end
 

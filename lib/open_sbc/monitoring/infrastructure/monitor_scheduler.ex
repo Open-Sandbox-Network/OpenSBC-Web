@@ -33,7 +33,7 @@ defmodule OpenSbc.Monitoring.Infrastructure.MonitorScheduler do
   def handle_info(_message, state), do: {:noreply, state}
 
   defp check do
-    {:ok, %{checked: checked, down: down}} = RunSiteChecks.call(now(), &page_url/1)
+    {:ok, %{checked: checked, down: down}} = RunSiteChecks.call(now(), &links/1)
     if checked > 0, do: Logger.info("Checked #{checked} sandbox websites; #{down} down.")
   rescue
     exception -> Logger.error("Website checks failed: #{Exception.message(exception)}")
@@ -46,8 +46,11 @@ defmodule OpenSbc.Monitoring.Infrastructure.MonitorScheduler do
     exception -> Logger.error("Pruning website checks failed: #{Exception.message(exception)}")
   end
 
-  defp page_url(slug),
-    do: Application.fetch_env!(:open_sbc, :public_url) <> "/sandboxes/" <> URI.encode(slug)
+  defp links(slug) do
+    base = Application.fetch_env!(:open_sbc, :public_url)
+    slug = URI.encode(slug)
+    %{page: base <> "/sandboxes/" <> slug, manage: base <> "/manage/" <> slug}
+  end
 
   defp now, do: DateTime.utc_now() |> DateTime.truncate(:second)
 end

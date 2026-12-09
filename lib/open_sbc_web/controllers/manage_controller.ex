@@ -3,7 +3,7 @@ defmodule OpenSbcWeb.ManageController do
 
   alias OpenSbc.Directory.Application.Listings.{ShowManageOverview, ShowOwnerDashboard}
   alias OpenSbc.Directory.Domain.RecordId
-  alias OpenSbc.Monitoring.Application.{FetchSiteStatus, SetDowntimeAlerts}
+  alias OpenSbc.Monitoring.Application.{AcknowledgeOutage, FetchSiteStatus, SetDowntimeAlerts}
 
   def index(conn, params) do
     render_overview(conn, claim_slug(params), form_for(%{}, "claim"))
@@ -36,6 +36,28 @@ defmodule OpenSbcWeb.ManageController do
       {:error, :no_website} ->
         conn
         |> put_flash(:error, "Add a website to your listing before turning on downtime emails.")
+        |> redirect(to: ~p"/manage/#{slug}")
+
+      {:error, :forbidden} ->
+        forbidden(conn)
+
+      {:error, :not_found} ->
+        not_found(conn)
+    end
+  end
+
+  def acknowledge_outage(conn, %{"slug" => slug}) do
+    now = DateTime.utc_now() |> DateTime.truncate(:second)
+
+    case AcknowledgeOutage.call(conn.assigns.viewer, slug, now) do
+      {:ok, slug} ->
+        conn
+        |> put_flash(:info, "Outage acknowledged. We will not email you again until it recovers.")
+        |> redirect(to: ~p"/manage/#{slug}")
+
+      {:error, :not_down} ->
+        conn
+        |> put_flash(:info, "Your website is no longer down.")
         |> redirect(to: ~p"/manage/#{slug}")
 
       {:error, :forbidden} ->

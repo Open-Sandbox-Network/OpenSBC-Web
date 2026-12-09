@@ -23,7 +23,7 @@ defmodule OpenSbc.Monitoring.Application.MonitorRepository do
   @callback record_check(SiteState.t(), check(), SiteState.transition()) :: :ok
   @callback days(pos_integer(), Date.t()) :: [Uptime.day()]
   @callback outages(pos_integer(), pos_integer()) :: [outage()]
-  @callback save_alerts(SiteState.t()) :: :ok
+  @callback save_state(SiteState.t()) :: :ok
   @callback prune_checks(DateTime.t()) :: non_neg_integer()
   @callback alert_recipient(pos_integer()) :: recipient() | nil
 

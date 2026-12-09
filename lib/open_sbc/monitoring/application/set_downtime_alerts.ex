@@ -19,7 +19,7 @@ defmodule OpenSbc.Monitoring.Application.SetDowntimeAlerts do
         (repository.state(sandbox.id) || SiteState.new(sandbox.id, url))
         |> SiteState.for_url(url)
 
-      :ok = repository.save_alerts(%{site | alerts_enabled: enabled})
+      :ok = repository.save_state(%{site | alerts_enabled: enabled})
       {:ok, sandbox.slug}
     end
   end

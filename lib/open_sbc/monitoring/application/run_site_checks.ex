@@ -10,16 +10,18 @@ defmodule OpenSbc.Monitoring.Application.RunSiteChecks do
   @task_timeout_ms 15_000
   @max_concurrency 16
 
-  @spec call(DateTime.t(), (String.t() -> String.t())) ::
+  @type links :: %{page: String.t(), manage: String.t()}
+
+  @spec call(DateTime.t(), (String.t() -> links())) ::
           {:ok, %{checked: non_neg_integer(), down: non_neg_integer()}}
-  def call(%DateTime{} = now, page_url_for) when is_function(page_url_for, 1) do
+  def call(%DateTime{} = now, links_for) when is_function(links_for, 1) do
     repository = MonitorRepository.impl()
     sites = repository.sites_to_check()
     states = repository.states(Enum.map(sites, & &1.sandbox_id))
 
     results =
       sites
-      |> Task.async_stream(&{&1, SiteProber.impl().probe(&1.url, @probe_timeout_ms)},
+      |> Task.async_stream(&SiteProber.impl().probe(&1.url, @probe_timeout_ms),
         max_concurrency: @max_concurrency,
         timeout: @task_timeout_ms,
         on_timeout: :kill_task,
@@ -27,7 +29,7 @@ defmodule OpenSbc.Monitoring.Application.RunSiteChecks do
       )
       |> Enum.zip(sites)
       |> Enum.map(fn
-        {{:ok, {site, result}}, _site} -> {site, result}
+        {{:ok, result}, site} -> {site, result}
         {{:exit, _reason}, site} -> {site, {:error, :timeout}}
       end)
 
@@ -38,15 +40,25 @@ defmodule OpenSbc.Monitoring.Application.RunSiteChecks do
           |> Map.get(site.sandbox_id, SiteState.new(site.sandbox_id, site.url))
           |> SiteState.for_url(site.url)
 
-        record(repository, current, site, result, now, page_url_for) == :down
+        record(repository, current, site, result, now, links_for) == :down
       end)
 
     {:ok, %{checked: length(results), down: down}}
   end
 
-  defp record(repository, current, site, result, now, page_url_for) do
+  defp record(repository, current, site, result, now, links_for) do
     outcome = Probe.outcome(result)
     {updated, transition} = SiteState.record(current, outcome, now)
+
+    if transition == :recovered and current.alerts_sent > 0 and updated.alerts_enabled,
+      do: notify(repository, site, &recovered_message(&1, site, links_for.(site.slug)))
+
+    updated =
+      if SiteState.alert_due?(updated, now) and
+           notify(repository, site, &down_message(&1, site, updated, links_for.(site.slug))) ==
+             :ok,
+         do: SiteState.alerted(updated, now),
+         else: updated
 
     :ok =
       repository.record_check(
@@ -61,20 +73,17 @@ defmodule OpenSbc.Monitoring.Application.RunSiteChecks do
         transition
       )
 
-    if transition && updated.alerts_enabled,
-      do: alert(repository, site, transition, page_url_for.(site.slug))
-
     updated.state
   end
 
-  defp alert(repository, site, transition, page_url) do
+  defp notify(repository, site, build_message) do
     case repository.alert_recipient(site.sandbox_id) do
-      nil -> :ok
-      recipient -> SendMessage.call(message(recipient, site, transition, page_url))
+      nil -> :no_recipient
+      recipient -> SendMessage.call(build_message.(recipient))
     end
   end
 
-  defp message(recipient, site, :went_down, page_url) do
+  defp down_message(recipient, site, %SiteState{alerts_sent: 0}, links) do
     %Message{
       to: recipient.email,
       subject: "#{site.name} looks down",
@@ -83,16 +92,30 @@ defmodule OpenSbc.Monitoring.Application.RunSiteChecks do
 
       #{site.url} has not responded to two checks in a row, so #{site.name} now shows as down on the OpenSBC Index.
 
-      We check again every 5 minutes and will email you when it is back.
+      We will remind you up to #{SiteState.max_alerts() - 1} more times while it stays down. To stop the reminders for this outage, acknowledge it on your manage page:
 
-      #{page_url}
-
-      You can turn these emails off on the manage page for #{site.name}.
+      #{links.manage}
       """
     }
   end
 
-  defp message(recipient, site, :recovered, page_url) do
+  defp down_message(recipient, site, %SiteState{alerts_sent: sent} = state, links) do
+    %Message{
+      to: recipient.email,
+      subject: "#{site.name} is still down",
+      text: """
+      Hi #{recipient.username},
+
+      #{site.url} is still not responding. #{site.name} has shown as down on the OpenSBC Index since #{Calendar.strftime(state.down_since, "%-d %b %Y, %H:%M UTC")}.
+
+      This is reminder #{sent} of #{SiteState.max_alerts() - 1}. To stop the reminders for this outage, acknowledge it on your manage page:
+
+      #{links.manage}
+      """
+    }
+  end
+
+  defp recovered_message(recipient, site, links) do
     %Message{
       to: recipient.email,
       subject: "#{site.name} is back up",
@@ -101,7 +124,7 @@ defmodule OpenSbc.Monitoring.Application.RunSiteChecks do
 
       #{site.url} is responding again, so #{site.name} shows as up on the OpenSBC Index.
 
-      #{page_url}
+      #{links.page}
       """
     }
   end

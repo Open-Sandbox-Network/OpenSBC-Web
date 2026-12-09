@@ -109,6 +109,18 @@
         </span>
         <span :if={@site_status.state == :unknown} class="subtle">Not checked yet</span>
       </div>
+      <.form
+        :if={@site_status.state == :down && !@site_status.acknowledged}
+        for={%{}}
+        action={~p"/manage/#{@dashboard.sandbox.slug}/monitoring/acknowledge"}
+      >
+        <.button size="small" variant="primary">
+          <.icon name="check" class="icon--small" /> Acknowledge outage
+        </.button>
+      </.form>
+      <p :if={@site_status.state == :down && @site_status.acknowledged} class="subtle">
+        Acknowledged. No more emails until your website is back up.
+      </p>
       <.form for={%{}} action={~p"/manage/#{@dashboard.sandbox.slug}/monitoring"} method="put">
         <input :if={!@site_status.alerts_enabled} type="hidden" name="alerts" value="on" />
         <.button size="small" variant="quiet">

@@ -14,7 +14,8 @@ defmodule OpenSbc.Monitoring.Application.FetchSiteStatus do
           uptime: float() | nil,
           strip: [Uptime.strip_day()],
           outages: [MonitorRepository.outage()],
-          alerts_enabled: boolean()
+          alerts_enabled: boolean(),
+          acknowledged: boolean()
         }
 
   @spec call(pos_integer(), Date.t()) :: status() | nil
@@ -35,7 +36,8 @@ defmodule OpenSbc.Monitoring.Application.FetchSiteStatus do
           uptime: Uptime.ratio(days),
           strip: Uptime.strip(days, today, @strip_days),
           outages: repository.outages(sandbox_id, @recent_outages),
-          alerts_enabled: site.alerts_enabled
+          alerts_enabled: site.alerts_enabled,
+          acknowledged: site.acknowledged_at != nil
         }
 
       nil ->
@@ -51,7 +53,8 @@ defmodule OpenSbc.Monitoring.Application.FetchSiteStatus do
       uptime: nil,
       strip: Uptime.strip([], today, @strip_days),
       outages: [],
-      alerts_enabled: alerts_enabled
+      alerts_enabled: alerts_enabled,
+      acknowledged: false
     }
   end
 end

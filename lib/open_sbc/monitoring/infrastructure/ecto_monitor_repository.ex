@@ -106,7 +106,7 @@ defmodule OpenSbc.Monitoring.Infrastructure.EctoMonitorRepository do
   end
 
   @impl true
-  def save_alerts(%SiteState{} = site) do
+  def save_state(%SiteState{} = site) do
     upsert_monitor(site)
     :ok
   end
@@ -140,7 +140,10 @@ defmodule OpenSbc.Monitoring.Infrastructure.EctoMonitorRepository do
       down_since: site.down_since,
       changed_at: site.changed_at,
       last_checked_at: site.last_checked_at,
-      alerts_enabled: site.alerts_enabled
+      alerts_enabled: site.alerts_enabled,
+      alerts_sent: site.alerts_sent,
+      last_alert_at: site.last_alert_at,
+      acknowledged_at: site.acknowledged_at
     }
 
     Repo.insert!(record, on_conflict: :replace_all, conflict_target: :sandbox_id)
@@ -176,7 +179,10 @@ defmodule OpenSbc.Monitoring.Infrastructure.EctoMonitorRepository do
       down_since: record.down_since,
       changed_at: record.changed_at,
       last_checked_at: record.last_checked_at,
-      alerts_enabled: record.alerts_enabled
+      alerts_enabled: record.alerts_enabled,
+      alerts_sent: record.alerts_sent,
+      last_alert_at: record.last_alert_at,
+      acknowledged_at: record.acknowledged_at
     }
   end
 end
