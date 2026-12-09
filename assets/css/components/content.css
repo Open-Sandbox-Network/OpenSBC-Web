@@ -212,6 +212,8 @@ a.tag:hover {
 
 .platform-icon {
   --icon-size: 3rem;
+  display: inline-block;
+  vertical-align: middle;
   width: var(--icon-size);
   height: var(--icon-size);
   flex-shrink: 0;
