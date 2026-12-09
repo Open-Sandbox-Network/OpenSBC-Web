@@ -26,7 +26,7 @@ defmodule OpenSbcWeb.PageController do
         "OpenSBC is a free, open-source UGC platform for running your own sandbox community without a full engineering team.",
       canonical_path: "/platform"
     )
-    |> render(:platform)
+    |> render(:platform_soon)
   end
 
   def community(conn, _params) do
