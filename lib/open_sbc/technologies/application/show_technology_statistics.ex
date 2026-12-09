@@ -2,11 +2,23 @@ defmodule OpenSbc.Technologies.Application.ShowTechnologyStatistics do
   @moduledoc false
 
   alias OpenSbc.Technologies.Application.{TechnologyCatalogue, UsageReader}
-  alias OpenSbc.Technologies.Domain.{EngineStatistics, FormInput, Ranking, Technology}
+
+  alias OpenSbc.Technologies.Domain.{
+    EngineStatistics,
+    FormInput,
+    Ranking,
+    Technology,
+    TechnologyShare
+  }
 
   @unused_match_limit 24
+  @share_slots 7
+  @most_used_limit 12
 
   @type statistics :: %{
+          usage_share: %{total: non_neg_integer(), parts: [TechnologyShare.part()]},
+          most_used: [TechnologyShare.usage()],
+          top_technology: TechnologyShare.usage() | nil,
           covered_count: non_neg_integer(),
           listed_count: non_neg_integer(),
           technology_count: non_neg_integer(),
@@ -54,8 +66,12 @@ defmodule OpenSbc.Technologies.Application.ShowTechnologyStatistics do
   defp statistics(rows, ranking, covered_count) do
     engines = EngineStatistics.engine_share(rows)
     engine_category = EngineStatistics.engine_category()
+    usage = TechnologyShare.usage(rows, covered_count)
 
     %{
+      usage_share: TechnologyShare.parts(usage, @share_slots),
+      most_used: Enum.take(usage, @most_used_limit),
+      top_technology: List.first(usage),
       covered_count: covered_count,
       listed_count: UsageReader.impl().published_sandbox_count(),
       technology_count: EngineStatistics.distinct_technology_count(rows),

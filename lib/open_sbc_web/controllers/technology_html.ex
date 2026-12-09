@@ -13,55 +13,86 @@ defmodule OpenSbcWeb.TechnologyHTML do
 
   def statistics_view(assigns) do
     ~H"""
-    <section aria-label="Headline numbers">
-      <ul class="stat-row technologies-kpis">
-        <li class="stat">
-          <span class="stat__value">{@statistics.covered_count}</span>
-          <span class="stat__label">Sandboxes with a recorded stack</span>
-          <span class="subtle">of {sandbox_count_text(@statistics.listed_count)} in the Index</span>
-        </li>
-        <li class="stat">
-          <span class="stat__value">{@statistics.technology_count}</span>
-          <span class="stat__label">Technologies in use</span>
-          <span class="subtle">on at least one sandbox</span>
-        </li>
-        <li class="stat">
-          <span :if={@statistics.top_engine} class="stat__value">
-            <a href={technology_path(@statistics.top_engine.slug)}>{@statistics.top_engine.label}</a>
-          </span>
-          <span :if={!@statistics.top_engine} class="stat__value">None yet</span>
-          <span class="stat__label">Top engine</span>
-          <span class="subtle">{top_engine_detail(@statistics)}</span>
-        </li>
-        <li class="stat">
-          <span class="stat__value">{number_text(@statistics.median_stack_size)}</span>
-          <span class="stat__label">Median stack size</span>
-          <span class="subtle">technologies per sandbox</span>
-        </li>
-      </ul>
-    </section>
-
-    <section class="card stack" aria-labelledby="engine-share-title">
+    <section class="card technologies-hero" aria-labelledby="usage-share-title">
       <header class="stack stack--tight">
-        <h2 id="engine-share-title" class="technologies-chart-title">Engine market share</h2>
+        <h2 id="usage-share-title" class="technologies-chart-title">Share of technologies</h2>
         <p class="muted">
-          Of {sandbox_count_text(@statistics.known_engine_count)} with a known engine. Sandboxes that list more than one engine form their own part.
+          How often each technology appears across the {sandbox_count_text(@statistics.covered_count)} with a recorded stack.
         </p>
       </header>
-      <.engine_share :if={@statistics.known_engine_count > 0} share={@statistics.engine_share} />
-      <p :if={@statistics.known_engine_count == 0} class="muted">No sandbox lists an engine yet.</p>
+      <.usage_donut share={@statistics.usage_share} sandboxes={@statistics.covered_count} />
     </section>
 
-    <section class="card stack" aria-labelledby="adoption-title">
-      <header class="stack stack--tight">
-        <h2 id="adoption-title" class="technologies-chart-title">Engine adoption over time</h2>
-        <p class="muted">{adoption_caption(length(@statistics.adoption.series))}</p>
-      </header>
-      <.adoption_chart :if={@statistics.adoption.quarters != []} chart={@statistics.adoption} />
-      <p :if={@statistics.adoption.quarters == []} class="muted">
-        No engine has a recorded date yet.
-      </p>
-    </section>
+    <ul class="stat-row technologies-kpis" aria-label="Headline numbers">
+      <li class="stat">
+        <span class="stat__value">{@statistics.covered_count}</span>
+        <span class="stat__label">Sandboxes with a recorded stack</span>
+        <span class="subtle">of {sandbox_count_text(@statistics.listed_count)} in the Index</span>
+      </li>
+      <li class="stat">
+        <span class="stat__value">{@statistics.technology_count}</span>
+        <span class="stat__label">Technologies in use</span>
+        <span class="subtle">on at least one sandbox</span>
+      </li>
+      <li :if={@statistics.top_technology} class="stat">
+        <span class="stat__value">
+          <a href={technology_path(@statistics.top_technology.slug)}>
+            {@statistics.top_technology.name}
+          </a>
+        </span>
+        <span class="stat__label">Most used</span>
+        <span class="subtle">
+          on {@statistics.top_technology.platform_count} of {sandbox_count_text(
+            @statistics.covered_count
+          )}
+        </span>
+      </li>
+      <li class="stat">
+        <span class="stat__value">{number_text(@statistics.median_stack_size)}</span>
+        <span class="stat__label">Median stack size</span>
+        <span class="subtle">technologies per sandbox</span>
+      </li>
+    </ul>
+
+    <div class="technologies-charts">
+      <section class="card stack" aria-labelledby="most-used-title">
+        <header class="stack stack--tight">
+          <h2 id="most-used-title" class="technologies-chart-title">Most used</h2>
+          <p class="muted">Share of sandboxes with a recorded stack that use each one.</p>
+        </header>
+        <.ranking_list
+          technologies={@statistics.most_used}
+          total={@statistics.covered_count}
+          describe={:share}
+        />
+      </section>
+
+      <section
+        :if={@statistics.known_engine_count > 0}
+        class="card stack"
+        aria-labelledby="engine-share-title"
+      >
+        <header class="stack stack--tight">
+          <h2 id="engine-share-title" class="technologies-chart-title">Engine market share</h2>
+          <p class="muted">
+            Of {sandbox_count_text(@statistics.known_engine_count)} with a known engine. Sandboxes that list more than one engine form their own part.
+          </p>
+        </header>
+        <.engine_share share={@statistics.engine_share} />
+      </section>
+
+      <section
+        :if={@statistics.adoption.quarters != []}
+        class="card stack"
+        aria-labelledby="adoption-title"
+      >
+        <header class="stack stack--tight">
+          <h2 id="adoption-title" class="technologies-chart-title">Engine adoption over time</h2>
+          <p class="muted">{adoption_caption(length(@statistics.adoption.series))}</p>
+        </header>
+        <.adoption_chart chart={@statistics.adoption} />
+      </section>
+    </div>
 
     <section class="stack stack--loose" aria-labelledby="category-shares-title">
       <header class="stack stack--tight">
@@ -116,16 +147,6 @@ defmodule OpenSbcWeb.TechnologyHTML do
       </section>
     </section>
     """
-  end
-
-  def top_engine_detail(%{top_engine: nil, known_engine_count: 0}),
-    do: "No sandbox lists an engine"
-
-  def top_engine_detail(%{top_engine: nil}),
-    do: "Every sandbox with a known engine lists more than one"
-
-  def top_engine_detail(%{top_engine: engine, known_engine_count: known}) do
-    "#{percent_text(engine.share)} of #{sandbox_count_text(known)} with a known engine"
   end
 
   def adoption_caption(0),

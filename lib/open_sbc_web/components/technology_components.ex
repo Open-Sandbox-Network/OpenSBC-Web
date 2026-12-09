@@ -363,6 +363,86 @@ defmodule OpenSbcWeb.TechnologyComponents do
     """
   end
 
+  @donut_radius 70
+  @donut_gap 2.5
+
+  attr :share, :map, required: true
+  attr :sandboxes, :integer, required: true
+
+  def usage_donut(assigns) do
+    circumference = 2 * :math.pi() * @donut_radius
+
+    {segments, _offset} =
+      Enum.map_reduce(assigns.share.parts, 0.0, fn part, offset ->
+        length = part.share / 100 * circumference
+        dash = max(length - @donut_gap, 0.5)
+
+        {Map.merge(part, %{dash: dash, rest: circumference - dash, offset: -offset}),
+         offset + length}
+      end)
+
+    assigns = assign(assigns, segments: segments, radius: @donut_radius)
+
+    ~H"""
+    <figure class="technologies-donut">
+      <div class="technologies-donut__chart">
+        <svg viewBox="0 0 200 200" role="img" aria-label={usage_summary(@share)}>
+          <g transform="rotate(-90 100 100)">
+            <circle
+              cx="100"
+              cy="100"
+              r={@radius}
+              class="technologies-donut__track"
+            />
+            <circle
+              :for={segment <- @segments}
+              cx="100"
+              cy="100"
+              r={@radius}
+              class={["technologies-donut__slice", slot_class(segment.slot)]}
+              stroke-dasharray={"#{segment.dash} #{segment.rest}"}
+              stroke-dashoffset={segment.offset}
+            >
+              <title>
+                {segment.name}: {percent_text(segment.share)}, {sandbox_count_text(
+                  segment.platform_count
+                )}
+              </title>
+            </circle>
+          </g>
+        </svg>
+        <div class="technologies-donut__centre" aria-hidden="true">
+          <span class="technologies-donut__total numeric">{@sandboxes}</span>
+          <span class="technologies-donut__unit">sandboxes</span>
+        </div>
+      </div>
+      <ol class="technologies-donut__legend">
+        <li :for={part <- @share.parts}>
+          <span class={["technologies-legend__swatch", slot_class(part.slot)]} aria-hidden="true"></span>
+          <.technology_icon :if={part.slug} technology={part} />
+          <span :if={!part.slug} class="technologies-icon" aria-hidden="true"></span>
+          <a :if={part.slug} href={technology_path(part.slug)} class="technologies-donut__name">
+            {part.name}
+          </a>
+          <span :if={!part.slug} class="technologies-donut__name">{part.name}</span>
+          <span class="technologies-donut__value numeric">{percent_text(part.share)}</span>
+        </li>
+      </ol>
+      <.chart_table
+        caption="Share of recorded technology use"
+        columns={["Technology", "Sandboxes", "Share"]}
+        rows={Enum.map(@share.parts, &[&1.name, &1.platform_count, percent_text(&1.share)])}
+      />
+    </figure>
+    """
+  end
+
+  defp usage_summary(%{parts: parts}) do
+    parts
+    |> Enum.map_join(", ", &"#{&1.name} #{percent_text(&1.share)}")
+    |> then(&("Share of recorded technology use: " <> &1))
+  end
+
   attr :share, :map, required: true
 
   def engine_share(assigns) do

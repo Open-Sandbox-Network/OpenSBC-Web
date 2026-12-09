@@ -1,18 +1,8 @@
-<article class="container stack stack--section">
-  <.page_header title="Technologies" />
-
-  <.empty_state
-    :if={@page.covered_count == 0 and is_nil(@page.search)}
-    title="Nothing recorded yet"
-  >
-    <p>
-      No sandbox has its technologies recorded yet. Owners can add them from the Technologies tab of their sandbox.
-    </p>
-  </.empty_state>
-
-  <div :if={@page.covered_count > 0 or @page.search != nil} class="stack stack--loose">
+<article class="container stack stack--loose technologies-page">
+  <div class="technologies-top">
+    <.page_header title="Technologies" />
     <form method="get" action={~p"/technologies"} role="search" class="technologies-search">
-      <label class="search search--large">
+      <label class="search">
         <span class="visually-hidden">Find a technology</span>
         <.icon name="search" />
         <input
@@ -24,24 +14,31 @@
           maxlength="80"
         />
       </label>
-      <.button type="submit" variant="primary" size="large">Search</.button>
-      <.link_button
-        :if={@page.search_text != ""}
-        href={~p"/technologies"}
-        variant="quiet"
-        size="large"
-      >
+      <.button type="submit" variant="primary">Search</.button>
+      <.link_button :if={@page.search_text != ""} href={~p"/technologies"} variant="quiet">
         Clear
       </.link_button>
     </form>
-
-    <.search_results
-      :if={@page.search}
-      search={@page.search}
-      search_text={@page.search_text}
-      covered_count={@page.covered_count}
-    />
-
-    <.statistics_view :if={@page.statistics} statistics={@page.statistics} />
   </div>
+
+  <.empty_state
+    :if={@page.covered_count == 0 and is_nil(@page.search)}
+    title="Nothing recorded yet"
+  >
+    <p>
+      No sandbox has its technologies recorded yet. Owners can add them from the Technologies tab of their sandbox.
+    </p>
+  </.empty_state>
+
+  <.search_results
+    :if={@page.search}
+    search={@page.search}
+    search_text={@page.search_text}
+    covered_count={@page.covered_count}
+  />
+
+  <.statistics_view
+    :if={@page.statistics && @page.covered_count > 0}
+    statistics={@page.statistics}
+  />
 </article>
