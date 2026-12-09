@@ -336,3 +336,29 @@
   color: var(--color-ink);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
 }
+
+.theme-toggle {
+  display: contents;
+}
+
+.theme-toggle .theme-toggle__to-light {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle .theme-toggle__to-dark {
+  display: none;
+}
+
+[data-theme="dark"] .theme-toggle .theme-toggle__to-light {
+  display: inline-grid;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-toggle .theme-toggle__to-dark {
+    display: none;
+  }
+
+  :root:not([data-theme]) .theme-toggle .theme-toggle__to-light {
+    display: inline-grid;
+  }
+}
