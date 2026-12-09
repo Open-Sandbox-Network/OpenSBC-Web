@@ -3,9 +3,11 @@ defmodule OpenSbc.Monitoring.Infrastructure.MintSiteProber do
 
   @behaviour OpenSbc.Monitoring.Application.SiteProber
 
-  alias OpenSbc.Verification.Domain.{AddressPolicy, Host}
+  alias OpenSbc.Input.Domain.HtmlText
+  alias OpenSbc.Monitoring.Domain.Probe
+  alias OpenSbc.Protection.Infrastructure.PublicHttp
 
-  @max_header_bytes 32_768
+  @max_body_bytes 524_288
   @headers [
     {"user-agent", "OpenSBC-StatusCheck (+https://open-sbc.org)"},
     {"accept", "text/html,*/*;q=0.8"},
@@ -18,129 +20,103 @@ defmodule OpenSbc.Monitoring.Infrastructure.MintSiteProber do
     started = System.monotonic_time(:millisecond)
     deadline = started + timeout_ms
 
-    with {:ok, target} <- target(url),
-         {:ok, address} <- resolve(target.host, deadline) do
-      fetch_status(target, address, deadline, started)
-    end
-  end
-
-  defp target(url) do
-    with {:ok, host} <- Host.from_website_url(url),
-         true <- Host.public_name?(host),
-         {:ok, %URI{scheme: scheme, port: port, path: path, query: query}} <- URI.new(url) do
-      {:ok,
-       %{
-         scheme: String.to_existing_atom(scheme),
-         host: host,
-         port: port,
-         path: request_path(path, query)
-       }}
-    else
-      _invalid -> {:error, :invalid_address}
-    end
-  end
-
-  defp request_path(path, query) do
-    base = if path in [nil, ""], do: "/", else: path
-    if query in [nil, ""], do: base, else: base <> "?" <> query
-  end
-
-  defp resolve(host, deadline) do
-    case addresses(host, deadline - System.monotonic_time(:millisecond)) do
-      [] ->
-        {:error, :dns}
-
-      addresses ->
-        case Enum.filter(addresses, &AddressPolicy.public?/1) do
-          [] -> {:error, :private_address}
-          public -> {:ok, AddressPolicy.preferred(public)}
-        end
-    end
-  end
-
-  defp addresses(host, timeout_ms) do
-    name = String.to_charlist(host)
-
-    [:inet, :inet6]
-    |> Enum.map(fn family -> Task.async(fn -> :inet.getaddrs(name, family) end) end)
-    |> Task.yield_many(max(timeout_ms, 0))
-    |> Enum.flat_map(fn
-      {_task, {:ok, {:ok, found}}} ->
-        found
-
-      {task, _no_answer} ->
-        Task.shutdown(task, :brutal_kill)
-        []
-    end)
-  end
-
-  defp fetch_status(target, address, deadline, started) do
-    remaining = deadline - System.monotonic_time(:millisecond)
-
-    transport_options =
-      if tuple_size(address) == 8,
-        do: [timeout: remaining, inet6: true, inet4: false],
-        else: [timeout: remaining]
-
-    case Mint.HTTP.connect(target.scheme, address, target.port,
-           hostname: target.host,
-           mode: :passive,
-           protocols: [:http1],
-           max_header_list_size: @max_header_bytes,
-           transport_opts: transport_options
-         ) do
-      {:ok, conn} ->
+    case PublicHttp.open(url, deadline) do
+      {:ok, conn, target} ->
         {result, conn} = request(conn, target, deadline, started)
         Mint.HTTP.close(conn)
         result
 
-      {:error, error} ->
-        {:error, failure(error)}
+      {:error, failure} ->
+        {:error, failure}
     end
   end
 
   defp request(conn, target, deadline, started) do
     case Mint.HTTP.request(conn, "GET", target.path, @headers, nil) do
-      {:ok, conn, reference} -> await_status(conn, reference, deadline, started)
-      {:error, conn, error} -> {{:error, failure(error)}, conn}
+      {:ok, conn, reference} ->
+        receive_response(
+          conn,
+          reference,
+          %{status: nil, read_body: false, body: [], size: 0},
+          deadline,
+          started
+        )
+
+      {:error, conn, error} ->
+        {{:error, PublicHttp.failure(error)}, conn}
     end
   end
 
-  defp await_status(conn, reference, deadline, started) do
-    remaining = deadline - System.monotonic_time(:millisecond)
+  defp receive_response(conn, reference, response, deadline, started) do
+    case PublicHttp.remaining(deadline) do
+      0 ->
+        {finish(response, started, :timeout), conn}
 
-    if remaining <= 0 do
-      {{:error, :timeout}, conn}
-    else
-      case Mint.HTTP.recv(conn, 0, remaining) do
-        {:ok, conn, parts} ->
-          case final_status(parts, reference) do
-            nil ->
-              await_status(conn, reference, deadline, started)
+      remaining ->
+        case Mint.HTTP.recv(conn, 0, remaining) do
+          {:ok, conn, parts} ->
+            case collect(parts, reference, response) do
+              {:more, response} -> receive_response(conn, reference, response, deadline, started)
+              {:done, response} -> {finish(response, started, :done), conn}
+            end
 
-            status ->
-              elapsed = System.monotonic_time(:millisecond) - started
-              {{:ok, %{status: status, response_ms: elapsed}}, conn}
-          end
-
-        {:error, conn, error, _parts} ->
-          {{:error, failure(error)}, conn}
-      end
+          {:error, conn, error, _parts} ->
+            {finish(response, started, PublicHttp.failure(error)), conn}
+        end
     end
   end
 
-  defp final_status(parts, reference) do
-    Enum.find_value(parts, fn
-      {:status, ^reference, status} when status >= 200 -> status
-      _other -> nil
+  defp collect([], _reference, response), do: {:more, response}
+
+  defp collect([{:status, reference, status} | rest], reference, response),
+    do: collect(rest, reference, %{response | status: status})
+
+  defp collect([{:headers, reference, headers} | rest], reference, response) do
+    cond do
+      response.status in 100..199 ->
+        collect(rest, reference, %{response | status: nil})
+
+      response.status == 200 and html?(headers) ->
+        collect(rest, reference, %{response | read_body: true})
+
+      true ->
+        {:done, response}
+    end
+  end
+
+  defp collect([{:data, reference, data} | rest], reference, response) do
+    response = %{response | body: [response.body, data], size: response.size + byte_size(data)}
+
+    if response.size >= @max_body_bytes,
+      do: {:done, response},
+      else: collect(rest, reference, response)
+  end
+
+  defp collect([{:done, reference} | _rest], reference, response), do: {:done, response}
+  defp collect([_other | rest], reference, response), do: collect(rest, reference, response)
+
+  defp finish(%{status: nil}, _started, failure) when is_atom(failure) and failure != :done,
+    do: {:error, failure}
+
+  defp finish(%{status: nil}, _started, _reason), do: {:error, :protocol}
+
+  defp finish(response, started, _reason) do
+    {:ok,
+     %{
+       status: response.status,
+       response_ms: System.monotonic_time(:millisecond) - started,
+       maintenance: response.read_body and maintenance?(response.body)
+     }}
+  end
+
+  defp maintenance?(body) do
+    html = body |> IO.iodata_to_binary() |> String.replace_invalid("")
+    Probe.maintenance?(HtmlText.title(html), HtmlText.visible(html))
+  end
+
+  defp html?(headers) do
+    Enum.any?(headers, fn {key, value} ->
+      String.downcase(key) == "content-type" and String.contains?(String.downcase(value), "html")
     end)
   end
-
-  defp failure(%Mint.TransportError{reason: :timeout}), do: :timeout
-  defp failure(%Mint.TransportError{reason: {:tls_alert, _alert}}), do: :tls
-  defp failure(%Mint.TransportError{reason: :econnrefused}), do: :refused
-  defp failure(%Mint.TransportError{reason: :closed}), do: :closed
-  defp failure(%Mint.TransportError{}), do: :connect_failed
-  defp failure(%Mint.HTTPError{}), do: :protocol
-  defp failure(_error), do: :connect_failed
 end
