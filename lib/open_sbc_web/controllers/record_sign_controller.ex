@@ -102,6 +102,16 @@ defmodule OpenSbcWeb.RecordSignController do
       {:error, :rejected} ->
         json_error(conn, 401, "That passkey was not accepted. Try another one.")
 
+      {:error, :owner_changed} ->
+        json_error(
+          conn,
+          409,
+          "The owner changed before you signed, so the transfer was cancelled."
+        )
+
+      {:error, :already_pending} ->
+        json_error(conn, 409, "This sandbox already has a transfer waiting to be accepted.")
+
       {:error, _reason} ->
         json_error(conn, 404, "This signing request has expired. Start again.")
     end
@@ -122,6 +132,18 @@ defmodule OpenSbcWeb.RecordSignController do
 
   defp failure(conn, :forbidden), do: forbidden(conn)
 
+  defp failure(conn, :owner_changed) do
+    conn
+    |> put_flash(:error, "The owner changed before you signed, so the transfer was cancelled.")
+    |> redirect(to: ~p"/manage")
+  end
+
+  defp failure(conn, :already_pending) do
+    conn
+    |> put_flash(:error, "This sandbox already has a transfer waiting to be accepted.")
+    |> redirect(to: ~p"/manage")
+  end
+
   defp failure(conn, _reason) do
     conn
     |> put_flash(:error, "This signing request has expired. Start again.")
@@ -129,6 +151,10 @@ defmodule OpenSbcWeb.RecordSignController do
   end
 
   defp outcome_location({:entry, entry}), do: ~p"/records/#{entry.id}"
+  defp outcome_location({:transfer_started, transfer}), do: ~p"/manage/#{transfer.sandbox_slug}"
 
   defp outcome_notice({:entry, _entry}), do: "Signed and added to Records."
+
+  defp outcome_notice({:transfer_started, transfer}),
+    do: "Transfer started. @#{transfer.to_username} has 7 days to accept it."
 end

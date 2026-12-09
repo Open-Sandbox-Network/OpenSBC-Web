@@ -2,7 +2,8 @@ defmodule OpenSbcWeb.ManageController do
   use OpenSbcWeb, :controller
 
   alias OpenSbc.Directory.Application.Listings.{ShowManageOverview, ShowOwnerDashboard}
-  alias OpenSbc.Directory.Domain.RecordId
+  alias OpenSbc.Directory.Domain.{RecordId, SandboxSummary}
+  alias OpenSbc.Records.Application.ListOpenTransfers
   alias OpenSbc.Monitoring.Application.{AcknowledgeOutage, FetchSiteStatus, SetDowntimeAlerts}
 
   def index(conn, params) do
@@ -14,7 +15,14 @@ defmodule OpenSbcWeb.ManageController do
       {:ok, dashboard} ->
         conn
         |> put_page(page_title: "Manage #{dashboard.sandbox.name}")
-        |> render(:show, dashboard: dashboard, site_status: site_status(dashboard.sandbox))
+        |> render(:show,
+          dashboard: dashboard,
+          site_status: site_status(dashboard.sandbox),
+          viewer_is_owner:
+            SandboxSummary.active_owner_id(dashboard.sandbox) == conn.assigns.viewer.id,
+          open_transfer: ListOpenTransfers.for_sandbox(dashboard.sandbox.id, DateTime.utc_now()),
+          transfer_form: form_for(%{}, "transfer")
+        )
 
       {:error, :forbidden} ->
         forbidden(conn)
@@ -85,6 +93,7 @@ defmodule OpenSbcWeb.ManageController do
     |> put_page(page_title: "Your sandboxes")
     |> render(:index,
       overview: overview,
+      incoming_transfers: ListOpenTransfers.incoming(conn.assigns.viewer, DateTime.utc_now()),
       claim_form: claim_form,
       claim_notice: Keyword.get(options, :notice)
     )

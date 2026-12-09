@@ -131,6 +131,10 @@ config :open_sbc, :adapters, %{
     OpenSbc.Records.Infrastructure.EctoDraftRepository,
   OpenSbc.Records.Application.SuggestionRepository =>
     OpenSbc.Records.Infrastructure.EctoSuggestionRepository,
+  OpenSbc.Records.Application.TransferRepository =>
+    OpenSbc.Records.Infrastructure.EctoTransferRepository,
+  OpenSbc.Directory.Application.Listings.OwnershipRepository =>
+    OpenSbc.Directory.Infrastructure.EctoOwnershipRepository,
   OpenSbc.Records.Application.RecordRepository =>
     OpenSbc.Records.Infrastructure.EctoRecordRepository,
   OpenSbc.Records.Application.RecordSigner => OpenSbc.Records.Infrastructure.Ed25519RecordSigner,

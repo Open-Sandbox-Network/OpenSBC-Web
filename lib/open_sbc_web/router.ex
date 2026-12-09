@@ -260,6 +260,9 @@ defmodule OpenSbcWeb.Router do
     get "/manage/:slug/records/new", RecordDraftController, :new
     post "/manage/:slug/records", RecordDraftController, :create
     post "/sandboxes/:slug/record-suggestions", RecordSuggestionController, :create
+    post "/manage/:slug/transfers", RecordTransferController, :create
+    post "/transfers/:id/accept", RecordTransferController, :accept
+    delete "/transfers/:id", RecordTransferController, :close
     get "/records/sign/:token", RecordSignController, :show
     post "/records/sign/:token", RecordSignController, :sign_with_code
   end

@@ -119,6 +119,44 @@
       </div>
     </section>
 
+    <section :if={@viewer_is_owner} class="card" aria-labelledby="transfer-heading">
+      <h2 id="transfer-heading" class="card__title">Ownership</h2>
+      <div :if={@open_transfer} class="stack stack--tight">
+        <p class="muted">
+          Waiting for @{@open_transfer.to_username} to accept until
+          <.date at={@open_transfer.expires_at} />.
+        </p>
+        <.form for={%{}} action={~p"/transfers/#{@open_transfer.id}"} method="delete">
+          <.button type="submit" size="small">Cancel transfer</.button>
+        </.form>
+      </div>
+      <details :if={!@open_transfer}>
+        <summary>Transfer to another member</summary>
+        <.form
+          for={@transfer_form}
+          action={~p"/manage/#{@dashboard.sandbox.slug}/transfers"}
+          class="form"
+        >
+          <.input
+            field={@transfer_form[:username]}
+            label="New owner's username"
+            autocomplete="off"
+            maxlength="64"
+            required
+          />
+          <.input
+            field={@transfer_form[:message]}
+            type="textarea"
+            label="Message"
+            rows="3"
+            maxlength="2000"
+            optional
+          />
+          <.button type="submit" size="small">Review and sign</.button>
+        </.form>
+      </details>
+    </section>
+
     <section :if={@site_status} class="card" aria-labelledby="monitoring-heading">
       <h2 id="monitoring-heading" class="card__title">Website status</h2>
       <div class="cluster cluster--tight">

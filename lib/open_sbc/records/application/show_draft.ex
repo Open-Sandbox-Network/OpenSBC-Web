@@ -4,8 +4,8 @@ defmodule OpenSbc.Records.Application.ShowDraft do
   alias OpenSbc.Accounts.Application.ShowConfirmationMethods
   alias OpenSbc.Accounts.Domain.Viewer
   alias OpenSbc.Directory.Application.FetchSandboxSummary
-  alias OpenSbc.Records.Application.{DraftRepository, SuggestionRepository}
-  alias OpenSbc.Records.Domain.{Draft, Entry}
+  alias OpenSbc.Records.Application.{DraftRepository, SuggestionRepository, TransferRepository}
+  alias OpenSbc.Records.Domain.{Draft, Entry, Transfer}
 
   @type preview :: %{
           kind: Entry.kind(),
@@ -65,6 +65,37 @@ defmodule OpenSbc.Records.Application.ShowDraft do
        corrects: content["corrects"],
        note: nil
      }}
+  end
+
+  defp preview(%Draft{action: :transfer_start, content: content}) do
+    {:ok,
+     %{
+       kind: :transfer,
+       title: "Transfer ownership to @#{content["to_username"]}",
+       body: content["message"],
+       occurred_on: nil,
+       corrects: nil,
+       note:
+         "@#{content["to_username"]} has 7 days to accept. Ownership moves only when they sign too."
+     }}
+  end
+
+  defp preview(%Draft{action: :transfer_accept, content: content}) do
+    case TransferRepository.impl().get(content["transfer_id"]) do
+      %Transfer{status: :pending} = transfer ->
+        {:ok,
+         %{
+           kind: :transfer,
+           title: Transfer.entry_title(transfer),
+           body: transfer.message,
+           occurred_on: nil,
+           corrects: nil,
+           note: "Signing makes you the owner of #{transfer.sandbox_name}."
+         }}
+
+      _closed ->
+        {:error, :not_found}
+    end
   end
 
   defp preview(%Draft{action: :suggestion, content: content}) do

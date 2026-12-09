@@ -4,9 +4,9 @@ defmodule OpenSbc.Records.Application.SignDraft do
   alias OpenSbc.Accounts.Application.{ConfirmIdentity, StartPasskeyConfirmation}
   alias OpenSbc.Accounts.Domain.Viewer
   alias OpenSbc.Records.Application.{DraftActions, DraftRepository, ShowDraft}
-  alias OpenSbc.Records.Domain.{Draft, Entry}
+  alias OpenSbc.Records.Domain.{Draft, Entry, Transfer}
 
-  @type outcome :: {:entry, Entry.t()} | {:pending, String.t()}
+  @type outcome :: {:entry, Entry.t()} | {:transfer_started, Transfer.t()}
   @type failure ::
           :not_found
           | :forbidden
@@ -16,6 +16,8 @@ defmodule OpenSbc.Records.Application.SignDraft do
           | :expired
           | :rejected
           | :no_passkey
+          | :owner_changed
+          | :already_pending
           | {:invalid, [{atom(), String.t()}]}
 
   @spec start_passkey(Viewer.t(), String.t(), String.t(), map(), DateTime.t()) ::

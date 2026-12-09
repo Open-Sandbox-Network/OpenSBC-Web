@@ -5,6 +5,7 @@ defmodule OpenSbc.Directory.Application.Admin.AssignSandboxOwner do
   alias OpenSbc.Accounts.Domain.Viewer
   alias OpenSbc.Directory.Application.Admin.AdminSandboxRepository
   alias OpenSbc.Input.Domain.Text
+  alias OpenSbc.Records.Application.LogOwnershipChange
   alias OpenSbc.Site.Domain.Admin.Input
 
   @spec call(Viewer.t() | nil, term(), term()) ::
@@ -19,9 +20,15 @@ defmodule OpenSbc.Directory.Application.Admin.AssignSandboxOwner do
       now = DateTime.utc_now(:second)
 
       case AdminSandboxRepository.impl().assign_owner(id, username, viewer.id, now) do
-        {:ok, assigned} -> {:ok, assigned}
-        {:error, :unknown_user} -> unknown_user()
-        {:error, :not_found} -> {:error, :not_found}
+        {:ok, assigned} ->
+          :ok = LogOwnershipChange.call(id, {:assigned, assigned}, viewer.id, now)
+          {:ok, assigned}
+
+        {:error, :unknown_user} ->
+          unknown_user()
+
+        {:error, :not_found} ->
+          {:error, :not_found}
       end
     end
   end

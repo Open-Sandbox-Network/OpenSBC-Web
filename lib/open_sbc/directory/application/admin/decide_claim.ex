@@ -5,6 +5,7 @@ defmodule OpenSbc.Directory.Application.Admin.DecideClaim do
   alias OpenSbc.Accounts.Domain.Viewer
   alias OpenSbc.Directory.Application.Admin.AdminClaimRepository
   alias OpenSbc.Directory.Domain.Admin.{ClaimDecision, EditHistory}
+  alias OpenSbc.Records.Application.LogOwnershipChange
   alias OpenSbc.Site.Domain.Admin.Input
 
   @spec call(Viewer.t() | nil, term(), term()) ::
@@ -27,6 +28,15 @@ defmodule OpenSbc.Directory.Application.Admin.DecideClaim do
         :ok = repository.mark(claim.id, "approved", actor_id, now)
         :ok = repository.reject_other_pending(claim.sandbox_id, claim.id, actor_id, now)
         :ok = repository.record_history(claim.sandbox_id, EditHistory.join(["owner"]), actor_id)
+
+        :ok =
+          LogOwnershipChange.call(
+            claim.sandbox_id,
+            {:claim_approved, claim.user_id},
+            actor_id,
+            now
+          )
+
         {:ok, :approved}
       end
     end)

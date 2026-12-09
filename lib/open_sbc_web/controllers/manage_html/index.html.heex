@@ -8,6 +8,30 @@
     <.quota quota={@overview.quota} />
   </.page_header>
 
+  <section :if={@incoming_transfers != []} class="stack" aria-labelledby="transfers-heading">
+    <h2 id="transfers-heading">Offered to you</h2>
+    <ul class="stack stack--tight manage-transfers">
+      <li :for={transfer <- @incoming_transfers} class="card stack stack--tight">
+        <p>
+          <strong>@{transfer.from_username}</strong>
+          wants to hand
+          <a href={~p"/sandboxes/#{transfer.sandbox_slug}"}>{transfer.sandbox_name}</a>
+          over to you.
+        </p>
+        <p :if={transfer.message} class="muted">{transfer.message}</p>
+        <p class="subtle">Open until <.date at={transfer.expires_at} /></p>
+        <div class="cluster cluster--tight">
+          <.form for={%{}} action={~p"/transfers/#{transfer.id}/accept"}>
+            <.button type="submit" variant="primary" size="small">Review and accept</.button>
+          </.form>
+          <.form for={%{}} action={~p"/transfers/#{transfer.id}"} method="delete">
+            <.button type="submit" size="small">Decline</.button>
+          </.form>
+        </div>
+      </li>
+    </ul>
+  </section>
+
   <.claim_panel
     :if={@overview.claim_target}
     target={@overview.claim_target}
