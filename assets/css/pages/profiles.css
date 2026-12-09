@@ -270,6 +270,12 @@
   margin-top: auto;
 }
 
+.profiles-person__vouches {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
 .profiles-settings-preview {
   display: flex;
 }

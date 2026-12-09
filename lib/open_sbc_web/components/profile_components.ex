@@ -78,7 +78,7 @@ defmodule OpenSbcWeb.ProfileComponents do
         class="cluster cluster--tight profiles-person__facts"
       >
         <.badge :if={@person.initiative_member} tone="accent">OpenSBC Initiative</.badge>
-        <span :if={@person.vouch_count > 0} class="card__meta">
+        <span :if={@person.vouch_count > 0} class="card__meta profiles-person__vouches">
           <.icon name="thumbs-up" class="icon--small" /> {vouch_count_label(@person.vouch_count)}
         </span>
       </div>
