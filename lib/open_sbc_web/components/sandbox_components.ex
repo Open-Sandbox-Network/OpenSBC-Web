@@ -69,7 +69,7 @@ defmodule OpenSbcWeb.SandboxComponents do
               href={"https://discord.gg/" <> @sandbox.discord_invite}
               rel="noopener nofollow"
             >
-              <.icon name="chat" class="icon--small" /> Discord
+              <.icon name="discord" class="icon--small" /> Discord
             </.link_button>
             <.link_button
               :if={!@sandbox.discord_invite && @sandbox.community_url}

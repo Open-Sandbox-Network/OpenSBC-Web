@@ -94,37 +94,30 @@
 }
 
 .access-stage {
-  --stage-colour: var(--color-ink-subtle);
-
   display: inline-flex;
   align-items: center;
-  gap: 0.4375rem;
-  color: var(--color-ink-muted);
+  justify-content: center;
+  min-inline-size: 3.25rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-ink-subtle);
+  color: var(--color-on-accent);
   font-size: var(--text-xs);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-strong);
   line-height: 1.5;
   white-space: nowrap;
 }
 
-.access-stage::before {
-  content: "";
-  inline-size: 0.4375rem;
-  block-size: 0.4375rem;
-  border-radius: var(--radius-full);
-  background: var(--stage-colour);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--stage-colour) 18%, transparent);
-}
-
 .access-stage--open {
-  --stage-colour: var(--color-positive);
+  background: var(--color-positive);
 }
 
 .access-stage--beta {
-  --stage-colour: var(--color-accent-fill);
+  background: var(--color-accent-fill);
 }
 
 .access-stage--alpha {
-  --stage-colour: var(--color-warning);
+  background: var(--color-warning);
 }
 
 .tag-list {

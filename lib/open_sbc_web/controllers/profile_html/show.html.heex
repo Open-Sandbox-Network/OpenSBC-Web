@@ -24,7 +24,7 @@
           <li>@{@profile.username}</li>
           <li :if={@profile.joined_at}>Joined {joined(@profile.joined_at)}</li>
           <li :if={@profile.discord_name}>
-            <.icon name="chat" class="icon--small" />
+            <.icon name="discord" class="icon--small" />
             <span class="visually-hidden">Discord</span>
             {@profile.discord_name}
           </li>
@@ -38,6 +38,8 @@
       </div>
     </div>
   </header>
+
+  <OpenSbcWeb.Layouts.page_notices viewer={assigns[:viewer]} flash={@flash} />
 
   <div class="container split profiles-body">
     <div class="stack stack--loose">

@@ -38,6 +38,28 @@ defmodule OpenSbcWeb.Layouts do
   def community_link(key),
     do: Application.fetch_env!(:open_sbc, :community) |> Keyword.fetch!(key)
 
+  attr :viewer, :any, default: nil
+  attr :flash, :map, default: nil
+
+  def page_notices(assigns) do
+    ~H"""
+    <div
+      :if={@viewer && OpenSbc.Accounts.Domain.Viewer.needs_email?(@viewer)}
+      class="container flash-container"
+    >
+      <.notice icon="mail">
+        <p>
+          Add an email address so you can recover your account if you lose your password.
+          <a href={~p"/settings/security" <> "#email"}>Add an email</a>
+        </p>
+      </.notice>
+    </div>
+    <div :if={has_flash?(@flash)} class="container flash-container">
+      <.flash_messages flash={@flash} />
+    </div>
+    """
+  end
+
   attr :theme, :string, default: nil
   attr :return_to, :string, required: true
 

@@ -37,20 +37,7 @@
 </header>
 
 <main id="main" class={["site-main", assigns[:flush] && "site-main--flush"]}>
-  <div
-    :if={assigns[:viewer] && OpenSbc.Accounts.Domain.Viewer.needs_email?(@viewer)}
-    class="container flash-container"
-  >
-    <.notice icon="mail">
-      <p>
-        Add an email address so you can recover your account if you lose your password.
-        <a href={~p"/settings/security" <> "#email"}>Add an email</a>
-      </p>
-    </.notice>
-  </div>
-  <div :if={has_flash?(assigns[:flash])} class="container flash-container">
-    <.flash_messages flash={@flash} />
-  </div>
+  <.page_notices :if={!assigns[:flush]} viewer={assigns[:viewer]} flash={assigns[:flash]} />
   {@inner_content}
 </main>
 
