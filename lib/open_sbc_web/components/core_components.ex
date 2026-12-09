@@ -409,6 +409,17 @@ defmodule OpenSbcWeb.CoreComponents do
     """
   end
 
+  def domain_verified_badge(assigns) do
+    ~H"""
+    <span
+      class="badge badge--accent"
+      title="The owner proved they control this sandbox's website domain. It is not a review or endorsement by OpenSBC."
+    >
+      <.icon name="shield" class="icon--small" /> Domain verified
+    </span>
+    """
+  end
+
   attr :stage, :string, required: true
 
   def access_stage(assigns) do

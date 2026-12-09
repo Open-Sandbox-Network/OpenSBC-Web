@@ -38,9 +38,7 @@ defmodule OpenSbcWeb.SandboxComponents do
           <.platform_icon name={@sandbox.name} src={MediaUrls.url(@sandbox.icon_file)} size="large" />
           <div class="sandbox-hero__heading stack stack--tight">
             <div class="cluster cluster--tight">
-              <.badge :if={@sandbox.verified} tone="accent">
-                <.icon name="shield" class="icon--small" /> Verified
-              </.badge>
+              <.domain_verified_badge :if={@sandbox.verified} />
               <.access_stage :if={@sandbox.access_stage != "Open"} stage={@sandbox.access_stage} />
               <.badge :if={@sandbox.notice == "featured"} tone="positive">Featured</.badge>
               <.badge :if={!@sandbox.published} tone="danger">Hidden</.badge>

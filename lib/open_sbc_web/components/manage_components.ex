@@ -104,7 +104,7 @@ defmodule OpenSbcWeb.ManageComponents do
     """
   end
 
-  defp verification_label(_verification, true), do: {"Verified", "positive"}
+  defp verification_label(_verification, true), do: {"Domain verified", "positive"}
   defp verification_label(nil, _badge), do: {"Not verified", nil}
 
   defp verification_label(%Verification{status: :verified}, _badge),

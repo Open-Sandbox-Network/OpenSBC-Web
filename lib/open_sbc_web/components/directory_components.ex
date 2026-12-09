@@ -41,9 +41,7 @@ defmodule OpenSbcWeb.DirectoryComponents do
             {@entry.name}
           </a>
           <.site_state_marker state={@entry.site_state} />
-          <.badge :if={@entry.verified} tone="accent">
-            <.icon name="shield" class="icon--small" /> Verified
-          </.badge>
+          <.domain_verified_badge :if={@entry.verified} />
           <.badge :if={@entry.featured} tone="positive">Featured</.badge>
         </div>
         <p :if={@entry.description} class="directory-row__description line-clamp muted">
@@ -83,9 +81,7 @@ defmodule OpenSbcWeb.DirectoryComponents do
         {@entry.description}
       </p>
       <div class="cluster cluster--tight card__meta">
-        <.badge :if={@entry.verified} tone="accent">
-          <.icon name="shield" class="icon--small" /> Verified
-        </.badge>
+        <.domain_verified_badge :if={@entry.verified} />
         <span>{count_label(@entry.review_count, "written review", "written reviews")}</span>
       </div>
     </article>
