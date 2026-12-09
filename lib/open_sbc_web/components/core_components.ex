@@ -368,8 +368,7 @@ defmodule OpenSbcWeb.CoreComponents do
   def avatar(assigns) do
     ~H"""
     <span class={["avatar", @size && "avatar--#{@size}"]}>
-      <img :if={@src} src={@src} alt="" loading="lazy" decoding="async" />
-      <span :if={!@src} aria-hidden="true">{initial(@name)}</span>
+      <img src={@src || ~p"/images/default-avatar.svg"} alt="" loading="lazy" decoding="async" />
     </span>
     """
   end
