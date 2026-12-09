@@ -3,6 +3,7 @@ defmodule OpenSbcWeb.ManageController do
 
   alias OpenSbc.Directory.Application.Listings.{ShowManageOverview, ShowOwnerDashboard}
   alias OpenSbc.Directory.Domain.{RecordId, SandboxSummary}
+  alias OpenSbc.Policies.Application.{SetPolicyUrl, ShowPolicies}
   alias OpenSbc.Records.Application.ListOpenTransfers
   alias OpenSbc.Monitoring.Application.{AcknowledgeOutage, FetchSiteStatus, SetDowntimeAlerts}
 
@@ -18,6 +19,7 @@ defmodule OpenSbcWeb.ManageController do
         |> render(:show,
           dashboard: dashboard,
           site_status: site_status(dashboard.sandbox),
+          policies: ShowPolicies.call(dashboard.sandbox.id),
           viewer_is_owner:
             SandboxSummary.active_owner_id(dashboard.sandbox) == conn.assigns.viewer.id,
           open_transfer: ListOpenTransfers.for_sandbox(dashboard.sandbox.id, DateTime.utc_now()),
@@ -53,6 +55,38 @@ defmodule OpenSbcWeb.ManageController do
         not_found(conn)
     end
   end
+
+  def update_policy(conn, %{"slug" => slug, "kind" => kind} = params) do
+    url = get_in(params, ["policy", "url"])
+
+    case SetPolicyUrl.call(conn.assigns.viewer, slug, kind, url, DateTime.utc_now()) do
+      {:ok, %{slug: slug, outcome: outcome}} ->
+        conn
+        |> put_flash(policy_flash_kind(outcome), policy_notice(outcome))
+        |> redirect(to: ~p"/manage/#{slug}" <> "#policies-heading")
+
+      {:error, {:invalid, [{_field, message} | _rest]}} ->
+        conn
+        |> put_flash(:error, message)
+        |> redirect(to: ~p"/manage/#{slug}" <> "#policies-heading")
+
+      {:error, :forbidden} ->
+        forbidden(conn)
+
+      {:error, :not_found} ->
+        not_found(conn)
+    end
+  end
+
+  defp policy_flash_kind(:not_found), do: :error
+  defp policy_flash_kind(_outcome), do: :info
+
+  defp policy_notice(:cleared), do: "Address removed. OpenSBC will look for the page itself."
+
+  defp policy_notice(:not_found),
+    do: "Saved, but that page could not be read. Check the address works without signing in."
+
+  defp policy_notice(_found), do: "Saved and checked. A copy of the page is now kept."
 
   def acknowledge_outage(conn, %{"slug" => slug}) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)

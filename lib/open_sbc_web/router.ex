@@ -112,6 +112,8 @@ defmodule OpenSbcWeb.Router do
     get "/sandboxes/:slug/jobs", JobController, :sandbox_index
     get "/sandboxes/:slug/technologies", SandboxTechnologyController, :index
     get "/sandboxes/:slug/records", SandboxRecordController, :index
+    get "/sandboxes/:slug/policies", SandboxPolicyController, :index
+    get "/sandboxes/:slug/policies/:kind/compare", SandboxPolicyController, :compare
     get "/sandboxes/:slug/suggestions", SuggestionController, :index
 
     get "/technologies", TechnologyController, :index
@@ -254,6 +256,7 @@ defmodule OpenSbcWeb.Router do
     post "/manage/:slug/screenshots", ListingController, :add_screenshot
     delete "/manage/:slug/screenshots/:id", ListingController, :remove_screenshot
     put "/manage/:slug/monitoring", ManageController, :update_monitoring
+    put "/manage/:slug/policies/:kind", ManageController, :update_policy
     post "/manage/:slug/monitoring/acknowledge", ManageController, :acknowledge_outage
     get "/manage/:slug/verification", VerificationController, :show
     post "/manage/:slug/verification/check", VerificationController, :check

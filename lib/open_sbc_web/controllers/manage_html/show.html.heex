@@ -157,6 +157,33 @@
       </details>
     </section>
 
+    <section class="card" aria-labelledby="policies-heading">
+      <h2 id="policies-heading" class="card__title">Policies</h2>
+      <p class="muted">
+        OpenSBC finds your terms and privacy policy on its own. Paste an address if it picked the wrong page or none.
+      </p>
+      <.form
+        :for={policy <- @policies}
+        for={%{}}
+        as={:policy}
+        action={~p"/manage/#{@dashboard.sandbox.slug}/policies/#{Atom.to_string(policy.kind)}"}
+        method="put"
+        class="stack stack--tight"
+      >
+        <.input
+          id={"policy-#{policy.kind}"}
+          name="policy[url]"
+          type="url"
+          value={policy.source && policy.source.manual && policy.source.url}
+          label={OpenSbc.Policies.Domain.PolicyKind.label(policy.kind)}
+          placeholder={(policy.source && policy.source.url) || "https://"}
+          hint={policy_hint(policy)}
+          optional
+        />
+        <div><.button type="submit" size="small">Save and check</.button></div>
+      </.form>
+    </section>
+
     <section :if={@site_status} class="card" aria-labelledby="monitoring-heading">
       <h2 id="monitoring-heading" class="card__title">Website status</h2>
       <div class="cluster cluster--tight">

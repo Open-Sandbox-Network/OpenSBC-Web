@@ -7,6 +7,7 @@ defmodule OpenSbcWeb.SandboxController do
   alias OpenSbc.Directory.Application.{FetchSandboxOverview, FetchSandboxSummary}
   alias OpenSbc.Directory.Domain.SandboxSummary
   alias OpenSbc.Monitoring.Application.FetchSiteStatus
+  alias OpenSbc.Policies.Application.ShowPolicies
   alias OpenSbcWeb.MediaUrls
 
   def show(conn, %{"slug" => slug} = params) do
@@ -38,6 +39,7 @@ defmodule OpenSbcWeb.SandboxController do
       overview: overview,
       comments: comments,
       site_status: site_status(sandbox),
+      policy_changes: ShowPolicies.recent_changes(sandbox.id, DateTime.utc_now()),
       comment_form: Keyword.get_lazy(options, :comment_form, fn -> form_for(%{}, "comment") end),
       comment_error: Keyword.get(options, :comment_error),
       source_link_form:

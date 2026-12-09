@@ -1,0 +1,48 @@
+<SandboxComponents.sandbox_shell sandbox={@sandbox} current={:policies}>
+  <section class="stack stack--loose" aria-labelledby="compare-heading">
+    <div class="stack stack--tight">
+      <a href={~p"/sandboxes/#{@sandbox.slug}/policies"} class="subtle">Back to policies</a>
+      <h2 id="compare-heading">
+        {OpenSbc.Policies.Domain.PolicyKind.label(@comparison.kind)} changes
+      </h2>
+      <p class="muted">
+        From the copy saved {when_text(@comparison.before.captured_at)} to the copy saved {when_text(
+          @comparison.current.captured_at
+        )}.
+      </p>
+      <p class="cluster cluster--tight">
+        <span class="badge badge--positive">{line_count(@comparison.summary.added)} added</span>
+        <span class="badge badge--danger">{line_count(@comparison.summary.removed)} removed</span>
+      </p>
+    </div>
+
+    <div class="policy-diff" role="list">
+      <%= for {op, lines} <- @comparison.changes do %>
+        <%= if op == :same and length(lines) > 6 do %>
+          <p :for={line <- Enum.take(lines, 2)} class="policy-diff__line" role="listitem">
+            {line}
+          </p>
+          <details class="policy-diff__fold">
+            <summary>{length(lines) - 4} unchanged lines</summary>
+            <p :for={line <- lines |> Enum.drop(2) |> Enum.drop(-2)} class="policy-diff__line">
+              {line}
+            </p>
+          </details>
+          <p :for={line <- Enum.take(lines, -2)} class="policy-diff__line" role="listitem">
+            {line}
+          </p>
+        <% else %>
+          <p
+            :for={line <- lines}
+            class={["policy-diff__line", "policy-diff__line--#{op}"]}
+            role="listitem"
+          >
+            <span :if={op == :added} class="visually-hidden">Added: </span>
+            <span :if={op == :removed} class="visually-hidden">Removed: </span>
+            {line}
+          </p>
+        <% end %>
+      <% end %>
+    </div>
+  </section>
+</SandboxComponents.sandbox_shell>

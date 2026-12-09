@@ -19,4 +19,5 @@
 @import "./pages/manage.css" layer(pages);
 @import "./pages/admin.css" layer(pages);
 @import "./pages/records.css" layer(pages);
+@import "./pages/policies.css" layer(pages);
 @import "./utilities.css" layer(utilities);

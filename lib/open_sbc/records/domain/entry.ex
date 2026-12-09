@@ -1,7 +1,7 @@
 defmodule OpenSbc.Records.Domain.Entry do
   @moduledoc false
 
-  @kinds [:statement, :event, :transfer, :shutdown, :reopened, :correction]
+  @kinds [:statement, :event, :transfer, :shutdown, :reopened, :correction, :policy_change]
 
   @enforce_keys [:sandbox_id, :sequence, :kind, :title, :recorded_at, :hash]
   defstruct [
@@ -23,7 +23,8 @@ defmodule OpenSbc.Records.Domain.Entry do
     signers: []
   ]
 
-  @type kind :: :statement | :event | :transfer | :shutdown | :reopened | :correction
+  @type kind ::
+          :statement | :event | :transfer | :shutdown | :reopened | :correction | :policy_change
   @type signer :: %{user_id: pos_integer(), username: String.t()}
 
   @type t :: %__MODULE__{
@@ -61,4 +62,5 @@ defmodule OpenSbc.Records.Domain.Entry do
   def label(:shutdown), do: "Shutdown"
   def label(:reopened), do: "Reopened"
   def label(:correction), do: "Correction"
+  def label(:policy_change), do: "Policy change"
 end

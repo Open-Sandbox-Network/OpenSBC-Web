@@ -13,6 +13,7 @@ defmodule OpenSbcWeb.SandboxComponents do
     {:jobs, "Jobs", "/jobs"},
     {:technologies, "Technologies", "/technologies"},
     {:records, "Records", "/records"},
+    {:policies, "Policies", "/policies"},
     {:suggestions, "Suggestions", "/suggestions"}
   ]
 

@@ -9,6 +9,16 @@
     </p>
   </.notice>
 
+  <.notice :for={change <- @policy_changes} icon="alert" tone="warning">
+    <p>
+      The {String.downcase(OpenSbc.Policies.Domain.PolicyKind.label(change.kind))} of {@sandbox.name} changed on
+      <.date at={change.changed_at} />.
+      <a href={~p"/sandboxes/#{@sandbox.slug}/policies/#{Atom.to_string(change.kind)}/compare"}>
+        See what changed
+      </a>
+    </p>
+  </.notice>
+
   <section class="stack" aria-labelledby="overview-about">
     <h2 id="overview-about">About</h2>
     <p :if={@sandbox.description} class="directory-description">{@sandbox.description}</p>

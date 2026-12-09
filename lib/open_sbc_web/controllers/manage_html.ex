@@ -28,6 +28,13 @@ defmodule OpenSbcWeb.ManageHTML do
     ~s(<a href="#{url(~p"/sandboxes/#{sandbox.slug}")}"><img src="#{url(~p"/embed/status/#{sandbox.id}")}" alt="Website status on the OpenSBC Index" height="20"></a>)
   end
 
+  @spec policy_hint(map()) :: String.t()
+  def policy_hint(%{latest: %{captured_at: at}}),
+    do: "Last saved #{Calendar.strftime(at, "%-d %b %Y")}."
+
+  def policy_hint(%{source: %{status: :not_found}}), do: "Not found yet."
+  def policy_hint(_policy), do: "Not checked yet."
+
   @spec rating(SandboxSummary.t()) :: String.t()
   def rating(%SandboxSummary{rating_count: 0}), do: "None yet"
 

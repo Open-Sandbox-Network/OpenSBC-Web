@@ -1,0 +1,57 @@
+<SandboxComponents.sandbox_shell sandbox={@sandbox} current={:policies}>
+  <section class="stack stack--loose" aria-labelledby="policies-heading">
+    <div class="section-header">
+      <h2 id="policies-heading">Policies</h2>
+      <.link_button
+        :if={@can_manage}
+        href={~p"/manage/#{@sandbox.slug}" <> "#policies-heading"}
+        variant="quiet"
+        size="small"
+      >
+        Set the addresses
+      </.link_button>
+    </div>
+    <p class="muted">
+      OpenSBC saves a copy of these pages every day and keeps every version, so changes stay visible.
+    </p>
+
+    <article :for={policy <- @policies} class="card stack policy-card">
+      <header class="policy-card__header">
+        <h3 class="card__title">{OpenSbc.Policies.Domain.PolicyKind.label(policy.kind)}</h3>
+        <span :if={policy.latest} class="subtle">
+          Saved {when_text(policy.latest.captured_at)}
+        </span>
+      </header>
+
+      <p :if={!policy.latest} class="muted">{status_text(policy)}</p>
+
+      <div :if={policy.latest} class="stack stack--tight">
+        <p class="subtle truncate">
+          From <a href={policy.latest.url} rel="nofollow noopener">{policy.latest.url}</a>
+        </p>
+        <details class="policy-card__text">
+          <summary>Read the saved copy</summary>
+          <div class="policy-text">{policy.latest.text}</div>
+        </details>
+      </div>
+
+      <div :if={length(policy.versions) > 1} class="stack stack--tight">
+        <h4 class="policy-card__subtitle">Changes</h4>
+        <ol class="policy-history">
+          <li :for={{newer, older} <- pairs(policy.versions)}>
+            <a href={compare_path(@sandbox.slug, policy.kind, older.id, newer.id)}>
+              Changed {when_text(newer.captured_at)}
+            </a>
+            <span class="subtle">
+              <code>{short_digest(older.digest)}</code>
+              to <code>{short_digest(newer.digest)}</code>
+            </span>
+          </li>
+        </ol>
+      </div>
+      <p :if={length(policy.versions) == 1} class="subtle">
+        No changes seen since the first copy.
+      </p>
+    </article>
+  </section>
+</SandboxComponents.sandbox_shell>

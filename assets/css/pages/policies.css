@@ -1,0 +1,92 @@
+.policy-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.policy-card__subtitle {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+}
+
+.policy-card__text > summary {
+  cursor: pointer;
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+}
+
+.policy-text {
+  max-height: 32rem;
+  margin-top: var(--space-3);
+  padding: var(--space-4);
+  overflow-y: auto;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.policy-history {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.policy-history li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.policy-diff {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.policy-diff__line {
+  padding: 0.125rem var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.policy-diff__line--added {
+  background: var(--color-positive-surface);
+  color: var(--color-ink);
+}
+
+.policy-diff__line--added::before {
+  content: "+ ";
+  color: var(--color-positive);
+  font-weight: var(--weight-strong);
+}
+
+.policy-diff__line--removed {
+  background: var(--color-danger-surface);
+  color: var(--color-ink-muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--color-danger) 50%, transparent);
+}
+
+.policy-diff__line--removed::before {
+  content: "− ";
+  color: var(--color-danger);
+  font-weight: var(--weight-strong);
+}
+
+.policy-diff__fold > summary {
+  padding: var(--space-1) var(--space-4);
+  border-block: 1px dashed var(--color-line);
+  background: var(--color-surface-sunken);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+}

@@ -131,6 +131,9 @@ config :open_sbc, :adapters, %{
     OpenSbc.Records.Infrastructure.EctoDraftRepository,
   OpenSbc.Records.Application.SuggestionRepository =>
     OpenSbc.Records.Infrastructure.EctoSuggestionRepository,
+  OpenSbc.Policies.Application.PageFetcher => OpenSbc.Policies.Infrastructure.MintPageFetcher,
+  OpenSbc.Policies.Application.PolicyRepository =>
+    OpenSbc.Policies.Infrastructure.EctoPolicyRepository,
   OpenSbc.Records.Application.SnapshotRepository =>
     OpenSbc.Records.Infrastructure.EctoSnapshotRepository,
   OpenSbc.Directory.Application.Listings.ShutdownRepository =>
