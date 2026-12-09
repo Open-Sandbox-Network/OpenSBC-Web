@@ -243,7 +243,7 @@
   min-width: min(18rem, calc(100vw - 2 * var(--gutter)));
 }
 
-@media (min-width: 52rem) {
+@media (min-width: 72rem) {
   .site-nav {
     display: block;
   }

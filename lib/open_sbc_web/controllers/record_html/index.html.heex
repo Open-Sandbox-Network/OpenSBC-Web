@@ -1,8 +1,6 @@
 <div class="container container--prose stack stack--loose">
   <.page_header title="Records" />
 
-  <.index_nav current={:records} />
-
   <.kind_filter base={~p"/records"} current={@page.kind} />
 
   <p :if={@page.entries == []} class="muted">No records yet.</p>

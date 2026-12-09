@@ -8,6 +8,9 @@ defmodule OpenSbcWeb.Layouts do
   @sections [
     {:index, "Index", "/index"},
     {:leaderboard, "Leaderboard", "/index/leaderboard"},
+    {:technologies, "Technologies", "/technologies"},
+    {:people, "People", "/people"},
+    {:records, "Records", "/records"},
     {:platform, "Platform", "/platform"},
     {:news, "News", "/news"},
     {:community, "Community", "/community"}

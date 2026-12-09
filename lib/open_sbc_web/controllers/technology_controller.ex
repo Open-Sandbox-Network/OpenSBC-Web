@@ -12,7 +12,7 @@ defmodule OpenSbcWeb.TechnologyController do
     |> put_page(
       page_title: "Technologies",
       page_description: "Engines and technologies used by sandboxes on the OpenSBC Index.",
-      section: :index,
+      section: :technologies,
       canonical_path: "/technologies"
     )
     |> render(:index, page: page)
@@ -27,7 +27,7 @@ defmodule OpenSbcWeb.TechnologyController do
         |> put_page(
           page_title: "#{name} · Technologies",
           page_description: "Sandboxes on the OpenSBC Index built with #{name}.",
-          section: :index,
+          section: :technologies,
           canonical_path: "/technologies/" <> page.technology.slug
         )
         |> render(:show, page: page)

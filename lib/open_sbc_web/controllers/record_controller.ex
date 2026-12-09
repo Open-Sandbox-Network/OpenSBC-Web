@@ -19,7 +19,7 @@ defmodule OpenSbcWeb.RecordController do
         |> put_page(
           page_title: "Records",
           page_description: "Signed statements, ownership transfers and shutdowns of sandboxes.",
-          section: :index,
+          section: :records,
           canonical_path: ~p"/records"
         )
         |> render(:index, page: page)

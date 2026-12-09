@@ -446,32 +446,6 @@ defmodule OpenSbcWeb.CoreComponents do
     """
   end
 
-  @index_sections [
-    {:sandboxes, "Sandboxes", "/index"},
-    {:leaderboard, "Leaderboard", "/index/leaderboard"},
-    {:technologies, "Technologies", "/technologies"},
-    {:people, "People", "/people"},
-    {:records, "Records", "/records"}
-  ]
-
-  attr :current, :atom, required: true, values: Enum.map(@index_sections, &elem(&1, 0))
-
-  def index_nav(assigns) do
-    assigns = assign(assigns, :sections, @index_sections)
-
-    ~H"""
-    <nav class="tabs index-nav" aria-label="Index">
-      <a
-        :for={{key, label, href} <- @sections}
-        href={href}
-        aria-current={key == @current && "page"}
-      >
-        {label}
-      </a>
-    </nav>
-    """
-  end
-
   attr :page, :integer, required: true
   attr :has_next, :boolean, required: true
   attr :path, :string, required: true
