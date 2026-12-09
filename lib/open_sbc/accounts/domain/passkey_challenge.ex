@@ -6,7 +6,7 @@ defmodule OpenSbc.Accounts.Domain.PasskeyChallenge do
   @enforce_keys [:bytes, :purpose, :issued_at]
   defstruct [:bytes, :purpose, :user_id, :issued_at]
 
-  @type purpose :: :register | :sign_in
+  @type purpose :: :register | :sign_in | :confirm
 
   @type t :: %__MODULE__{
           bytes: binary(),
@@ -54,6 +54,7 @@ defmodule OpenSbc.Accounts.Domain.PasskeyChallenge do
 
   defp purpose_from_string("register"), do: {:ok, :register}
   defp purpose_from_string("sign_in"), do: {:ok, :sign_in}
+  defp purpose_from_string("confirm"), do: {:ok, :confirm}
   defp purpose_from_string(_purpose), do: :error
 
   defp user_id(id) when is_integer(id), do: id

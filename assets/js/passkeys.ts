@@ -188,11 +188,32 @@ function clear(message: HTMLElement): void {
   message.hidden = true
 }
 
-async function signIn(button: HTMLButtonElement, message: HTMLElement): Promise<void> {
+interface AssertionFlow {
+  optionsUrl: string
+  submitUrl: string
+  destination: string
+  cancelled: string
+}
+
+async function serverLocation(response: Response): Promise<string | undefined> {
+  if (response.type === "opaqueredirect") return undefined
+  try {
+    const location = property(await response.json(), "location")
+    return typeof location === "string" ? location : undefined
+  } catch {
+    return undefined
+  }
+}
+
+async function assert(
+  button: HTMLButtonElement,
+  message: HTMLElement,
+  flow: AssertionFlow,
+): Promise<void> {
   button.disabled = true
   clear(message)
   try {
-    const optionsResponse = await post("/sign-in/passkey/options", {})
+    const optionsResponse = await post(flow.optionsUrl, {})
     if (!optionsResponse.ok) {
       show(message, await errorMessage(optionsResponse))
       return
@@ -217,14 +238,14 @@ async function signIn(button: HTMLButtonElement, message: HTMLElement): Promise<
     }
     if (response.userHandle) fields.user_handle = toBase64Url(response.userHandle)
 
-    const result = await post("/sign-in/passkey", fields)
+    const result = await post(flow.submitUrl, fields)
     if (result.type === "opaqueredirect" || result.ok) {
-      goTo(localDestination(button.dataset.returnTo, "/"))
+      goTo(localDestination(await serverLocation(result), flow.destination))
       return
     }
     show(message, await errorMessage(result))
   } catch (error) {
-    show(message, failureMessage(error, "Signing in with a passkey was cancelled."))
+    show(message, failureMessage(error, flow.cancelled))
   } finally {
     button.disabled = false
   }
@@ -281,7 +302,31 @@ function setUpSignIn(container: HTMLElement): void {
   const message = container.querySelector<HTMLElement>("[data-passkey-message]")
   if (!button || !message) return
   container.hidden = false
-  button.addEventListener("click", () => signIn(button, message))
+  button.addEventListener("click", () =>
+    assert(button, message, {
+      optionsUrl: "/sign-in/passkey/options",
+      submitUrl: "/sign-in/passkey",
+      destination: localDestination(button.dataset.returnTo, "/").href,
+      cancelled: "Signing in with a passkey was cancelled.",
+    }),
+  )
+}
+
+function setUpConfirmation(container: HTMLElement): void {
+  const button = container.querySelector<HTMLButtonElement>("[data-passkey-confirm-button]")
+  const message = container.querySelector<HTMLElement>("[data-passkey-message]")
+  const optionsUrl = container.dataset.optionsUrl
+  const submitUrl = container.dataset.submitUrl
+  if (!button || !message || !optionsUrl || !submitUrl) return
+  container.hidden = false
+  button.addEventListener("click", () =>
+    assert(button, message, {
+      optionsUrl,
+      submitUrl,
+      destination: window.location.href,
+      cancelled: "Confirming with a passkey was cancelled.",
+    }),
+  )
 }
 
 function setUpRegistration(container: HTMLElement): void {
@@ -308,5 +353,8 @@ if (passkeysSupported()) {
   }
   for (const container of document.querySelectorAll<HTMLElement>("[data-passkey-register]")) {
     setUpRegistration(container)
+  }
+  for (const container of document.querySelectorAll<HTMLElement>("[data-passkey-confirm]")) {
+    setUpConfirmation(container)
   }
 }
