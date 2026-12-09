@@ -410,6 +410,19 @@ defmodule OpenSbcWeb.CoreComponents do
     """
   end
 
+  attr :stage, :string, required: true
+
+  def access_stage(assigns) do
+    ~H"""
+    <span class={["access-stage", "access-stage--#{access_stage_tone(@stage)}"]}>{@stage}</span>
+    """
+  end
+
+  defp access_stage_tone("Open"), do: "open"
+  defp access_stage_tone("Beta"), do: "beta"
+  defp access_stage_tone("Alpha"), do: "alpha"
+  defp access_stage_tone(_stage), do: "closed"
+
   attr :label, :string, required: true
 
   slot :tab, required: true do

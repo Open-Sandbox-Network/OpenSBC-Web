@@ -40,9 +40,7 @@ defmodule OpenSbcWeb.SandboxComponents do
               <.badge :if={@sandbox.verified} tone="accent">
                 <.icon name="shield" class="icon--small" /> Verified
               </.badge>
-              <.badge :if={@sandbox.access_stage != "Open"} tone="warning">
-                {@sandbox.access_stage}
-              </.badge>
+              <.access_stage :if={@sandbox.access_stage != "Open"} stage={@sandbox.access_stage} />
               <.badge :if={@sandbox.notice == "featured"} tone="positive">Featured</.badge>
               <.badge :if={!@sandbox.published} tone="danger">Hidden</.badge>
             </div>

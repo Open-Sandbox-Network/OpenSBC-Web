@@ -51,7 +51,7 @@ defmodule OpenSbcWeb.DirectoryComponents do
         <.stars :if={@entry.rating_count > 0} value={@entry.average_rating} />
         <span :if={@entry.rating_count == 0} class="subtle">No ratings yet</span>
         <span class="subtle">{count_label(@entry.review_count, "review", "reviews")}</span>
-        <.badge tone={access_tone(@entry.access_stage)}>{@entry.access_stage}</.badge>
+        <.access_stage stage={@entry.access_stage} />
       </div>
     </li>
     """
@@ -202,7 +202,4 @@ defmodule OpenSbcWeb.DirectoryComponents do
 
   defp source_name(%{handle: handle, repo: repo, host: host}),
     do: host <> "/" <> handle <> "/" <> repo
-
-  defp access_tone("Open"), do: nil
-  defp access_tone(_stage), do: "warning"
 end
