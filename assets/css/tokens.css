@@ -1,0 +1,176 @@
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/manrope-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("/fonts/manrope-latin-ext-wght-normal.woff2") format("woff2-variations");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F,
+    U+A720-A7FF;
+}
+
+:root {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  --text-3xl: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  --text-display: clamp(2.5rem, 1.5rem + 4.2vw, 4.5rem);
+
+  --weight-body: 450;
+  --weight-medium: 560;
+  --weight-strong: 680;
+  --weight-heading: 760;
+
+  --leading-tight: 1.08;
+  --leading-snug: 1.3;
+  --leading-body: 1.6;
+  --tracking-tight: -0.022em;
+  --tracking-display: -0.035em;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 18px;
+  --radius-full: 999px;
+
+  --width-content: 74rem;
+  --width-prose: 42rem;
+  --width-form: 30rem;
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+
+  --duration-fast: 120ms;
+  --duration-base: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --brand-50: #f1f6fb;
+  --brand-100: #e2edf7;
+  --brand-300: #9cc3e2;
+  --brand-400: #73a7d1;
+  --brand-500: #4c89bb;
+  --brand-600: #3a76a8;
+  --brand-700: #2d6190;
+  --brand-800: #234d73;
+}
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f8f7f4;
+  --color-surface: #ffffff;
+  --color-surface-sunken: #f1efea;
+  --color-surface-hover: #f4f2ee;
+  --color-ink: #1a1c21;
+  --color-ink-muted: #555b67;
+  --color-ink-subtle: #7a808b;
+  --color-line: #e5e1d9;
+  --color-line-strong: #cdc8bd;
+  --color-accent: var(--brand-700);
+  --color-accent-hover: var(--brand-800);
+  --color-accent-fill: var(--brand-600);
+  --color-accent-fill-hover: var(--brand-700);
+  --color-on-accent: #ffffff;
+  --color-accent-surface: var(--brand-50);
+  --color-accent-line: var(--brand-100);
+  --color-star: #c98408;
+  --color-positive: #1d7a4d;
+  --color-positive-surface: #e8f4ed;
+  --color-warning: #8a560a;
+  --color-warning-surface: #fbf1dc;
+  --color-danger: #b02e2e;
+  --color-danger-surface: #fbeaea;
+  --shadow-raised: 0 1px 2px rgb(26 28 33 / 0.05), 0 6px 20px rgb(26 28 33 / 0.06);
+  --shadow-overlay: 0 2px 6px rgb(26 28 33 / 0.08), 0 18px 48px rgb(26 28 33 / 0.14);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--brand-500) 40%, transparent);
+  --wordmark: url("/images/brand/wordmark-dark-text.svg");
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #121417;
+  --color-surface: #1a1d22;
+  --color-surface-sunken: #0e1013;
+  --color-surface-hover: #21252b;
+  --color-ink: #ebe9e4;
+  --color-ink-muted: #a8adb7;
+  --color-ink-subtle: #7f858f;
+  --color-line: #2a2e35;
+  --color-line-strong: #3b4049;
+  --color-accent: #8fbde2;
+  --color-accent-hover: #b3d3ed;
+  --color-accent-fill: #7fb0d8;
+  --color-accent-fill-hover: #9cc3e2;
+  --color-on-accent: #0d1924;
+  --color-accent-surface: #182634;
+  --color-accent-line: #24394d;
+  --color-star: #f0b44c;
+  --color-positive: #63c592;
+  --color-positive-surface: #13261c;
+  --color-warning: #e4b264;
+  --color-warning-surface: #2a2112;
+  --color-danger: #f08a8a;
+  --color-danger-surface: #2c1717;
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
+  --shadow-overlay: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 48px rgb(0 0 0 / 0.45);
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--brand-400) 50%, transparent);
+  --wordmark: url("/images/brand/wordmark-light-text.svg");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --color-canvas: #121417;
+    --color-surface: #1a1d22;
+    --color-surface-sunken: #0e1013;
+    --color-surface-hover: #21252b;
+    --color-ink: #ebe9e4;
+    --color-ink-muted: #a8adb7;
+    --color-ink-subtle: #7f858f;
+    --color-line: #2a2e35;
+    --color-line-strong: #3b4049;
+    --color-accent: #8fbde2;
+    --color-accent-hover: #b3d3ed;
+    --color-accent-fill: #7fb0d8;
+    --color-accent-fill-hover: #9cc3e2;
+    --color-on-accent: #0d1924;
+    --color-accent-surface: #182634;
+    --color-accent-line: #24394d;
+    --color-star: #f0b44c;
+    --color-positive: #63c592;
+    --color-positive-surface: #13261c;
+    --color-warning: #e4b264;
+    --color-warning-surface: #2a2112;
+    --color-danger: #f08a8a;
+    --color-danger-surface: #2c1717;
+    --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25);
+    --shadow-overlay: 0 2px 6px rgb(0 0 0 / 0.35), 0 18px 48px rgb(0 0 0 / 0.45);
+    --focus-ring: 0 0 0 3px color-mix(in srgb, var(--brand-400) 50%, transparent);
+    --wordmark: url("/images/brand/wordmark-light-text.svg");
+  }
+}

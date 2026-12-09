@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      MIX_ENV: test
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Elixir
+        uses: erlef/setup-beam@v1
+        with:
+          elixir-version: "1.20.5"
+          otp-version: "29.1"
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Fetch dependencies
+        run: mix deps.get --check-locked
+
+      - name: Install asset tools
+        run: bun install --frozen-lockfile --cwd assets
+
+      - name: Check formatting
+        run: mix format --check-formatted
+
+      - name: Compile without warnings
+        run: mix compile --warnings-as-errors
+
+      - name: Check the dependency rule
+        run: mix architecture.check
+
+      - name: Check TypeScript and CSS
+        run: mix assets.check
+
+      - name: Build assets
+        run: mix esbuild open_sbc
+
+      - name: Run tests
+        run: mix test

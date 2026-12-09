@@ -1,0 +1,168 @@
+{structured_data(@sandbox)}
+<OpenSbcWeb.SandboxComponents.sandbox_shell sandbox={@sandbox} current={:overview}>
+  <section class="stack" aria-labelledby="overview-about">
+    <h2 id="overview-about">About</h2>
+    <p :if={@sandbox.description} class="directory-description">{@sandbox.description}</p>
+    <p :if={!@sandbox.description} class="muted">
+      There is no description for {@sandbox.name} yet.
+    </p>
+    <ul :if={@sandbox.tags != []} class="tag-list" aria-label="Tags">
+      <li :for={tag <- @sandbox.tags}>
+        <a class="tag" href={~p"/index?#{[q: tag]}"}>{tag}</a>
+      </li>
+    </ul>
+  </section>
+
+  <section
+    :if={@overview.screenshots != []}
+    class="stack"
+    aria-labelledby="overview-screenshots"
+  >
+    <h2 id="overview-screenshots">Screenshots</h2>
+    <ul class="directory-gallery">
+      <li :for={{shot, position} <- Enum.with_index(@overview.screenshots, 1)}>
+        <figure>
+          <a href={OpenSbcWeb.MediaUrls.url(shot.original_file)}>
+            <img
+              src={OpenSbcWeb.MediaUrls.url(shot.file)}
+              alt={shot.caption || "Screenshot #{position} of #{@sandbox.name}"}
+              width={shot.width}
+              height={shot.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </a>
+          <figcaption :if={shot.caption}>{shot.caption}</figcaption>
+        </figure>
+      </li>
+    </ul>
+  </section>
+
+  <section id="comments" class="stack directory-wall" aria-labelledby="comments-heading">
+    <h2 id="comments-heading" class="cluster cluster--tight">
+      Comments
+      <span :if={@comments.total > 0} class="tabs__count">{format_count(@comments.total)}</span>
+    </h2>
+
+    <.form
+      :if={@viewer}
+      for={@comment_form}
+      action={~p"/sandboxes/#{@sandbox.slug}/comments"}
+      class="form directory-wall__form"
+    >
+      <.notice :if={@comment_error} tone="danger" icon="alert">
+        <p>{@comment_error}</p>
+      </.notice>
+      <.input
+        field={@comment_form[:body]}
+        type="textarea"
+        label="Add a comment"
+        hint="Plain text. Keep it kind and about this sandbox."
+        rows="3"
+        maxlength={comment_limit()}
+      />
+      <.human_check />
+      <div class="form__actions">
+        <.button type="submit" variant="primary">Post comment</.button>
+      </div>
+    </.form>
+
+    <p :if={!@viewer} class="muted">
+      <a href={~p"/sign-in?#{[next: ~p"/sandboxes/#{@sandbox.slug}"]}"}>Sign in</a>
+      to leave a comment.
+    </p>
+
+    <ol :if={@comments.entries != []} class="directory-comments">
+      <.wall_comment
+        :for={comment <- @comments.entries}
+        comment={comment}
+        slug={@sandbox.slug}
+        page={@comments.page}
+      />
+    </ol>
+
+    <p :if={@comments.entries == [] and @comments.page == 1} class="muted">No comments yet.</p>
+    <p :if={@comments.entries == [] and @comments.page > 1} class="muted">
+      There are no comments on this page.
+    </p>
+
+    <.comment_pager slug={@sandbox.slug} page={@comments.page} has_next={@comments.has_next} />
+  </section>
+
+  <:aside>
+    <section :if={@overview.owner} class="card" aria-labelledby="overview-owner">
+      <h2 id="overview-owner" class="directory-aside-title">Run by</h2>
+      <a class="directory-owner__link" href={~p"/users/#{@overview.owner.username}"}>
+        <.avatar
+          name={member_name(@overview.owner)}
+          src={OpenSbcWeb.MediaUrls.url(@overview.owner.avatar_file)}
+        />
+        <span class="stack stack--tight">
+          <strong>{member_name(@overview.owner)}</strong>
+          <span class="subtle">@{@overview.owner.username}</span>
+        </span>
+      </a>
+    </section>
+
+    <section :if={@overview.can_claim} class="panel">
+      <p>
+        Run this sandbox? <a href={~p"/manage?#{[claim: @sandbox.slug]}"}>Claim it</a>
+      </p>
+    </section>
+
+    <section class="panel stack stack--tight" aria-labelledby="overview-facts">
+      <h2 id="overview-facts" class="directory-aside-title">Facts</h2>
+      <dl class="definition-list">
+        <dt>Website</dt>
+        <dd>{@sandbox.website_status}</dd>
+        <dt>Client</dt>
+        <dd>{@sandbox.client_status}</dd>
+        <dt>Dimension</dt>
+        <dd>{@sandbox.dimension}</dd>
+        <dt>Access</dt>
+        <dd>{@sandbox.access_stage}</dd>
+      </dl>
+    </section>
+
+    <section
+      :if={@overview.source_links != [] or @overview.can_manage_source_links}
+      id="source"
+      class="stack stack--tight"
+      aria-labelledby="overview-source"
+    >
+      <h2 id="overview-source" class="directory-aside-title">Source code</h2>
+      <.source_links
+        links={@overview.source_links}
+        slug={@sandbox.slug}
+        can_manage={@overview.can_manage_source_links}
+      />
+      <p :if={@overview.source_links != []} class="subtle">
+        Listed by the people who run this sandbox.
+      </p>
+      <.form
+        :if={@overview.can_manage_source_links and source_link_room?(@overview)}
+        for={@source_link_form}
+        action={~p"/sandboxes/#{@sandbox.slug}/source-links"}
+        class="form directory-sources__form"
+      >
+        <.input
+          field={@source_link_form[:url]}
+          label="Repository or account"
+          hint="GitHub, GitLab, Codeberg, Bitbucket or a self-hosted forge."
+          placeholder="github.com/name/repository"
+          maxlength="255"
+        />
+        <.input field={@source_link_form[:label]} label="Label" optional maxlength="60" />
+        <div class="form__actions">
+          <.button type="submit" size="small">Add link</.button>
+        </div>
+      </.form>
+      <p
+        :if={@overview.can_manage_source_links and not source_link_room?(@overview)}
+        class="subtle"
+      >
+        You can list up to {source_link_limit()} links. Remove one to add another.
+      </p>
+    </section>
+  </:aside>
+</OpenSbcWeb.SandboxComponents.sandbox_shell>

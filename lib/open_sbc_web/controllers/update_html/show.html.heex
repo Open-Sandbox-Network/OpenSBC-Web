@@ -1,0 +1,124 @@
+<SandboxComponents.sandbox_shell sandbox={@sandbox} current={:updates}>
+  <article class="community-post stack">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumbs">
+        <li><a href={~p"/sandboxes/#{@sandbox.slug}/updates"}>Updates</a></li>
+        <li aria-current="page">{@update.title}</li>
+      </ol>
+    </nav>
+
+    <header class="stack stack--tight">
+      <div :if={@update.status == "draft"} class="cluster cluster--tight">
+        <.badge tone="warning">Draft</.badge>
+      </div>
+      <h2 class="community-post__title">{@update.title}</h2>
+      <p class="byline">
+        <a href={~p"/users/#{@update.author_username}"}>{@update.author_name}</a>
+        <.date at={@shown_at} />
+        <span :if={@edited}>Edited</span>
+      </p>
+    </header>
+
+    <img
+      :if={@update.cover_file}
+      class="community-post__cover"
+      src={MediaUrls.url(@update.cover_file)}
+      alt=""
+      decoding="async"
+    />
+
+    <div class="prose">{Markdown.to_html(@update.content)}</div>
+
+    <.reaction_bar
+      update_id={@update.id}
+      reactions={@reactions}
+      viewer={@viewer}
+      return_to={~p"/sandboxes/#{@sandbox.slug}/updates/#{@update.id}"}
+      enabled={@update.status == "published"}
+    />
+
+    <.notice :if={@publishing_suspended} tone="warning" icon="alert">
+      <p>Publishing is suspended for this sandbox, so you cannot change this update.</p>
+    </.notice>
+
+    <div :if={@can_manage} class="cluster community-post__actions">
+      <.link_button
+        href={~p"/sandboxes/#{@sandbox.slug}/updates/#{@update.id}/edit"}
+        size="small"
+      >
+        <.icon name="edit" class="icon--small" /> Edit
+      </.link_button>
+      <.confirm_delete
+        action={~p"/sandboxes/#{@sandbox.slug}/updates/#{@update.id}"}
+        question="Delete this update and its comments? This cannot be undone."
+        confirm="Delete update"
+      />
+    </div>
+  </article>
+
+  <section
+    :if={@update.status == "published"}
+    id="comments"
+    class="stack"
+    aria-labelledby="comments-heading"
+  >
+    <h2 id="comments-heading" class="community-section-title">
+      Comments <span class="muted numeric">{@update.comment_count}</span>
+    </h2>
+
+    <p :if={@comments_truncated} class="subtle">
+      Showing the latest {length(@comments)} comments.
+    </p>
+
+    <ol :if={@comments != []} class="community-comments">
+      <li :for={comment <- @comments} id={"comment-#{comment.id}"} class="community-comment">
+        <div class="cluster cluster--spread">
+          <p class="byline">
+            <.avatar
+              name={comment.author_name}
+              src={MediaUrls.url(comment.author_avatar_file)}
+              size="small"
+            />
+            <a href={~p"/users/#{comment.author_username}"}>{comment.author_name}</a>
+            <.date at={comment.inserted_at} />
+          </p>
+          <.confirm_delete
+            :if={comment.can_delete}
+            action={~p"/updates/#{@update.id}/comments/#{comment.id}"}
+            question="Delete this comment? This cannot be undone."
+            confirm="Delete comment"
+          />
+        </div>
+        <div class="prose prose--compact">{Markdown.to_html(comment.content)}</div>
+      </li>
+    </ol>
+
+    <p :if={@comments == []} class="muted">No comments yet.</p>
+
+    <.form
+      :if={@viewer}
+      for={@comment_form}
+      action={~p"/updates/#{@update.id}/comments"}
+      class="form community-comment-form"
+    >
+      <.input
+        field={@comment_form[:content]}
+        type="textarea"
+        label="Add a comment"
+        hint="Markdown works here."
+        rows="4"
+        maxlength={UpdateComment.content_max()}
+        required
+      />
+      <.human_check />
+      <div class="form__actions">
+        <.button type="submit" variant="primary">Post comment</.button>
+      </div>
+    </.form>
+
+    <p :if={!@viewer} class="muted">
+      <a href={~p"/sign-in"}>Sign in</a> to join the conversation.
+    </p>
+  </section>
+</SandboxComponents.sandbox_shell>
+{structured_data(@sandbox, @update)}

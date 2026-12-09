@@ -1,0 +1,19 @@
+<div class="container container--prose">
+  <.page_header title="News" />
+
+  <ol :if={@posts != []} class="stack stack--loose community-news-list">
+    <li :for={post <- @posts}>
+      <article class="stack stack--tight">
+        <p class="subtle"><.date at={post.published_on} /></p>
+        <h2 class="community-news-list__title">
+          <a href={~p"/news/#{post.slug}"}>{post.title}</a>
+        </h2>
+        <p :if={post.summary} class="muted">{post.summary}</p>
+      </article>
+    </li>
+  </ol>
+
+  <.empty_state :if={@posts == []} title="No news yet">
+    <p>Project announcements will appear here.</p>
+  </.empty_state>
+</div>

@@ -1,0 +1,24 @@
+<div class="container container--form">
+  <.page_header title="Choose a new password" />
+
+  <div class="stack stack--loose">
+    <.form_alert message={@error} />
+
+    <.form for={@form} action={~p"/password/reset/#{@token}"} method="put" class="form">
+      <.input
+        field={@form[:password]}
+        type="password"
+        label="New password"
+        hint="10 to 128 characters. Saving it signs you out on every device."
+        autocomplete="new-password"
+        minlength="10"
+        maxlength="128"
+        required
+        autofocus
+      />
+      <div class="form__actions">
+        <.button type="submit" variant="primary">Save password</.button>
+      </div>
+    </.form>
+  </div>
+</div>

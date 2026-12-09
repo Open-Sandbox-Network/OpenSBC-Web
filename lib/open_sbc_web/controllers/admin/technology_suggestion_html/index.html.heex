@@ -1,0 +1,128 @@
+<.admin_shell
+  current={:technology_suggestions}
+  title="Technology suggestions"
+>
+  <.filter_links
+    label="Suggestion status"
+    options={status_options()}
+    current={@result.status}
+    path={~p"/admin/technology-suggestions"}
+  />
+
+  <.empty_state :if={@result.rows == []} title="No suggestions here">
+    <p :if={@result.status == "pending"}>Every technology suggestion has been reviewed.</p>
+  </.empty_state>
+
+  <ol :if={@result.rows != []} class="admin-queue">
+    <li :for={suggestion <- @result.rows} class="card stack">
+      <div class="cluster cluster--spread">
+        <div class="stack stack--tight">
+          <div class="cluster cluster--tight">
+            <strong>{subject(suggestion)}</strong>
+            <.badge :if={new_technology?(suggestion)} tone="accent">New to the catalogue</.badge>
+            <span :if={suggestion.category} class="subtle">as {suggestion.category}</span>
+          </div>
+          <span class="subtle">
+            For
+            <a href={~p"/sandboxes/#{suggestion.sandbox.slug}/technologies"}>
+              {suggestion.sandbox.name}
+            </a>
+            by <.person username={suggestion.author.username} user_id={suggestion.author.id} /> on
+            <.date at={suggestion.inserted_at} />
+          </span>
+        </div>
+        <div class="cluster cluster--tight">
+          <span class="subtle">
+            <.icon name="thumbs-up" class="icon--small" />
+            {count_noun(suggestion.votes, "vote", "votes")}
+          </span>
+          <.status_badge status={suggestion.status} />
+        </div>
+      </div>
+
+      <p :if={is_nil(suggestion.technology) and suggestion.slug_match} class="muted">
+        Matches {suggestion.slug_match}, which is already in the catalogue. Approving uses it.
+      </p>
+      <p :if={suggestion.note} class="admin-message">{suggestion.note}</p>
+      <p :if={source = web_link(suggestion.source_url)} class="truncate">
+        Source: <a href={source} rel="noopener nofollow ugc">{source}</a>
+      </p>
+
+      <div :if={suggestion.status == "pending"} class="admin-decisions">
+        <form
+          action={~p"/admin/technology-suggestions/#{suggestion.id}"}
+          method="post"
+          enctype="multipart/form-data"
+          class="stack stack--tight"
+        >
+          <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+          <input type="hidden" name="_method" value="put" />
+          <input type="hidden" name="decision" value="approved" />
+          <input type="hidden" name="return_to" value={@current_path} />
+          <.input
+            type="select"
+            name="category_id"
+            id={"category-#{suggestion.id}"}
+            label="Category"
+            value={suggestion.category_id}
+            options={@result.category_options}
+            prompt="Uncategorised"
+          />
+          <.input
+            :if={new_technology?(suggestion)}
+            type="file"
+            name="icon"
+            id={"icon-#{suggestion.id}"}
+            label="Icon"
+            accept="image/png"
+            hint="PNG of at most 64 by 64 pixels and 64 KB."
+            optional
+          />
+          <div>
+            <.button type="submit" variant="primary" size="small">Approve</.button>
+          </div>
+        </form>
+        <form
+          action={~p"/admin/technology-suggestions/#{suggestion.id}"}
+          method="post"
+          class="stack stack--tight"
+        >
+          <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+          <input type="hidden" name="_method" value="put" />
+          <input type="hidden" name="decision" value="declined" />
+          <input type="hidden" name="return_to" value={@current_path} />
+          <.input
+            name="decline_reason"
+            id={"reason-#{suggestion.id}"}
+            label="Reason"
+            value=""
+            maxlength="200"
+            hint="Seen only by staff."
+            optional
+          />
+          <div>
+            <.button type="submit" variant="danger" size="small">Decline</.button>
+          </div>
+        </form>
+      </div>
+
+      <div :if={suggestion.status != "pending"} class="stack stack--tight subtle">
+        <p>
+          Reviewed <.date at={suggestion.reviewed_at} />
+          <span :if={suggestion.reviewer}>by {suggestion.reviewer}</span>
+        </p>
+        <p :if={suggestion.status == "approved" and suggestion.resolved}>
+          Added as {suggestion.resolved}.
+        </p>
+        <p :if={suggestion.decline_reason}>Reason: {suggestion.decline_reason}</p>
+      </div>
+    </li>
+  </ol>
+
+  <.pagination
+    page={@result.page}
+    has_next={@result.has_next}
+    path={~p"/admin/technology-suggestions"}
+    params={status_params(@result.status)}
+  />
+</.admin_shell>

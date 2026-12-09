@@ -1,0 +1,74 @@
+<.admin_shell current={:users} title="Users">
+  <form action={~p"/admin/users"} method="get" class="admin-filters" role="search">
+    <div class="search admin-filters__search">
+      <.icon name="search" />
+      <input
+        type="search"
+        name="q"
+        value={@result.query}
+        class="input"
+        placeholder="Username or display name"
+        aria-label="Search users"
+        maxlength="80"
+      />
+    </div>
+    <div class="cluster cluster--tight admin-filters__actions">
+      <.button type="submit">Search</.button>
+      <.link_button :if={@result.query != ""} href={~p"/admin/users"} variant="quiet">
+        Clear
+      </.link_button>
+    </div>
+  </form>
+
+  <.empty_state :if={@result.rows == []} title="No accounts match">
+    <p>Try part of the username instead.</p>
+  </.empty_state>
+
+  <div :if={@result.rows != []} class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Account</th>
+          <th scope="col">Role</th>
+          <th scope="col" class="numeric">Sandboxes</th>
+          <th scope="col">Notes</th>
+          <th scope="col">Joined</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={user <- @result.rows}>
+          <td>
+            <div class="admin-identity">
+              <.avatar name={display_name(user)} src={media_url(user.avatar_file)} size="small" />
+              <div class="stack stack--tight">
+                <a href={~p"/admin/users/#{user.id}"} class="admin-identity__name">
+                  {display_name(user)}
+                </a>
+                <span class="subtle">{user.username}</span>
+              </div>
+            </div>
+          </td>
+          <td>
+            <.role_badge role={user.role} />
+            <span :if={user.role == :user} class="subtle">Member</span>
+          </td>
+          <td class="numeric">{user.owned}</td>
+          <td>
+            <div class="cluster cluster--tight">
+              <.badge :if={user.initiative_member} tone="positive">Initiative</.badge>
+              <.badge :if={user.suggestions_banned} tone="danger">No suggestions</.badge>
+            </div>
+          </td>
+          <td><.date at={user.inserted_at} /></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <.pagination
+    page={@result.page}
+    has_next={@result.has_next}
+    path={~p"/admin/users"}
+    params={@query_params}
+  />
+</.admin_shell>

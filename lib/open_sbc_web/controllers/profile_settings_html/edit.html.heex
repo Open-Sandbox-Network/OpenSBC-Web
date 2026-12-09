@@ -1,0 +1,94 @@
+<div class="container container--form stack stack--loose">
+  <.page_header title="Profile">
+    <:breadcrumbs>
+      <li><a href={~p"/settings"}>Settings</a></li>
+      <li aria-current="page">Profile</li>
+    </:breadcrumbs>
+    <:actions>
+      <.link_button href={~p"/users/#{@username}"} variant="quiet">View profile</.link_button>
+    </:actions>
+  </.page_header>
+
+  <.form for={@form} action={~p"/settings/profile"} method="put" multipart class="form">
+    <.input
+      field={@form[:display_name]}
+      label="Display name"
+      hint="Shown in place of your username."
+      maxlength={ProfileDetails.display_name_max()}
+      autocomplete="nickname"
+      optional
+    />
+
+    <.input
+      field={@form[:bio]}
+      type="textarea"
+      label="Bio"
+      hint="Markdown works here."
+      maxlength={ProfileDetails.bio_max()}
+      rows="8"
+      optional
+    />
+
+    <fieldset class="fieldset">
+      <legend>Avatar</legend>
+      <div class="profiles-settings-preview">
+        <.avatar
+          name={display_name(@settings, @username)}
+          src={MediaUrls.url(@settings.avatar_file)}
+          size="large"
+        />
+      </div>
+      <.input
+        field={@form[:avatar]}
+        type="file"
+        label="Upload a new avatar"
+        hint="PNG, JPEG, WebP or GIF, up to 2 MB."
+        accept={image_types()}
+        optional
+      />
+      <.input
+        :if={@settings.sandbox_icons != []}
+        field={@form[:avatar_from_sandbox]}
+        type="select"
+        label="Or use the icon of a sandbox you run"
+        prompt="Keep my avatar"
+        options={icon_options(@settings.sandbox_icons)}
+        optional
+      />
+      <.input
+        :if={@settings.avatar_file}
+        field={@form[:clear_avatar]}
+        type="checkbox"
+        label="Remove my avatar"
+      />
+    </fieldset>
+
+    <fieldset class="fieldset">
+      <legend>Banner</legend>
+      <div
+        :if={@settings.banner_file}
+        class="profiles-settings-banner"
+        style={"background-image: url(#{MediaUrls.url(@settings.banner_file)})"}
+      >
+      </div>
+      <.input
+        field={@form[:banner]}
+        type="file"
+        label="Upload a new banner"
+        hint="PNG, JPEG, WebP or GIF, up to 4 MB. Wide images work best."
+        accept={image_types()}
+        optional
+      />
+      <.input
+        :if={@settings.banner_file}
+        field={@form[:clear_banner]}
+        type="checkbox"
+        label="Remove my banner"
+      />
+    </fieldset>
+
+    <div class="form__actions">
+      <.button type="submit" variant="primary">Save profile</.button>
+    </div>
+  </.form>
+</div>

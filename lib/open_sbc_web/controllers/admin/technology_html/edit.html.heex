@@ -1,0 +1,62 @@
+<.admin_shell current={:technologies} title={@editor.technology.name}>
+  <:crumb>
+    <li><a href={~p"/admin/technologies"}>Technologies</a></li>
+  </:crumb>
+  <:actions>
+    <.link_button href={~p"/technologies/#{@editor.technology.slug}"}>
+      View page <.icon name="arrow-right" />
+    </.link_button>
+  </:actions>
+
+  <div class="split admin-editor">
+    <.form
+      for={@form}
+      action={~p"/admin/technologies/#{@editor.technology.id}"}
+      method="put"
+      multipart
+      class="form admin-form"
+    >
+      <div class="admin-image-field">
+        <.platform_icon
+          name={@editor.technology.name}
+          src={media_url(@editor.technology.icon_file)}
+          size="large"
+        />
+        <p class="muted">
+          Its address is <span class="admin-code">/technologies/{@editor.technology.slug}</span>.
+          Renaming changes the address, and old links stop working.
+        </p>
+      </div>
+      <.technology_fields
+        form={@form}
+        groups={@editor.groups}
+        selected={@selected}
+        errors={@errors}
+      />
+      <div class="form__actions">
+        <.button type="submit" variant="primary">Save changes</.button>
+        <.link_button href={~p"/admin/technologies"} variant="quiet">Back to the catalogue</.link_button>
+      </div>
+    </.form>
+
+    <aside>
+      <section class="panel stack admin-danger" aria-labelledby="delete-title">
+        <h2 id="delete-title" class="admin-panel-title">Remove from the catalogue</h2>
+        <p :if={@editor.technology.assignments > 0} class="muted">
+          {count_noun(@editor.technology.assignments, "sandbox loses", "sandboxes lose")} this technology from their stack.
+        </p>
+        <p class="muted">Suggestions for it are removed too. This cannot be undone.</p>
+        <div>
+          <.action_button
+            action={~p"/admin/technologies/#{@editor.technology.id}"}
+            method="delete"
+            variant="danger"
+            size="small"
+          >
+            Remove {@editor.technology.name}
+          </.action_button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</.admin_shell>

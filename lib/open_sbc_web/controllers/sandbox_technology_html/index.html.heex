@@ -1,0 +1,227 @@
+<OpenSbcWeb.SandboxComponents.sandbox_shell sandbox={@sandbox} current={:technologies}>
+  <section class="stack" aria-labelledby="stack-title">
+    <div class="cluster cluster--spread">
+      <h2 id="stack-title">Technologies</h2>
+      <span :if={@page.technology_count > 0} class="subtle">{stack_summary(@page)}</span>
+    </div>
+    <.stack_groups :if={@page.groups != []} groups={@page.groups} />
+    <.empty_state :if={@page.groups == []} title="No technologies recorded">
+      <p>Know what this sandbox is built on? Suggest a technology.</p>
+    </.empty_state>
+  </section>
+
+  <section id="suggestions" class="stack" aria-labelledby="suggestions-title">
+    <div class="cluster cluster--spread">
+      <h2 id="suggestions-title">Community suggestions</h2>
+      <span :if={@page.suggestions != []} class="subtle">
+        {suggestion_count_text(length(@page.suggestions))}
+      </span>
+    </div>
+    <ul :if={@page.suggestions != []} class="technologies-suggestions">
+      <.suggestion_card
+        :for={suggestion <- @page.suggestions}
+        suggestion={suggestion}
+        can_vote={@page.can_vote}
+        return_to={~p"/sandboxes/#{@sandbox.slug}/technologies"}
+      />
+    </ul>
+    <.empty_state :if={@page.suggestions == []} title="No suggestions yet">
+      <p>Be the first to say what this sandbox is built on.</p>
+    </.empty_state>
+  </section>
+
+  <section :if={@page.can_manage} id="manage" class="stack" aria-labelledby="manage-title">
+    <h2 id="manage-title">Manage technologies</h2>
+
+    <div class="grid grid--wide">
+      <.form
+        for={@assignment_form}
+        action={~p"/sandboxes/#{@sandbox.slug}/technologies"}
+        class="card form"
+      >
+        <h3>Add a technology</h3>
+        <.input
+          field={@assignment_form[:technology_id]}
+          type="select"
+          label="Technology"
+          prompt="Choose a technology"
+          options={technology_options(@page.vocabulary)}
+          required
+        />
+        <.input
+          field={@assignment_form[:category_id]}
+          type="select"
+          label="Used as"
+          prompt="No category"
+          options={category_options(@page.categories)}
+          optional
+        />
+        <.input
+          field={@assignment_form[:with_studio]}
+          type="checkbox"
+          label="Also list it under Studio"
+          hint="For a client with the studio built in. Applies when the category is Client."
+        />
+        <p :if={!@page.creates_missing} class="field__hint">
+          You can add technologies that are in the catalogue. To add a missing one, suggest it and staff will review it.
+        </p>
+        <div class="form__actions">
+          <.button type="submit" variant="primary">Add technology</.button>
+        </div>
+      </.form>
+
+      <.form
+        for={@category_label_form}
+        action={~p"/sandboxes/#{@sandbox.slug}/category-labels"}
+        method="put"
+        class="card form"
+      >
+        <h3>Label a category</h3>
+        <.input
+          field={@category_label_form[:category_id]}
+          type="select"
+          label="Category"
+          prompt="Choose a category"
+          options={category_options(@page.categories)}
+          required
+        />
+        <.input
+          field={@category_label_form[:label]}
+          label="Label"
+          hint="Names a self-built part, such as a custom engine. Leave it empty to remove the label."
+          placeholder="Custom"
+          maxlength="80"
+          optional
+        />
+        <div class="form__actions">
+          <.button type="submit">Save label</.button>
+        </div>
+      </.form>
+
+      <.form
+        for={@stack_import_form}
+        action={~p"/sandboxes/#{@sandbox.slug}/technologies/import"}
+        multipart
+        class="card form"
+      >
+        <h3>Import from Wappalyzer</h3>
+        <.input
+          field={@stack_import_form[:export]}
+          type="file"
+          label="Wappalyzer export"
+          hint={import_hint(@page.creates_missing)}
+          accept=".csv,text/csv"
+          required
+        />
+        <div class="form__actions">
+          <.button type="submit">Import</.button>
+        </div>
+      </.form>
+    </div>
+
+    <div :if={@page.entries != []} class="table-wrap">
+      <table class="table">
+        <caption class="visually-hidden">Technologies listed for {@sandbox.name}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Technology</th>
+            <th scope="col">Used as</th>
+            <th scope="col" class="numeric"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr :for={entry <- @page.entries}>
+            <th scope="row">
+              <span class="cluster cluster--tight">
+                <.technology_icon technology={entry.technology} />
+                {entry.technology.name}
+              </span>
+            </th>
+            <td>{entry_category(entry)}</td>
+            <td class="numeric">
+              <.action_button
+                action={~p"/sandboxes/#{@sandbox.slug}/technologies/#{entry.id}"}
+                method="delete"
+                size="small"
+                variant="quiet"
+                aria-label={"Remove #{entry.technology.name} from #{entry_category(entry)}"}
+              >
+                Remove
+              </.action_button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <:aside>
+    <section id="suggest" class="card stack" aria-labelledby="suggest-title">
+      <h2 id="suggest-title" class="technologies-chart-title">Suggest a technology</h2>
+
+      <.form
+        :if={@page.can_suggest}
+        for={@suggestion_form}
+        action={~p"/sandboxes/#{@sandbox.slug}/technology-suggestions"}
+        class="form"
+      >
+        <.notice :if={@suggestion_alert} tone="danger" icon="alert">
+          <p>{@suggestion_alert}</p>
+        </.notice>
+        <.input
+          field={@suggestion_form[:technology_id]}
+          type="select"
+          label="Technology"
+          prompt="A new technology"
+          options={technology_options(@page.vocabulary)}
+        />
+        <.input
+          field={@suggestion_form[:proposed_name]}
+          label="New technology name"
+          hint="Only if it is not in the list."
+          placeholder="Bevy"
+          maxlength="80"
+          optional
+        />
+        <.input
+          field={@suggestion_form[:category_id]}
+          type="select"
+          label="Category"
+          hint="Needed for a new technology."
+          prompt="No category"
+          options={category_options(@page.categories)}
+          optional
+        />
+        <.input
+          field={@suggestion_form[:note]}
+          type="textarea"
+          label="Note"
+          hint="How do you know?"
+          maxlength="500"
+          rows="3"
+          optional
+        />
+        <.input
+          field={@suggestion_form[:source_url]}
+          type="url"
+          label="Source"
+          hint="A link to an official source."
+          placeholder="https://"
+          optional
+        />
+        <.human_check />
+        <div class="form__actions">
+          <.button type="submit" variant="primary">Send suggestion</.button>
+        </div>
+      </.form>
+
+      <p :if={@viewer && !@page.can_suggest} class="muted">
+        Your suggestion access is suspended.
+      </p>
+      <p :if={!@viewer} class="muted">
+        <a href={~p"/sign-in?#{[next: ~p"/sandboxes/#{@sandbox.slug}/technologies"]}"}>Sign in</a>
+        to suggest a technology.
+      </p>
+    </section>
+  </:aside>
+</OpenSbcWeb.SandboxComponents.sandbox_shell>

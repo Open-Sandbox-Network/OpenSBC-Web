@@ -1,0 +1,62 @@
+<.admin_shell current={:dashboard} title="Administration">
+  <section class="stack" aria-labelledby="admin-queues">
+    <h2 id="admin-queues" class="admin-section-title">Waiting for a decision</h2>
+    <div class="admin-stats">
+      <.admin_stat
+        href={~p"/admin/claims"}
+        value={@counts.pending_claims}
+        label="Sandbox claims"
+        attention={@counts.pending_claims > 0}
+      />
+      <.admin_stat
+        href={~p"/admin/suggestions"}
+        value={@counts.pending_suggestions}
+        label="Sandbox suggestions"
+        attention={@counts.pending_suggestions > 0}
+      />
+      <.admin_stat
+        href={~p"/admin/technology-suggestions"}
+        value={@counts.pending_technology_suggestions}
+        label="Technology suggestions"
+        attention={@counts.pending_technology_suggestions > 0}
+      />
+      <.admin_stat
+        href={~p"/admin/verifications"}
+        value={@counts.lapsed_verifications}
+        label="Lapsed verifications"
+        attention={@counts.lapsed_verifications > 0}
+      />
+    </div>
+  </section>
+
+  <section class="stack" aria-labelledby="admin-index">
+    <h2 id="admin-index" class="admin-section-title">The Index</h2>
+    <div class="admin-stats">
+      <.admin_stat href={~p"/admin/sandboxes"} value={@counts.sandboxes} label="Sandboxes" />
+      <.admin_stat href={~p"/admin/users"} value={@counts.users} label="Accounts" />
+      <.admin_stat
+        href={~p"/admin/owner-content?view=reviews"}
+        value={@counts.written_reviews}
+        label="Written reviews"
+      />
+    </div>
+  </section>
+
+  <section class="stack" aria-labelledby="admin-shortcuts">
+    <h2 id="admin-shortcuts" class="admin-section-title">Shortcuts</h2>
+    <div class="cluster">
+      <.link_button href={~p"/admin/sandboxes/new"}>
+        <.icon name="plus" /> Add a sandbox
+      </.link_button>
+      <.link_button href={~p"/admin/banners"}>
+        <.icon name="flag" /> Site banner
+      </.link_button>
+      <.link_button href={~p"/admin/technologies"}>
+        <.icon name="layers" /> Technology catalogue
+      </.link_button>
+      <.link_button href={~p"/admin/owner-content"}>
+        <.icon name="briefcase" /> Owner updates and jobs
+      </.link_button>
+    </div>
+  </section>
+</.admin_shell>

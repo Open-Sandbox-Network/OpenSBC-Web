@@ -1,0 +1,132 @@
+<div class="container">
+  <.page_header title="Index" />
+
+  <div class="directory">
+    <form
+      id="directory-filters"
+      class="directory-filters"
+      action={~p"/index"}
+      method="get"
+      role="search"
+      phx-change="filter"
+      phx-submit="filter"
+    >
+      <div class="directory-filters__search">
+        <label for="directory-search" class="visually-hidden">Search sandboxes</label>
+        <div class="search">
+          <.icon name="search" />
+          <input
+            id="directory-search"
+            class="input"
+            type="search"
+            name="q"
+            value={@query.text}
+            placeholder="Name, description or tag"
+            maxlength="100"
+            autocomplete="off"
+            phx-debounce="300"
+          />
+        </div>
+        <.button type="submit" variant="primary">Search</.button>
+      </div>
+
+      <div class="directory-filters__fields">
+        <.input
+          id="directory-sort"
+          type="select"
+          name="sort"
+          label="Sort by"
+          value={@query.sort}
+          options={@sort_options}
+        />
+        <.input
+          id="directory-dimension"
+          type="select"
+          name="dimension"
+          label="Dimension"
+          value={@query.dimension}
+          prompt="Any"
+          options={@dimension_options}
+        />
+        <.input
+          id="directory-status"
+          type="select"
+          name="status"
+          label="Website"
+          value={@query.status}
+          prompt="Any"
+          options={@status_options}
+        />
+        <.input
+          id="directory-platform"
+          type="select"
+          name="platform"
+          label="Client"
+          value={@query.platform}
+          prompt="Any"
+          options={@platform_options}
+        />
+        <.input
+          id="directory-access"
+          type="select"
+          name="access"
+          label="Access"
+          value={@query.access}
+          prompt="Any"
+          options={@access_options}
+        />
+      </div>
+
+      <details
+        :if={@technologies != []}
+        id="directory-technologies"
+        class="directory-filters__technologies"
+        open={@query.technologies != []}
+        phx-mounted={JS.ignore_attributes(["open"])}
+      >
+        <summary>
+          Technologies
+          <span :if={@query.technologies != []} class="tabs__count">
+            {length(@query.technologies)}
+          </span>
+        </summary>
+        <div class="directory-filters__choices">
+          <label :for={technology <- @technologies} class="choice">
+            <input
+              type="checkbox"
+              name="tech[]"
+              value={technology.slug}
+              checked={technology.slug in @query.technologies}
+            />
+            <span>
+              {technology.name}
+              <span class="subtle">{technology.count}</span>
+            </span>
+          </label>
+        </div>
+      </details>
+    </form>
+
+    <section class="stack" aria-labelledby="directory-results-heading">
+      <div class="section-header">
+        <h2 id="directory-results-heading">{results_heading(@total)}</h2>
+        <.link :if={filtered?(@query)} patch={~p"/index"}>Clear filters</.link>
+      </div>
+
+      <ol :if={@entries != []} class="directory-list">
+        <.sandbox_row :for={entry <- @entries} entry={entry} />
+      </ol>
+
+      <.empty_state :if={@entries == []} title="No sandboxes match">
+        <p>Try a shorter search or fewer filters.</p>
+        <:action>
+          <.link_button :if={filtered?(@query)} patch={~p"/index"}>Clear filters</.link_button>
+        </:action>
+      </.empty_state>
+
+      <div :if={@has_more} class="directory-more">
+        <.link_button patch={more_path(@query)}>Show more</.link_button>
+      </div>
+    </section>
+  </div>
+</div>

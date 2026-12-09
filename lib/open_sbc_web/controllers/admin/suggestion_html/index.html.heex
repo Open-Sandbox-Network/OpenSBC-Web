@@ -1,0 +1,100 @@
+<.admin_shell
+  current={:suggestions}
+  title="Suggestions"
+>
+  <div class="cluster cluster--spread">
+    <.filter_links
+      label="Suggestion status"
+      options={status_options()}
+      current={@result.status}
+      path={~p"/admin/suggestions"}
+      params={Map.delete(@filter_params, "status")}
+    />
+    <form action={~p"/admin/suggestions"} method="get" class="admin-filters" role="search">
+      <input :if={@result.status != "pending"} type="hidden" name="status" value={@result.status} />
+      <div class="search admin-filters__search">
+        <.icon name="search" />
+        <input
+          type="search"
+          name="q"
+          value={@result.query}
+          class="input"
+          placeholder="Title, details, sandbox or username"
+          aria-label="Search suggestions"
+          maxlength="100"
+        />
+      </div>
+      <.button type="submit">Search</.button>
+    </form>
+  </div>
+
+  <.empty_state :if={@result.rows == []} title="No suggestions here">
+    <p :if={@result.status == "pending" and @result.query == ""}>
+      Every suggestion has been reviewed.
+    </p>
+  </.empty_state>
+
+  <ol :if={@result.rows != []} class="admin-queue">
+    <li :for={suggestion <- @result.rows} class="card stack">
+      <div class="cluster cluster--spread">
+        <div class="stack stack--tight">
+          <strong>{suggestion.title}</strong>
+          <span class="subtle">
+            For
+            <a href={~p"/sandboxes/#{suggestion.sandbox.slug}/suggestions"}>
+              {suggestion.sandbox.name}
+            </a>
+            by <.person username={suggestion.user.username} user_id={suggestion.user.id} /> on
+            <.date at={suggestion.inserted_at} />
+          </span>
+        </div>
+        <div class="cluster cluster--tight">
+          <span class="subtle">
+            <.icon name="thumbs-up" class="icon--small" />
+            {count_noun(suggestion.votes, "vote", "votes")}
+          </span>
+          <.status_badge status={suggestion.status} />
+        </div>
+      </div>
+
+      <p class="admin-message">{suggestion.details}</p>
+
+      <p :if={source = web_link(suggestion.source_url)} class="truncate">
+        Source: <a href={source} rel="noopener nofollow ugc">{source}</a>
+      </p>
+
+      <div :if={suggestion.status == "pending"} class="cluster">
+        <.action_button
+          action={~p"/admin/suggestions/#{suggestion.id}"}
+          method="put"
+          params={%{"decision" => "approved", "return_to" => @current_path}}
+          variant="primary"
+          size="small"
+        >
+          Approve
+        </.action_button>
+        <.action_button
+          action={~p"/admin/suggestions/#{suggestion.id}"}
+          method="put"
+          params={%{"decision" => "declined", "return_to" => @current_path}}
+          variant="danger"
+          size="small"
+        >
+          Decline
+        </.action_button>
+      </div>
+
+      <p :if={suggestion.status != "pending"} class="subtle">
+        Reviewed <.date at={suggestion.reviewed_at} />
+        <span :if={suggestion.reviewer}>by {suggestion.reviewer}</span>
+      </p>
+    </li>
+  </ol>
+
+  <.pagination
+    page={@result.page}
+    has_next={@result.has_next}
+    path={~p"/admin/suggestions"}
+    params={@filter_params}
+  />
+</.admin_shell>

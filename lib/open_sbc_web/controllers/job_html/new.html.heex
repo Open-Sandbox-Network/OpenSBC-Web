@@ -1,0 +1,15 @@
+<div class="container container--prose">
+  <.page_header title="Post a role">
+    <:breadcrumbs>
+      <li><a href={~p"/sandboxes/#{@sandbox.slug}"}>{@sandbox.name}</a></li>
+      <li><a href={~p"/sandboxes/#{@sandbox.slug}/jobs"}>Jobs</a></li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <.job_form
+    form={@form}
+    action={~p"/sandboxes/#{@sandbox.slug}/jobs"}
+    submit_label="Post role"
+    cancel_path={~p"/sandboxes/#{@sandbox.slug}/jobs"}
+  />
+</div>

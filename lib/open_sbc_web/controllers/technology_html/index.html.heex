@@ -1,0 +1,47 @@
+<article class="container stack stack--section">
+  <.page_header title="Technologies" />
+
+  <.empty_state
+    :if={@page.covered_count == 0 and is_nil(@page.search)}
+    title="Nothing recorded yet"
+  >
+    <p>
+      No sandbox has its technologies recorded yet. Owners can add them from the Technologies tab of their sandbox.
+    </p>
+  </.empty_state>
+
+  <div :if={@page.covered_count > 0 or @page.search != nil} class="stack stack--loose">
+    <form method="get" action={~p"/technologies"} role="search" class="technologies-search">
+      <label class="search search--large">
+        <span class="visually-hidden">Find a technology</span>
+        <.icon name="search" />
+        <input
+          class="input"
+          type="search"
+          name="q"
+          value={@page.search_text}
+          placeholder="Unity, Lua, PostgreSQL"
+          maxlength="80"
+        />
+      </label>
+      <.button type="submit" variant="primary" size="large">Search</.button>
+      <.link_button
+        :if={@page.search_text != ""}
+        href={~p"/technologies"}
+        variant="quiet"
+        size="large"
+      >
+        Clear
+      </.link_button>
+    </form>
+
+    <.search_results
+      :if={@page.search}
+      search={@page.search}
+      search_text={@page.search_text}
+      covered_count={@page.covered_count}
+    />
+
+    <.statistics_view :if={@page.statistics} statistics={@page.statistics} />
+  </div>
+</article>

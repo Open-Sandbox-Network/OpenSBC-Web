@@ -1,0 +1,15 @@
+<OpenSbcWeb.SandboxComponents.sandbox_shell sandbox={@sandbox} current={:reviews}>
+  <section class="stack" aria-labelledby="respond-heading">
+    <div class="section-header">
+      <h2 id="respond-heading">Respond to a review</h2>
+      <a href={@return_to}>Back to the reviews</a>
+    </div>
+    <.notice tone="danger" icon="alert">
+      <p>Your response was not saved. Fix the problem shown under the response and save again.</p>
+    </.notice>
+    <.review_card review={@review} viewer={@viewer} return_to={@return_to} />
+    <div class="card">
+      <.response_form review={@review} form={@form} return_to={@return_to} />
+    </div>
+  </section>
+</OpenSbcWeb.SandboxComponents.sandbox_shell>

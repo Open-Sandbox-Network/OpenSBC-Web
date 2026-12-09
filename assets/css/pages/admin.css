@@ -1,0 +1,231 @@
+.admin-nav {
+  margin-bottom: var(--space-5);
+}
+
+.admin-section-title {
+  font-size: var(--text-lg);
+}
+
+.admin-panel-title {
+  font-size: var(--text-md);
+}
+
+.admin-stats {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+}
+
+.admin-stat {
+  gap: var(--space-1);
+  color: inherit;
+  text-decoration: none;
+}
+
+.admin-stat:hover {
+  color: inherit;
+}
+
+.admin-stat--attention {
+  border-color: color-mix(in srgb, var(--color-warning) 40%, var(--color-line));
+}
+
+.admin-stat--attention .stat__value {
+  color: var(--color-warning);
+}
+
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.admin-filters .field {
+  min-width: 11rem;
+}
+
+.admin-filters__search {
+  flex: 1 1 16rem;
+}
+
+.admin-filters__actions {
+  align-self: flex-end;
+}
+
+.admin-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.admin-identity .stack {
+  min-width: 0;
+}
+
+.admin-identity__name {
+  color: var(--color-ink);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}
+
+.admin-identity__name:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.admin-row-actions {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+
+.admin-editor {
+  align-items: start;
+}
+
+.admin-form {
+  max-width: 44rem;
+}
+
+.admin-form-row {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+}
+
+.admin-inline-form {
+  gap: var(--space-3);
+}
+
+.admin-image-field {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.admin-image-field > .field {
+  flex: 1;
+}
+
+.admin-banner-image {
+  width: 100%;
+  max-height: 10rem;
+  object-fit: cover;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+.admin-screenshots {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+  padding: 0;
+  list-style: none;
+}
+
+.admin-screenshots img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--color-surface-sunken);
+}
+
+.admin-screenshots__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.admin-history,
+.admin-list {
+  display: grid;
+  gap: var(--space-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.admin-history li {
+  display: grid;
+  gap: var(--space-1) var(--space-3);
+  grid-template-columns: 7rem 10rem minmax(0, 1fr);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.admin-list li {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.admin-history li:last-child,
+.admin-list li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+@media (max-width: 40rem) {
+  .admin-history li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.admin-queue {
+  display: grid;
+  gap: var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.admin-message {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.admin-danger {
+  border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
+  background: var(--color-danger-surface);
+}
+
+.admin-segmented {
+  flex-wrap: wrap;
+}
+
+.admin-narrow {
+  max-width: var(--width-prose);
+}
+
+.admin-choices {
+  gap: var(--space-4);
+}
+
+.admin-choices__grid {
+  display: grid;
+  gap: var(--space-2) var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
+  font-size: var(--text-sm);
+}
+
+.admin-code {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+.admin-decisions {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line);
+}
+
+.admin-banner-preview {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+}

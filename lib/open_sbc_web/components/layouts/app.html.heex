@@ -1,0 +1,101 @@
+<a class="skip-link" href="#main">Skip to content</a>
+<div
+  :if={banner = assigns[:site_banner]}
+  class={["site-banner", banner.level != "info" && "site-banner--#{banner.level}"]}
+  role="status"
+>
+  <div class="container">
+    {banner.message}
+    <a :if={banner.link_url} href={banner.link_url}>{banner.link_label || "Read more"}</a>
+  </div>
+</div>
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href={~p"/"} class="brand">
+      <span class="brand__wordmark" role="img" aria-label="OpenSBC home"></span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <ul class="site-nav__list">
+        <li :for={{key, label, href} <- sections()}>
+          <a href={href} class="site-nav__link" aria-current={assigns[:section] == key && "page"}>
+            {label}
+          </a>
+        </li>
+      </ul>
+    </nav>
+    <div class="site-header__actions">
+      <.theme_toggle theme={assigns[:theme]} return_to={assigns[:current_path] || "/"} />
+      <.account_menu viewer={assigns[:viewer]} />
+      <details class="site-menu site-menu--mobile">
+        <summary class="icon-button" aria-label="Menu"><.icon name="menu" /></summary>
+        <nav class="site-menu__panel" aria-label="Main">
+          <a :for={{_key, label, href} <- sections()} href={href}>{label}</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main" class={["site-main", assigns[:flush] && "site-main--flush"]}>
+  <div
+    :if={assigns[:viewer] && OpenSbc.Accounts.Domain.Viewer.needs_email?(@viewer)}
+    class="container flash-container"
+  >
+    <.notice icon="mail">
+      <p>
+        Add an email address so you can recover your account if you lose your password.
+        <a href={~p"/settings/security" <> "#email"}>Add an email</a>
+      </p>
+    </.notice>
+  </div>
+  <div :if={has_flash?(assigns[:flash])} class="container flash-container">
+    <.flash_messages flash={@flash} />
+  </div>
+  {@inner_content}
+</main>
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__intro stack stack--tight">
+      <span class="brand__wordmark" role="img" aria-label="OpenSBC"></span>
+      <p>
+        OpenSBC is an open-source platform for running your own sandbox community.
+        The Index lists the communities already out there.
+      </p>
+    </div>
+    <nav aria-labelledby="footer-index">
+      <h2 id="footer-index">Index</h2>
+      <ul>
+        <li><a href={~p"/index"}>Browse sandboxes</a></li>
+        <li><a href={~p"/technologies"}>Technologies</a></li>
+        <li><a href={~p"/jobs"}>Jobs</a></li>
+        <li><a href={~p"/people"}>People</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="footer-project">
+      <h2 id="footer-project">Project</h2>
+      <ul>
+        <li><a href={~p"/platform"}>Platform</a></li>
+        <li><a href={~p"/news"}>News</a></li>
+        <li><a href={~p"/updates.xml"}>Sandbox updates feed</a></li>
+        <li><a href={community_link(:source_url)} rel="noopener">Source code</a></li>
+      </ul>
+    </nav>
+    <nav aria-labelledby="footer-community">
+      <h2 id="footer-community">Community</h2>
+      <ul>
+        <li><a href={~p"/community"}>Get involved</a></li>
+        <li><a href={community_link(:discord_url)} rel="noopener">Discord</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="site-footer__legal">
+    <div class="container cluster cluster--spread">
+      <span>© {Date.utc_today().year} OpenSBC</span>
+      <span class="cluster">
+        <a href={~p"/terms"}>Terms</a>
+        <a href={~p"/privacy"}>Privacy</a>
+      </span>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,87 @@
+<article class="container stack stack--section">
+  <header class="page-header platform-hero">
+    <h1>Run your own sandbox community</h1>
+    <p class="page-header__lede">
+      OpenSBC is a free, open-source UGC platform for Roblox alternatives. It gives a small
+      team everything a sandbox needs, so you can build a community without hiring a full
+      engineering team first.
+    </p>
+    <div class="cluster">
+      <.link_button href={Layouts.community_link(:discord_url)} variant="primary" rel="noopener">
+        Follow development on Discord
+      </.link_button>
+      <.link_button href={Layouts.community_link(:source_url)} rel="noopener">
+        Read the source <.icon name="external" class="icon--small" />
+      </.link_button>
+    </div>
+  </header>
+
+  <section class="split split--even" aria-labelledby="platform-why">
+    <div class="stack">
+      <h2 id="platform-why">Why it exists</h2>
+      <p class="muted">
+        Sandboxes keep growing as people look for alternatives to the big platforms, but the
+        bar to host one is high. Before the first game is played, a sandbox needs all of this:
+      </p>
+    </div>
+    <ul class="checklist" role="list">
+      <li>
+        <strong>A full web ecosystem.</strong>
+        A forum, a marketplace, social features, trading and a place to manage games.
+      </li>
+      <li>
+        <strong>A client, a server and an editor.</strong>
+        Tools to make and play games, with an embedded Luau runtime.
+      </li>
+      <li>
+        <strong>A headless renderer.</strong>
+        Software rendering for avatars and character customisation.
+      </li>
+      <li>
+        <strong>The services in between.</strong>
+        Everything that glues the parts together and keeps them running.
+      </li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="platform-what" class="stack stack--loose">
+    <h2 id="platform-what">What OpenSBC gives you</h2>
+    <dl class="feature-list">
+      <div>
+        <dt>Complete</dt>
+        <dd>
+          A client, an editor, a website and a renderer ship together, so the whole platform comes from one place.
+        </dd>
+      </div>
+      <div>
+        <dt>Modular</dt>
+        <dd>
+          Turn features on or off and change themes, logos, fonts, currencies and monetisation from one admin panel.
+        </dd>
+      </div>
+      <div>
+        <dt>Open source</dt>
+        <dd>The code is public. Read it, run it and help shape it.</dd>
+      </div>
+      <div>
+        <dt>Free</dt>
+        <dd>
+          OpenSBC costs nothing to use. We only ask that you keep the copyright notice in your site's footer.
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="callout" aria-labelledby="platform-index">
+    <div class="stack">
+      <h2 id="platform-index">Already running a sandbox?</h2>
+      <p class="muted">
+        List it on the Index so players can find it, read reviews and see what it is built with.
+      </p>
+    </div>
+    <div class="cluster">
+      <.link_button href={~p"/index"} variant="primary">Browse the Index</.link_button>
+      <.link_button href={~p"/manage"}>List your sandbox</.link_button>
+    </div>
+  </section>
+</article>

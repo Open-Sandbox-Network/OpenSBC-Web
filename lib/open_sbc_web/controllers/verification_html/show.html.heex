@@ -1,0 +1,113 @@
+<div class="container container--prose">
+  <.page_header title="Domain verification">
+    <:breadcrumbs>
+      <li><a href={~p"/manage"}>Your sandboxes</a></li>
+      <li><a href={~p"/manage/#{@page.sandbox.slug}"}>{@page.sandbox.name}</a></li>
+      <li aria-current="page">Verification</li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <div class="stack stack--loose">
+    <section class="stack stack--tight" aria-labelledby="status-heading">
+      <h2 id="status-heading" class="visually-hidden">Status</h2>
+      <div class="cluster">
+        <.verification_badge verification={@page.verification} badge={@page.badge} />
+        <span :if={@page.host} class="muted">{@page.host}</span>
+      </div>
+
+      <dl
+        :if={@page.verification && @page.verification.last_checked_at}
+        class="definition-list"
+      >
+        <dt>Last checked</dt>
+        <dd><.date at={@page.verification.last_checked_at} /></dd>
+        <dt :if={@page.badge && @page.verification.verified_at}>Verified since</dt>
+        <dd :if={@page.badge && @page.verification.verified_at}>
+          <.date at={@page.verification.verified_at} />
+        </dd>
+        <dt :if={@page.badge && method_name(@page.verification.method)}>Proved with</dt>
+        <dd :if={@page.badge && method_name(@page.verification.method)}>
+          {method_name(@page.verification.method)}
+        </dd>
+      </dl>
+
+      <.notice
+        :if={@page.verification && @page.verification.status == :revoked}
+        tone="warning"
+        icon="alert"
+      >
+        <p>
+          An administrator removed the badge. Publish your current code below and check again to
+          restore it.
+        </p>
+      </.notice>
+
+      <.notice :if={error_lines(@page.verification) != []} tone="danger" icon="alert">
+        <p :for={line <- error_lines(@page.verification)}>{line}</p>
+      </.notice>
+    </section>
+
+    <.notice :if={@page.state == :no_website} tone="warning" icon="alert">
+      <p>
+        Add a website address to the listing first.
+        <a href={~p"/manage/#{@page.sandbox.slug}/edit"}>Edit the listing</a>
+      </p>
+    </.notice>
+
+    <.notice :if={@page.state == :private_host} tone="warning" icon="alert">
+      <p>
+        The website address must use a public domain name before it can be verified.
+        <a href={~p"/manage/#{@page.sandbox.slug}/edit"}>Edit the listing</a>
+      </p>
+    </.notice>
+
+    <section :if={@page.state == :ready} class="stack" aria-labelledby="methods-heading">
+      <h2 id="methods-heading">Prove you control {@page.host}</h2>
+      <p>
+        Use either method below, then check. Your verification code is <code class="manage-proof">{@page.verification.token}</code>.
+      </p>
+
+      <div class="grid grid--wide">
+        <article class="card" aria-labelledby="dns-heading">
+          <h3 id="dns-heading" class="card__title">DNS record</h3>
+          <p class="muted">Add this TXT record where you manage the DNS for {@page.host}.</p>
+          <dl class="definition-list">
+            <dt>Type</dt>
+            <dd><code>TXT</code></dd>
+            <dt>Name</dt>
+            <dd><code class="manage-proof">{@page.host}</code></dd>
+            <dt>Value</dt>
+            <dd>
+              <code class="manage-proof">{Proof.record_value(@page.verification.token)}</code>
+            </dd>
+          </dl>
+          <p class="subtle">
+            Some providers use @ for the root domain. The record must be on {@page.host} itself, so if that name is a CNAME, use the file instead.
+          </p>
+        </article>
+
+        <article class="card" aria-labelledby="file-heading">
+          <h3 id="file-heading" class="card__title">Verification file</h3>
+          <p class="muted">Publish this file over HTTPS, with no redirect to another site.</p>
+          <dl class="definition-list">
+            <dt>Address</dt>
+            <dd><code class="manage-proof">{Proof.manifest_url(@page.host)}</code></dd>
+          </dl>
+          <pre class="manage-proof manage-proof--block"><code>{Proof.manifest_body(@page.verification.token)}</code></pre>
+        </article>
+      </div>
+
+      <div class="cluster">
+        <.action_button
+          action={~p"/manage/#{@page.sandbox.slug}/verification/check"}
+          variant="primary"
+        >
+          <.icon name="shield" /> Check now
+        </.action_button>
+        <span class="subtle">
+          We check verified domains every day. Three failed checks in a row remove the badge.
+        </span>
+      </div>
+    </section>
+  </div>
+</div>

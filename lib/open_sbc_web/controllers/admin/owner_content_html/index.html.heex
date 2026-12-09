@@ -1,0 +1,168 @@
+<.admin_shell current={:content} title="Content">
+  <.filter_links
+    label="Kind of content"
+    options={view_options()}
+    current={@content.view}
+    path={~p"/admin/owner-content"}
+    key="view"
+  />
+
+  <.empty_state :if={@content.rows == []} title="Nothing here yet" />
+
+  <div :if={@content.rows != [] and @content.view == "updates"} class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Update</th>
+          <th scope="col">Sandbox</th>
+          <th scope="col">Author</th>
+          <th scope="col">Date</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={update <- @content.rows}>
+          <td>
+            <div class="cluster cluster--tight">
+              <a href={~p"/sandboxes/#{update.sandbox.slug}/updates/#{update.id}"}>
+                {update.title}
+              </a>
+              <.status_badge :if={update.status != "published"} status={update.status} />
+            </div>
+          </td>
+          <td>
+            <a href={~p"/admin/sandboxes/#{update.sandbox.id}/edit"}>{update.sandbox.name}</a>
+          </td>
+          <td><.person username={update.author} /></td>
+          <td><.date at={update.published_at || update.inserted_at} /></td>
+          <td>
+            <.action_button
+              action={~p"/sandboxes/#{update.sandbox.slug}/updates/#{update.id}"}
+              method="delete"
+              params={%{"return_to" => @current_path}}
+              variant="danger"
+              size="small"
+            >
+              Delete
+            </.action_button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div :if={@content.rows != [] and @content.view == "jobs"} class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Job</th>
+          <th scope="col">Sandbox</th>
+          <th scope="col">Author</th>
+          <th scope="col">Status</th>
+          <th scope="col">Posted</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={job <- @content.rows}>
+          <td><a href={~p"/jobs/#{job.id}"}>{job.title}</a></td>
+          <td>
+            <a href={~p"/admin/sandboxes/#{job.sandbox.id}/edit"}>{job.sandbox.name}</a>
+          </td>
+          <td><.person username={job.author} /></td>
+          <td><.status_badge status={job.status} /></td>
+          <td><.date at={job.inserted_at} /></td>
+          <td>
+            <.action_button
+              action={~p"/jobs/#{job.id}"}
+              method="delete"
+              params={%{"return_to" => @current_path}}
+              variant="danger"
+              size="small"
+            >
+              Delete
+            </.action_button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div :if={@content.rows != [] and @content.view == "reviews"} class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Review</th>
+          <th scope="col">Sandbox</th>
+          <th scope="col">Author</th>
+          <th scope="col">Rating</th>
+          <th scope="col">Written</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={review <- @content.rows}>
+          <td>
+            <div class="cluster cluster--tight">
+              <a href={~p"/sandboxes/#{review.sandbox.slug}/reviews"}>
+                {review.title || "Untitled review"}
+              </a>
+              <.badge :if={review.featured} tone="positive">Featured</.badge>
+            </div>
+          </td>
+          <td>
+            <a href={~p"/admin/sandboxes/#{review.sandbox.id}/edit"}>{review.sandbox.name}</a>
+          </td>
+          <td><.person username={review.author} /></td>
+          <td><.stars value={review.rating} /></td>
+          <td><.date at={review.written_at} /></td>
+          <td>
+            <.action_button
+              action={~p"/admin/reviews/#{review.id}/featured"}
+              method="put"
+              params={%{"featured" => to_string(!review.featured), "return_to" => @current_path}}
+              size="small"
+            >
+              {if review.featured, do: "Stop featuring", else: "Feature"}
+            </.action_button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div :if={@content.rows != [] and @content.view == "activity"} class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">When</th>
+          <th scope="col">Who</th>
+          <th scope="col">Sandbox</th>
+          <th scope="col">What</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={entry <- @content.rows}>
+          <td><.date at={entry.at} /></td>
+          <td><.person username={entry.username} user_id={entry.user_id} /></td>
+          <td>
+            <a :if={entry.sandbox_slug} href={~p"/sandboxes/#{entry.sandbox_slug}"}>
+              {entry.sandbox_name}
+            </a>
+          </td>
+          <td>
+            {entry.label}
+            <span :if={entry.details} class="subtle">{entry.details}</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <.pagination
+    page={@content.page}
+    has_next={@content.has_next}
+    path={~p"/admin/owner-content"}
+    params={view_params(@content.view)}
+  />
+</.admin_shell>

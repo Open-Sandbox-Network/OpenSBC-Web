@@ -1,0 +1,20 @@
+<div class="container container--prose">
+  <.page_header title="Edit update">
+    <:breadcrumbs>
+      <li><a href={~p"/sandboxes/#{@sandbox.slug}"}>{@sandbox.name}</a></li>
+      <li><a href={~p"/sandboxes/#{@sandbox.slug}/updates"}>Updates</a></li>
+      <li>
+        <a href={~p"/sandboxes/#{@sandbox.slug}/updates/#{@update.id}"}>{@update.title}</a>
+      </li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <.update_form
+    form={@form}
+    action={~p"/sandboxes/#{@sandbox.slug}/updates/#{@update.id}"}
+    method="put"
+    cover_file={@update.cover_file}
+    submit_label="Save changes"
+    cancel_path={~p"/sandboxes/#{@sandbox.slug}/updates/#{@update.id}"}
+  />
+</div>

@@ -1,0 +1,49 @@
+<div class="container container--form">
+  <.page_header title="Create an account" />
+
+  <div class="stack stack--loose">
+    <.form_alert message={@error} />
+
+    <.form for={@form} action={~p"/sign-up"} class="form">
+      <.input
+        field={@form[:username]}
+        label="Username"
+        hint="3 to 32 letters, numbers, underscores or hyphens. You cannot change it later."
+        autocomplete="username"
+        maxlength="32"
+        spellcheck="false"
+        required
+        autofocus
+      />
+      <.input
+        field={@form[:email]}
+        type="email"
+        label="Email address"
+        hint="We send a link to confirm it. It never appears on your profile."
+        autocomplete="email"
+        maxlength="190"
+        required
+      />
+      <.input
+        field={@form[:password]}
+        type="password"
+        label="Password"
+        hint="10 to 128 characters."
+        autocomplete="new-password"
+        minlength="10"
+        maxlength="128"
+        required
+      />
+      <.human_check />
+      <p class="muted">
+        By creating an account you agree to the <a href={~p"/terms"}>terms</a>
+        and the <a href={~p"/privacy"}>privacy policy</a>.
+      </p>
+      <div class="form__actions">
+        <.button type="submit" variant="primary">Create account</.button>
+      </div>
+    </.form>
+
+    <p class="muted">Already have an account? <a href={~p"/sign-in"}>Sign in</a></p>
+  </div>
+</div>

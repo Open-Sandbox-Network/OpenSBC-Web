@@ -1,0 +1,125 @@
+.manage-quota {
+  margin-top: var(--space-2);
+}
+
+.manage-listing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-ink);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+}
+
+.manage-listing:hover span {
+  text-decoration: underline;
+}
+
+.manage-row-actions {
+  justify-content: flex-end;
+}
+
+.manage-form-pair {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+}
+
+.manage-image-field {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.manage-image-field--wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.manage-banner-preview {
+  width: 100%;
+  aspect-ratio: 4 / 1;
+  object-fit: cover;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.manage-screenshots {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr));
+  list-style: none;
+  padding: 0;
+}
+
+.manage-screenshot {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  justify-items: start;
+}
+
+.manage-screenshot img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.manage-screenshot__caption {
+  color: var(--color-ink-muted);
+  font-size: var(--text-sm);
+}
+
+.manage-embed {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  resize: vertical;
+}
+
+.manage-proof {
+  overflow-wrap: anywhere;
+  padding: 0.125rem var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-sunken);
+}
+
+.manage-proof--block {
+  padding: var(--space-3) var(--space-4);
+  overflow-x: auto;
+  white-space: pre-wrap;
+}
+
+.manage-activity {
+  display: grid;
+  list-style: none;
+  padding: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.manage-activity__entry {
+  display: grid;
+  gap: var(--space-1) var(--space-4);
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  font-size: var(--text-sm);
+}
+
+.manage-activity__action {
+  font-weight: var(--weight-medium);
+}
+
+@media (min-width: 40rem) {
+  .manage-activity__entry {
+    grid-template-columns: minmax(10rem, max-content) minmax(0, 1fr) max-content;
+    align-items: baseline;
+  }
+
+  .manage-activity__meta {
+    grid-column: 3;
+    text-align: right;
+  }
+}

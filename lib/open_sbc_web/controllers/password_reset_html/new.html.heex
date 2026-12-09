@@ -1,0 +1,27 @@
+<div class="container container--form">
+  <.page_header
+    title="Reset your password"
+    lede="We will email a reset link to the confirmed address on your account."
+  />
+
+  <div class="stack stack--loose">
+    <.form_alert message={@error} />
+
+    <.form for={@form} action={~p"/password/forgot"} class="form">
+      <.input
+        field={@form[:email]}
+        type="email"
+        label="Email address"
+        autocomplete="email"
+        maxlength="190"
+        required
+        autofocus
+      />
+      <.human_check />
+      <div class="form__actions">
+        <.button type="submit" variant="primary">Send reset link</.button>
+        <a href={~p"/sign-in"}>Back to sign in</a>
+      </div>
+    </.form>
+  </div>
+</div>

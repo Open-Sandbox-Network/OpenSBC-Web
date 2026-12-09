@@ -1,0 +1,56 @@
+<div class="container container--prose">
+  <.page_header title="Two-factor authentication">
+    <:breadcrumbs>
+      <.settings_crumb />
+      <.security_crumb />
+    </:breadcrumbs>
+  </.page_header>
+
+  <div class="stack stack--section">
+    <.account_section id="recovery-codes" title="Recovery codes">
+      <p>{recovery_codes_left(@codes_left)}</p>
+      <p class="muted">A recovery code lets you sign in if you lose your authenticator app.</p>
+
+      <.form_alert message={@codes_error} />
+
+      <.form for={@codes_form} action={~p"/settings/recovery-codes"} class="form">
+        <.input
+          field={@codes_form[:password]}
+          type="password"
+          label="Password"
+          hint="New codes replace your old ones straight away."
+          autocomplete="current-password"
+          required
+        />
+        <div class="form__actions">
+          <.button type="submit">Make new recovery codes</.button>
+        </div>
+      </.form>
+    </.account_section>
+
+    <.account_section id="turn-off" title="Turn off two-factor authentication">
+      <.form_alert message={@disable_error} />
+
+      <.form for={@disable_form} action={~p"/settings/two-factor"} method="delete" class="form">
+        <.input
+          field={@disable_form[:password]}
+          type="password"
+          label="Password"
+          autocomplete="current-password"
+          required
+        />
+        <.input
+          field={@disable_form[:code]}
+          label="Code from your app, or a recovery code"
+          autocomplete="one-time-code"
+          spellcheck="false"
+          maxlength="32"
+          required
+        />
+        <div class="form__actions">
+          <.button type="submit" variant="danger">Turn off</.button>
+        </div>
+      </.form>
+    </.account_section>
+  </div>
+</div>

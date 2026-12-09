@@ -1,0 +1,72 @@
+<.admin_shell
+  current={:verifications}
+  title="Verifications"
+>
+  <.empty_state :if={@rows == []} title="No domain checks yet">
+    <p>Rows appear when an owner opens the verification page of their sandbox.</p>
+  </.empty_state>
+
+  <div :if={@rows != []} class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Sandbox</th>
+          <th scope="col">Domain</th>
+          <th scope="col">Status</th>
+          <th scope="col">Method</th>
+          <th scope="col">Last checked</th>
+          <th scope="col" class="numeric">Failures</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={row <- @rows}>
+          <td>
+            <a href={~p"/admin/sandboxes/#{row.sandbox_id}/edit"}>{row.sandbox_name}</a>
+          </td>
+          <td>
+            <span class="admin-code">{row.domain}</span>
+          </td>
+          <td>
+            <div class="stack stack--tight">
+              <div class="cluster cluster--tight">
+                <.status_badge status={row.status} />
+                <span :if={row.status == "verified" and !row.badge} class="subtle">
+                  Website changed
+                </span>
+              </div>
+              <span :if={row.verified_at} class="subtle">
+                Since <.date at={row.verified_at} />
+              </span>
+              <span :if={row.revoked_at} class="subtle">
+                Revoked <.date at={row.revoked_at} />
+                <span :if={row.revoked_by}>by {row.revoked_by}</span>
+              </span>
+              <span :if={row.last_error} class="subtle line-clamp" title={row.last_error}>
+                {row.last_error}
+              </span>
+            </div>
+          </td>
+          <td>{method_label(row.method)}</td>
+          <td>
+            <.date :if={row.last_checked_at} at={row.last_checked_at} />
+            <span :if={!row.last_checked_at} class="subtle">Never</span>
+          </td>
+          <td class="numeric">{row.failure_count}</td>
+          <td>
+            <.action_button
+              :if={row.status != "revoked"}
+              action={~p"/admin/verifications/#{row.sandbox_id}"}
+              method="delete"
+              params={%{"return_to" => @current_path}}
+              variant="danger"
+              size="small"
+            >
+              Revoke
+            </.action_button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</.admin_shell>

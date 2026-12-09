@@ -1,0 +1,85 @@
+<div class="container stack stack--loose">
+  <.page_header title="Your sandboxes">
+    <:breadcrumbs>
+      <li><a href={~p"/settings"}>Settings</a></li>
+      <li aria-current="page">Sandboxes</li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <section :if={@listed != []} class="stack" aria-labelledby="sandboxes-listed">
+    <h2 id="sandboxes-listed">On your profile</h2>
+
+    <.notice :if={@save_errors != []} tone="danger" icon="alert">
+      <p>Nothing was saved. Fix these and save again:</p>
+      <ul class="profiles-error-list">
+        <li :for={message <- @save_errors}>{message}</li>
+      </ul>
+    </.notice>
+
+    <.form for={@list_form} action={~p"/settings/sandboxes"} method="put" class="form">
+      <input type="hidden" name="intent" value="save" />
+      <div class="profiles-sandbox-rows">
+        <.sandbox_row :for={listed <- @listed} listed={listed} submitted={@submitted} />
+      </div>
+      <div class="form__actions profiles-form-bar">
+        <.button type="submit" variant="primary">Save sandboxes</.button>
+      </div>
+    </.form>
+  </section>
+
+  <section :if={@choices != []} class="stack" aria-labelledby="sandboxes-add">
+    <h2 id="sandboxes-add">Add a sandbox</h2>
+
+    <.notice :if={@add_errors != []} tone="danger" icon="alert">
+      <p>The sandbox was not added. Fix these and try again:</p>
+      <ul class="profiles-error-list">
+        <li :for={message <- @add_errors}>{message}</li>
+      </ul>
+    </.notice>
+
+    <.form
+      for={@add_form}
+      action={~p"/settings/sandboxes"}
+      method="put"
+      class="form panel profiles-sandbox-add"
+    >
+      <input type="hidden" name="intent" value="add" />
+      <.input
+        field={@add_form[:sandbox_id]}
+        type="select"
+        label="Sandbox"
+        prompt="Choose a sandbox"
+        options={sandbox_options(@choices)}
+        required
+      />
+      <.input field={@add_form[:favourite]} type="checkbox" label="Favourite" />
+      <.input
+        field={@add_form[:username]}
+        type="text"
+        label="In-game name"
+        maxlength={SandboxProfile.username_max()}
+        autocomplete="off"
+        optional
+      />
+      <.input
+        field={@add_form[:url]}
+        type="url"
+        label="Profile link"
+        placeholder="https://"
+        maxlength={SandboxProfile.profile_url_max()}
+        autocomplete="off"
+        optional
+      />
+      <div class="form__actions">
+        <.button type="submit">
+          <.icon name="plus" class="icon--small" /> Add sandbox
+        </.button>
+      </div>
+    </.form>
+  </section>
+
+  <.empty_state
+    :if={@listed == [] and @choices == []}
+    title="There are no sandboxes to pick yet"
+  />
+</div>

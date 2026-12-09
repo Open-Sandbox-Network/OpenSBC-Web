@@ -1,0 +1,10 @@
+<article class="container container--prose">
+  <.page_header title={@post.title} lede={@post.summary}>
+    <:breadcrumbs>
+      <li><a href={~p"/news"}>News</a></li>
+    </:breadcrumbs>
+    <p class="subtle"><.date at={@post.published_on} /></p>
+  </.page_header>
+
+  <div class="prose">{Markdown.to_html(@post.body)}</div>
+</article>

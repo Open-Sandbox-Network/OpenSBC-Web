@@ -1,0 +1,48 @@
+<.admin_shell current={:users} title={"Delete " <> @preview.user.username}>
+  <:crumb>
+    <li><a href={~p"/admin/users"}>Users</a></li>
+  </:crumb>
+  <:crumb>
+    <li><a href={~p"/admin/users/#{@preview.user.id}"}>{@preview.user.username}</a></li>
+  </:crumb>
+
+  <div class="admin-narrow stack">
+    <.notice tone="danger" icon="alert">
+      <p>
+        <strong>This cannot be undone.</strong>
+        The account, its sign-in methods and everything below are removed for good.
+      </p>
+    </.notice>
+
+    <section class="stack" aria-labelledby="removed-title">
+      <h2 id="removed-title" class="admin-section-title">What goes with it</h2>
+      <ul :if={removal_lines(@preview.summary) != []} class="admin-list">
+        <li :for={line <- removal_lines(@preview.summary)}>{line}</li>
+      </ul>
+      <p :if={removal_lines(@preview.summary) == []} class="muted">
+        Nothing besides the account itself.
+      </p>
+      <p :if={@preview.summary.sandboxes_owned > 0} class="muted">
+        {count_noun(
+          @preview.summary.sandboxes_owned,
+          "sandbox they own stays",
+          "sandboxes they own stay"
+        )} in the Index without an owner.
+      </p>
+      <p class="muted">
+        Screenshots, technology entries and edits they made on other sandboxes stay, credited to a deleted account.
+      </p>
+    </section>
+
+    <div class="cluster">
+      <.action_button
+        action={~p"/admin/users/#{@preview.user.id}"}
+        method="delete"
+        variant="danger"
+      >
+        Delete {@preview.user.username}
+      </.action_button>
+      <.link_button href={~p"/admin/users/#{@preview.user.id}"} variant="quiet">Cancel</.link_button>
+    </div>
+  </div>
+</.admin_shell>

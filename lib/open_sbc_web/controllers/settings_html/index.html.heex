@@ -1,0 +1,21 @@
+<div class="container">
+  <.page_header title="Settings" />
+
+  <div class="stack stack--section">
+    <ul class="grid" role="list">
+      <li :for={section <- sections()} class="card card--interactive">
+        <div class="cluster cluster--tight">
+          <.icon name={section.icon} />
+          <h2 class="card__title">
+            <a href={section.href} class="card__link">{section.title}</a>
+          </h2>
+        </div>
+        <p class="card__meta">{section.summary}</p>
+      </li>
+    </ul>
+
+    <p :if={!OpenSbc.Accounts.Domain.Viewer.owner?(@viewer)} class="muted">
+      Leaving OpenSBC? <a href={~p"/settings/account/delete"}>Delete your account</a>
+    </p>
+  </div>
+</div>

@@ -1,0 +1,21 @@
+<div class="container container--prose">
+  <.page_header
+    title="Your recovery codes"
+    lede="Save these codes somewhere safe, such as a password manager. Each code works once, and you will not see them again."
+  />
+
+  <div class="stack stack--loose">
+    <ol class="accounts-codes" role="list">
+      <li :for={code <- @codes}><code>{code}</code></li>
+    </ol>
+
+    <div class="cluster">
+      <a class="button" href={codes_download_href(@codes)} download="opensbc-recovery-codes.txt">
+        Download as a text file
+      </a>
+      <.link_button href={~p"/settings/security" <> "#two-factor"} variant="primary">
+        I have saved them
+      </.link_button>
+    </div>
+  </div>
+</div>

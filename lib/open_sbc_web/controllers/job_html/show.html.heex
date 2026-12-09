@@ -1,0 +1,108 @@
+<div class="container">
+  <.page_header title={@job.title}>
+    <:breadcrumbs>
+      <li><a href={~p"/jobs"}>Jobs</a></li>
+      <li><a href={~p"/sandboxes/#{@sandbox.slug}/jobs"}>{@sandbox.name}</a></li>
+    </:breadcrumbs>
+    <:actions :if={@can_manage}>
+      <.link_button href={~p"/jobs/#{@job.id}/edit"} size="small">
+        <.icon name="edit" class="icon--small" /> Edit
+      </.link_button>
+    </:actions>
+    <div class="cluster cluster--tight">
+      <.badge tone="accent">{Job.position_label(@job)}</.badge>
+      <.badge :if={@job.status != "open"} tone="warning">{Job.status_label(@job.status)}</.badge>
+      <span class="subtle">{Job.compensation_label(@job.compensation_type)}</span>
+    </div>
+  </.page_header>
+
+  <div class="split">
+    <div class="stack stack--loose">
+      <.notice :if={!@accepting} tone="warning" icon="alert">
+        <p>This role is not taking applications at the moment.</p>
+      </.notice>
+
+      <.notice :if={@publishing_suspended} tone="warning" icon="alert">
+        <p>Publishing is suspended for this sandbox, so you cannot change this role.</p>
+      </.notice>
+
+      <section class="stack community-job-section" aria-labelledby="job-description">
+        <h2 id="job-description">About the role</h2>
+        <div class="prose">{Markdown.to_html(@job.description)}</div>
+      </section>
+
+      <section class="stack community-job-section" aria-labelledby="job-requirements">
+        <h2 id="job-requirements">Requirements</h2>
+        <div class="prose">{Markdown.to_html(@job.requirements)}</div>
+      </section>
+
+      <section
+        :if={@job.additional_info}
+        class="stack community-job-section"
+        aria-labelledby="job-more"
+      >
+        <h2 id="job-more">More information</h2>
+        <div class="prose">{Markdown.to_html(@job.additional_info)}</div>
+      </section>
+
+      <section id="apply" class="stack community-job-section" aria-labelledby="job-apply">
+        <h2 id="job-apply">How to apply</h2>
+        <div class="prose">{Markdown.to_html(@job.application_method)}</div>
+      </section>
+    </div>
+
+    <aside class="stack">
+      <div class="panel stack">
+        <a href={~p"/sandboxes/#{@sandbox.slug}"} class="community-job-sandbox">
+          <.platform_icon name={@sandbox.name} src={MediaUrls.url(@sandbox.icon_file)} />
+          <span>{@sandbox.name}</span>
+        </a>
+        <dl class="definition-list">
+          <dt>Role</dt>
+          <dd>{Job.position_label(@job)}</dd>
+          <dt>Pay</dt>
+          <dd>{Job.compensation_label(@job.compensation_type)}</dd>
+          <dt :if={@job.compensation_details}>Pay details</dt>
+          <dd :if={@job.compensation_details}>{@job.compensation_details}</dd>
+          <dt>Posted</dt>
+          <dd><.date at={@job.inserted_at} /></dd>
+          <dt :if={@job.deadline}>Closing date</dt>
+          <dd :if={@job.deadline}><.date at={@job.deadline} /></dd>
+          <dt :if={@job.closed_at}>Closed</dt>
+          <dd :if={@job.closed_at}><.date at={@job.closed_at} /></dd>
+        </dl>
+        <.link_button
+          :if={contact_href(@sandbox)}
+          href={contact_href(@sandbox)}
+          rel="noopener nofollow"
+          block
+        >
+          {contact_label(@sandbox)} <.icon name="external" class="icon--small" />
+        </.link_button>
+      </div>
+
+      <div :if={@can_manage} class="panel stack">
+        <h2 class="community-section-title">Manage this role</h2>
+        <form action={~p"/jobs/#{@job.id}/status"} method="post" class="cluster cluster--tight">
+          <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+          <input type="hidden" name="_method" value="put" />
+          <.button
+            :for={{status, label} <- Job.status_actions(@job.status)}
+            type="submit"
+            name="status"
+            value={status}
+            size="small"
+          >
+            {label}
+          </.button>
+        </form>
+        <.confirm_delete
+          action={~p"/jobs/#{@job.id}"}
+          question="Delete this role? This cannot be undone."
+          confirm="Delete role"
+        />
+      </div>
+    </aside>
+  </div>
+</div>
+{structured_data(@job, @sandbox, @accepting)}

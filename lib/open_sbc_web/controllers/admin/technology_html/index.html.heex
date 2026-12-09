@@ -1,0 +1,100 @@
+<.admin_shell
+  current={:technologies}
+  title="Technologies"
+>
+  <div class="split admin-editor">
+    <div class="stack">
+      <form action={~p"/admin/technologies"} method="get" class="admin-filters" role="search">
+        <div class="search admin-filters__search">
+          <.icon name="search" />
+          <input
+            type="search"
+            name="q"
+            value={@catalogue.query}
+            class="input"
+            placeholder="Name or address"
+            aria-label="Search technologies"
+            maxlength="80"
+          />
+        </div>
+        <.button type="submit">Search</.button>
+      </form>
+
+      <p class="muted">
+        {count_noun(length(@catalogue.technologies), "technology", "technologies")}
+        <span :if={@catalogue.query != ""}>
+          matching "{@catalogue.query}". <a href={~p"/admin/technologies"}>Show all</a>
+        </span>
+      </p>
+
+      <div :if={@catalogue.technologies != []} class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Technology</th>
+              <th scope="col">Usual categories</th>
+              <th scope="col" class="numeric">Sandboxes</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr :for={technology <- @catalogue.technologies}>
+              <td>
+                <div class="admin-identity">
+                  <.platform_icon
+                    name={technology.name}
+                    src={media_url(technology.icon_file)}
+                    size="small"
+                  />
+                  <div class="stack stack--tight">
+                    <a
+                      href={~p"/admin/technologies/#{technology.id}/edit"}
+                      class="admin-identity__name"
+                    >
+                      {technology.name}
+                    </a>
+                    <span class="subtle admin-code">{technology.slug}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span :if={technology.categories == []} class="subtle">None</span>
+                <span :if={technology.categories != []}>
+                  {Enum.join(technology.categories, ", ")}
+                </span>
+              </td>
+              <td class="numeric">{technology.usage}</td>
+              <td>
+                <.link_button href={~p"/admin/technologies/#{technology.id}/edit"} size="small">
+                  Edit
+                </.link_button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <aside>
+      <section class="panel stack" aria-labelledby="new-technology-title">
+        <h2 id="new-technology-title" class="admin-panel-title">Add a technology</h2>
+        <.form
+          for={@form}
+          action={~p"/admin/technologies"}
+          multipart
+          class="form admin-form"
+        >
+          <.technology_fields
+            form={@form}
+            groups={@catalogue.groups}
+            selected={@selected}
+            errors={@errors}
+          />
+          <div class="form__actions">
+            <.button type="submit" variant="primary">Add technology</.button>
+          </div>
+        </.form>
+      </section>
+    </aside>
+  </div>
+</.admin_shell>

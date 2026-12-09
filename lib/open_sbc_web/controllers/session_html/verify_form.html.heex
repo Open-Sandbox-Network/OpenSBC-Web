@@ -1,0 +1,35 @@
+<div class="container container--form">
+  <.page_header title="Two-factor check">
+    <p class="page-header__lede">You are signing in as <strong>{@pending.username}</strong>.</p>
+  </.page_header>
+
+  <div class="stack stack--loose">
+    <.form_alert message={@error} />
+
+    <.form for={@form} action={~p"/sign-in/verify"} class="form">
+      <.input
+        field={@form[:totp_code]}
+        label="Code from your authenticator app"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="10"
+        autofocus
+      />
+      <details class="accounts-alternative">
+        <summary>Use a recovery code instead</summary>
+        <.input
+          field={@form[:recovery_code]}
+          label="Recovery code"
+          hint="Leave the code from your app empty when you use one."
+          autocomplete="off"
+          spellcheck="false"
+          maxlength="32"
+        />
+      </details>
+      <div class="form__actions">
+        <.button type="submit" variant="primary">Continue</.button>
+        <a href={~p"/sign-in"}>Start again</a>
+      </div>
+    </.form>
+  </div>
+</div>

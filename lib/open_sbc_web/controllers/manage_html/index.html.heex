@@ -1,0 +1,89 @@
+<div class="container stack stack--loose">
+  <.page_header title="Your sandboxes">
+    <:actions>
+      <.link_button :if={@overview.quota.remaining > 0} href={~p"/manage/new"} variant="primary">
+        <.icon name="plus" /> List a sandbox
+      </.link_button>
+    </:actions>
+    <.quota quota={@overview.quota} />
+  </.page_header>
+
+  <.claim_panel
+    :if={@overview.claim_target}
+    target={@overview.claim_target}
+    form={@claim_form}
+    notice={@claim_notice}
+  />
+
+  <section class="stack" aria-labelledby="owned-heading">
+    <h2 id="owned-heading">Owned by you</h2>
+
+    <.empty_state :if={@overview.owned == []} title="You have no sandboxes yet">
+      <p>List your sandbox, or open a sandbox page that has no owner and claim it.</p>
+      <:action>
+        <.link_button :if={@overview.quota.remaining > 0} href={~p"/manage/new"} variant="primary">
+          List a sandbox
+        </.link_button>
+      </:action>
+    </.empty_state>
+
+    <div :if={@overview.owned != []} class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Sandbox</th>
+            <th scope="col">State</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr :for={listing <- @overview.owned}>
+            <td>
+              <a href={~p"/manage/#{listing.slug}"} class="manage-listing">
+                <.platform_icon
+                  name={listing.name}
+                  src={MediaUrls.url(listing.icon_file)}
+                  size="small"
+                />
+                <span>{listing.name}</span>
+              </a>
+            </td>
+            <td><.listing_state listing={listing} /></td>
+            <td>
+              <div class="cluster cluster--tight manage-row-actions">
+                <.link_button href={~p"/manage/#{listing.slug}/edit"} variant="quiet" size="small">
+                  <.icon name="edit" class="icon--small" /> Edit
+                </.link_button>
+                <.link_button href={~p"/sandboxes/#{listing.slug}"} variant="quiet" size="small">
+                  View page
+                </.link_button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section :if={@overview.claims != []} class="stack" aria-labelledby="claims-heading">
+    <h2 id="claims-heading">Your claims</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Sandbox</th>
+            <th scope="col">Sent</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr :for={claim <- @overview.claims}>
+            <td><a href={~p"/sandboxes/#{claim.sandbox_slug}"}>{claim.sandbox_name}</a></td>
+            <td><.date at={claim.submitted_at} /></td>
+            <td><.claim_status status={claim.status} /></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

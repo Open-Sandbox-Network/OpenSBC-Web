@@ -1,0 +1,126 @@
+<div class="container stack stack--loose">
+  <.page_header title={@dashboard.sandbox.name}>
+    <:breadcrumbs>
+      <li><a href={~p"/manage"}>Your sandboxes</a></li>
+      <li aria-current="page">{@dashboard.sandbox.name}</li>
+    </:breadcrumbs>
+    <:actions>
+      <.link_button href={~p"/manage/#{@dashboard.sandbox.slug}/edit"} variant="primary">
+        <.icon name="edit" /> Edit listing
+      </.link_button>
+      <.link_button href={~p"/sandboxes/#{@dashboard.sandbox.slug}"}>View page</.link_button>
+    </:actions>
+  </.page_header>
+
+  <.owner_notices sandbox={@dashboard.sandbox} />
+
+  <section class="stat-row" aria-label="Ratings">
+    <div class="stat">
+      <span class="stat__value">{rating(@dashboard.sandbox)}</span>
+      <span class="stat__label">Average rating</span>
+    </div>
+    <div class="stat">
+      <span class="stat__value">{@dashboard.sandbox.rating_count}</span>
+      <span class="stat__label">Ratings</span>
+    </div>
+    <div class="stat">
+      <span class="stat__value">{@dashboard.sandbox.review_count}</span>
+      <span class="stat__label">Written reviews</span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card" aria-labelledby="updates-heading">
+      <h2 id="updates-heading" class="card__title">Updates</h2>
+      <p class="muted">
+        <span class="numeric">{@dashboard.sandbox.counts.updates}</span> published
+      </p>
+      <div class="cluster cluster--tight">
+        <.link_button
+          :if={@dashboard.can_compose}
+          href={~p"/sandboxes/#{@dashboard.sandbox.slug}/updates/new"}
+          variant="primary"
+          size="small"
+        >
+          <.icon name="plus" class="icon--small" /> Write an update
+        </.link_button>
+        <.link_button
+          href={~p"/sandboxes/#{@dashboard.sandbox.slug}/updates"}
+          variant="quiet"
+          size="small"
+        >
+          See updates
+        </.link_button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="jobs-heading">
+      <h2 id="jobs-heading" class="card__title">Jobs</h2>
+      <p class="muted"><span class="numeric">{@dashboard.sandbox.counts.jobs}</span> open</p>
+      <div class="cluster cluster--tight">
+        <.link_button
+          :if={@dashboard.can_compose}
+          href={~p"/sandboxes/#{@dashboard.sandbox.slug}/jobs/new"}
+          variant="primary"
+          size="small"
+        >
+          <.icon name="plus" class="icon--small" /> Post a job
+        </.link_button>
+        <.link_button
+          href={~p"/sandboxes/#{@dashboard.sandbox.slug}/jobs"}
+          variant="quiet"
+          size="small"
+        >
+          See jobs
+        </.link_button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="verification-heading">
+      <h2 id="verification-heading" class="card__title">Domain verification</h2>
+      <div class="cluster cluster--tight">
+        <.verification_badge
+          verification={@dashboard.verification && @dashboard.verification.verification}
+          badge={(@dashboard.verification && @dashboard.verification.badge) || false}
+        />
+        <span :if={@dashboard.verification} class="subtle">
+          {@dashboard.verification.verification.domain}
+        </span>
+      </div>
+      <div class="cluster cluster--tight">
+        <.link_button
+          href={~p"/manage/#{@dashboard.sandbox.slug}/verification"}
+          variant="quiet"
+          size="small"
+        >
+          <.icon name="shield" class="icon--small" /> Open verification
+        </.link_button>
+      </div>
+    </section>
+  </div>
+
+  <section
+    :if={@dashboard.sandbox.published}
+    class="stack stack--tight"
+    aria-labelledby="embed-heading"
+  >
+    <h2 id="embed-heading">Reviews widget</h2>
+    <p class="muted">Paste this code into your website to show your latest reviews.</p>
+    <label for="manage-embed-code" class="visually-hidden">Widget code</label>
+    <textarea id="manage-embed-code" class="textarea manage-embed" rows="3" readonly>{embed_snippet(@dashboard.sandbox)}</textarea>
+  </section>
+
+  <section class="stack" aria-labelledby="activity-heading">
+    <h2 id="activity-heading">Recent activity</h2>
+    <p :if={@dashboard.activity == []} class="muted">Nothing yet.</p>
+    <ol :if={@dashboard.activity != []} class="manage-activity">
+      <li :for={entry <- @dashboard.activity} class="manage-activity__entry">
+        <span class="manage-activity__action">{activity_label(entry.action)}</span>
+        <span :if={activity_detail(entry)} class="muted truncate">{activity_detail(entry)}</span>
+        <span class="subtle manage-activity__meta">
+          {entry.username} · <.date at={entry.at} />
+        </span>
+      </li>
+    </ol>
+  </section>
+</div>

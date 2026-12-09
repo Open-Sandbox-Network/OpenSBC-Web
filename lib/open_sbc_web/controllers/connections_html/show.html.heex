@@ -1,0 +1,90 @@
+<div class="container container--form stack stack--loose">
+  <.page_header title="Connections">
+    <:breadcrumbs>
+      <li><a href={~p"/settings"}>Settings</a></li>
+      <li aria-current="page">Connections</li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <section class="stack" aria-labelledby="connections-discord">
+    <h2 id="connections-discord">Discord</h2>
+
+    <div :if={@discord} class="card">
+      <div class="cluster cluster--spread">
+        <div class="stack stack--tight">
+          <strong>{DiscordIdentity.display_name(@discord)}</strong>
+          <span class="card__meta">
+            @{@discord.discord_username} · linked <.date at={@discord.linked_at} />
+          </span>
+        </div>
+        <.action_button action={~p"/settings/connections/discord"} method="delete" variant="quiet">
+          Unlink
+        </.action_button>
+      </div>
+    </div>
+
+    <div :if={!@discord and @discord_available} class="stack">
+      <p class="muted">Link your Discord account to show your Discord name on your profile.</p>
+      <div>
+        <.action_button action={~p"/settings/connections/discord"} variant="primary">
+          <.icon name="chat" class="icon--small" /> Link Discord
+        </.action_button>
+      </div>
+    </div>
+
+    <.notice :if={!@discord and !@discord_available}>
+      <p>Discord linking is not available at the moment.</p>
+    </.notice>
+  </section>
+
+  <section class="stack" aria-labelledby="connections-source">
+    <div class="cluster cluster--spread">
+      <h2 id="connections-source">Source code</h2>
+      <span class="muted">{length(@source_links)} of {@source_link_limit}</span>
+    </div>
+    <p class="muted">
+      List your accounts and repositories on GitHub, GitLab, Codeberg, Bitbucket or a self-hosted forge.
+    </p>
+
+    <.source_link_list :if={@source_links != []} links={@source_links} removable />
+
+    <.form
+      :if={length(@source_links) < @source_link_limit}
+      for={@source_link_form}
+      action={~p"/settings/source-links"}
+      class="form panel"
+    >
+      <.input
+        field={@source_link_form[:url]}
+        label="Account or repository"
+        placeholder="github.com/your-name"
+        maxlength="255"
+        autocomplete="off"
+        required
+      />
+      <.input
+        field={@source_link_form[:forge]}
+        type="select"
+        label="Forge"
+        hint="Only needed for a self-hosted forge."
+        options={forge_options()}
+      />
+      <.input
+        field={@source_link_form[:label]}
+        label="Label"
+        maxlength={SourceLinkEntry.label_max()}
+        autocomplete="off"
+        optional
+      />
+      <div class="form__actions">
+        <.button type="submit">
+          <.icon name="plus" class="icon--small" /> Add link
+        </.button>
+      </div>
+    </.form>
+
+    <p :if={length(@source_links) >= @source_link_limit} class="muted">
+      You have listed the most links allowed. Remove one to add another.
+    </p>
+  </section>
+</div>

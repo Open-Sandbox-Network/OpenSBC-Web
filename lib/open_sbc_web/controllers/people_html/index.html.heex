@@ -1,0 +1,45 @@
+<div class="container stack stack--loose">
+  <.page_header title="People" />
+
+  <form action={~p"/people"} method="get" role="search" class="profiles-search">
+    <label for="people-search" class="visually-hidden">Search people by name</label>
+    <div class="search profiles-search__field">
+      <.icon name="search" />
+      <input
+        id="people-search"
+        class="input"
+        type="search"
+        name="q"
+        value={@query}
+        placeholder="Search by name"
+        maxlength={Person.max_query_length()}
+        autocomplete="off"
+      />
+    </div>
+    <.button type="submit">Search</.button>
+  </form>
+
+  <p :if={@people != []} class="muted">{summary(@total, @query)}</p>
+
+  <ul :if={@people != []} class="grid profiles-people">
+    <.person_card :for={person <- @people} person={person} />
+  </ul>
+
+  <.empty_state :if={@people == [] and @query != ""} title="No one matches that name">
+    <p>Check the spelling or try part of the name.</p>
+    <:action>
+      <.link_button href={~p"/people"}>Show everyone</.link_button>
+    </:action>
+  </.empty_state>
+
+  <.empty_state
+    :if={@people == [] and @query == "" and @page > 1}
+    title="There is no one on this page"
+  >
+    <:action>
+      <.link_button href={~p"/people"}>Go to the first page</.link_button>
+    </:action>
+  </.empty_state>
+
+  <.page_links page={@page} has_next={@has_next} path={~p"/people"} params={%{"q" => @query}} />
+</div>

@@ -1,0 +1,94 @@
+<div class="container container--prose">
+  <.page_header title={"Edit " <> @editor.sandbox.name}>
+    <:breadcrumbs>
+      <li><a href={~p"/manage"}>Your sandboxes</a></li>
+      <li><a href={~p"/manage/#{@editor.sandbox.slug}"}>{@editor.sandbox.name}</a></li>
+      <li aria-current="page">Edit</li>
+    </:breadcrumbs>
+    <:actions>
+      <.link_button href={~p"/sandboxes/#{@editor.sandbox.slug}"}>View page</.link_button>
+    </:actions>
+  </.page_header>
+
+  <div class="stack stack--section">
+    <.owner_notices sandbox={@editor.sandbox} />
+
+    <section :if={!@editor.locked_for_owner} aria-labelledby="details-heading">
+      <h2 id="details-heading" class="visually-hidden">Details</h2>
+      <.listing_form
+        form={@form}
+        action={~p"/manage/#{@editor.sandbox.slug}"}
+        method="put"
+        submit_label="Save changes"
+        sandbox={@editor.sandbox}
+      />
+    </section>
+
+    <section
+      :if={!@editor.locked_for_owner}
+      id="screenshots"
+      class="stack"
+      aria-labelledby="screenshots-heading"
+    >
+      <div class="section-header">
+        <h2 id="screenshots-heading">Screenshots</h2>
+        <span class="muted numeric">
+          {length(@editor.screenshots)} of {@editor.screenshot_limit}
+        </span>
+      </div>
+
+      <p :if={@editor.screenshots == []} class="muted">No screenshots yet.</p>
+
+      <ul :if={@editor.screenshots != []} class="manage-screenshots">
+        <li
+          :for={{screenshot, number} <- Enum.with_index(@editor.screenshots, 1)}
+          class="manage-screenshot"
+        >
+          <img
+            src={MediaUrls.url(screenshot.file)}
+            alt={screenshot.caption || ""}
+            loading="lazy"
+            decoding="async"
+          />
+          <p :if={screenshot.caption} class="manage-screenshot__caption">{screenshot.caption}</p>
+          <.action_button
+            action={~p"/manage/#{@editor.sandbox.slug}/screenshots/#{screenshot.id}"}
+            method="delete"
+            variant="danger"
+            size="small"
+          >
+            <.icon name="trash" class="icon--small" /> Remove
+            <span class="visually-hidden">screenshot {number}</span>
+          </.action_button>
+        </li>
+      </ul>
+
+      <.form
+        :if={length(@editor.screenshots) < @editor.screenshot_limit}
+        for={@screenshot_form}
+        action={~p"/manage/#{@editor.sandbox.slug}/screenshots"}
+        multipart
+        class="form panel"
+      >
+        <.input
+          field={@screenshot_form[:file]}
+          type="file"
+          label="Screenshot"
+          hint="PNG, JPEG, WebP or GIF, up to 4 MB."
+          accept={image_types()}
+          required
+        />
+        <.input
+          field={@screenshot_form[:caption]}
+          label="Caption"
+          hint="Also read aloud to people who use screen readers."
+          maxlength={Screenshot.caption_max()}
+          optional
+        />
+        <div class="form__actions">
+          <.button type="submit"><.icon name="image" class="icon--small" /> Add screenshot</.button>
+        </div>
+      </.form>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,84 @@
+<.admin_shell
+  current={:claims}
+  title="Claims"
+>
+  <.filter_links
+    label="Claim status"
+    options={status_options()}
+    current={@result.status}
+    path={~p"/admin/claims"}
+  />
+
+  <.empty_state :if={@result.rows == []} title="No claims here">
+    <p :if={@result.status == "pending"}>Every claim has a decision.</p>
+  </.empty_state>
+
+  <ol :if={@result.rows != []} class="admin-queue">
+    <li :for={claim <- @result.rows} class="card stack">
+      <div class="cluster cluster--spread">
+        <div class="stack stack--tight">
+          <a href={~p"/admin/sandboxes/#{claim.sandbox.id}/edit"} class="admin-identity__name">
+            {claim.sandbox.name}
+          </a>
+          <span class="subtle">
+            Claimed by <.person username={claim.user.username} user_id={claim.user.id} /> on
+            <.date at={claim.inserted_at} />
+          </span>
+        </div>
+        <div class="cluster cluster--tight">
+          <.badge :if={!claim.sandbox.published} tone="danger">Hidden</.badge>
+          <.status_badge status={claim.status} />
+        </div>
+      </div>
+
+      <p class="admin-message">{claim.message}</p>
+
+      <p class="muted">
+        Owns {claim.owned} of {claim.limit} sandboxes.
+        <a
+          :if={claim.status == "pending" and claim.remaining == 0}
+          href={~p"/admin/users/#{claim.user.id}"}
+        >
+          Raise their limit
+        </a>
+      </p>
+
+      <.notice :if={claim.status == "pending" and claim.has_owner} tone="warning" icon="alert">
+        <p>This sandbox already has an owner. Reject the claim or remove the owner first.</p>
+      </.notice>
+
+      <div :if={claim.status == "pending"} class="cluster">
+        <.action_button
+          action={~p"/admin/claims/#{claim.id}"}
+          method="put"
+          params={%{"decision" => "approved", "return_to" => @current_path}}
+          variant="primary"
+          size="small"
+        >
+          Approve
+        </.action_button>
+        <.action_button
+          action={~p"/admin/claims/#{claim.id}"}
+          method="put"
+          params={%{"decision" => "rejected", "return_to" => @current_path}}
+          variant="danger"
+          size="small"
+        >
+          Reject
+        </.action_button>
+      </div>
+
+      <p :if={claim.status != "pending"} class="subtle">
+        Decided <.date at={claim.reviewed_at} />
+        <span :if={claim.reviewer}>by {claim.reviewer}</span>
+      </p>
+    </li>
+  </ol>
+
+  <.pagination
+    page={@result.page}
+    has_next={@result.has_next}
+    path={~p"/admin/claims"}
+    params={status_params(@result.status)}
+  />
+</.admin_shell>

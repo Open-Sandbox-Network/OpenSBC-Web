@@ -1,0 +1,113 @@
+<section class="home-hero">
+  <div class={["container home-hero__inner", @home.mosaic != [] && "home-hero__inner--mosaic"]}>
+    <div class="home-hero__copy stack stack--loose">
+      <h1 class="home-hero__title">Find a sandbox to call home.</h1>
+      <p class="home-hero__lede">
+        The Index lists the sandbox communities building alternatives to Roblox, with honest
+        reviews from the people who play them.
+      </p>
+      <form action={~p"/index"} method="get" class="home-hero__search" role="search">
+        <label for="home-search" class="visually-hidden">Search the Index</label>
+        <div class="search search--large">
+          <.icon name="search" />
+          <input
+            id="home-search"
+            class="input"
+            type="search"
+            name="q"
+            placeholder="Search sandboxes, engines, genres"
+            maxlength="100"
+            autocomplete="off"
+          />
+        </div>
+        <.button type="submit" variant="primary" size="large">Search</.button>
+      </form>
+      <p class="subtle">
+        Or <a href={~p"/index"}>browse every sandbox</a>.
+      </p>
+      <ul class="stat-row home-stats">
+        <li class="stat">
+          <span class="stat__value">
+            {OpenSbcWeb.DirectoryComponents.format_count(@home.sandbox_count)}
+          </span>
+          <span class="stat__label">
+            {if @home.sandbox_count == 1, do: "sandbox listed", else: "sandboxes listed"}
+          </span>
+        </li>
+        <li class="stat">
+          <span class="stat__value">
+            {OpenSbcWeb.DirectoryComponents.format_count(@home.review_count)}
+          </span>
+          <span class="stat__label">
+            {if @home.review_count == 1, do: "written review", else: "written reviews"}
+          </span>
+        </li>
+      </ul>
+    </div>
+    <OpenSbcWeb.DirectoryComponents.icon_mosaic :if={@home.mosaic != []} entries={@home.mosaic} />
+  </div>
+</section>
+
+<div class="container stack stack--section home-sections">
+  <section :if={@home.featured != []} aria-labelledby="home-featured">
+    <div class="section-header">
+      <h2 id="home-featured">Featured</h2>
+      <a href={~p"/index"}>Browse the Index</a>
+    </div>
+    <div class="grid">
+      <OpenSbcWeb.DirectoryComponents.sandbox_card :for={entry <- @home.featured} entry={entry} />
+    </div>
+  </section>
+
+  <section :if={@home.highest_rated != []} aria-labelledby="home-highest-rated">
+    <div class="section-header">
+      <h2 id="home-highest-rated">Highest rated</h2>
+      <a href={~p"/index/leaderboard"}>See the leaderboard</a>
+    </div>
+    <div class="grid">
+      <OpenSbcWeb.DirectoryComponents.sandbox_card
+        :for={entry <- @home.highest_rated}
+        entry={entry}
+      />
+    </div>
+  </section>
+
+  <section :if={@home.latest_updates != []} aria-labelledby="home-latest-updates">
+    <div class="section-header">
+      <h2 id="home-latest-updates">Latest updates</h2>
+    </div>
+    <ul class="home-updates">
+      <li :for={update <- @home.latest_updates} class="home-update">
+        <.platform_icon
+          name={update.sandbox_name}
+          src={OpenSbcWeb.MediaUrls.url(update.sandbox_icon_file)}
+          size="small"
+        />
+        <div class="home-update__text">
+          <a
+            class="home-update__title card__link"
+            href={~p"/sandboxes/#{update.sandbox_slug}/updates/#{update.id}"}
+          >
+            {update.title}
+          </a>
+          <span class="subtle">
+            {update.sandbox_name} · <.date at={update.at} />
+          </span>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <section class="callout" aria-labelledby="home-platform">
+    <div class="stack">
+      <h2 id="home-platform">Want to run your own?</h2>
+      <p class="muted">
+        OpenSBC is a free, open-source platform with everything a sandbox needs: a website, a
+        client, an editor and a renderer.
+      </p>
+    </div>
+    <.link_button href={~p"/platform"}>
+      Meet the platform <.icon name="arrow-right" class="icon--small" />
+    </.link_button>
+  </section>
+</div>

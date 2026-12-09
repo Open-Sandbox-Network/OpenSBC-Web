@@ -1,0 +1,35 @@
+<div class="container container--prose">
+  <.page_header title="Delete your account">
+    <:breadcrumbs><.settings_crumb /></:breadcrumbs>
+  </.page_header>
+
+  <.notice :if={owner?(@viewer)} tone="warning">
+    <p>The owner account cannot be deleted.</p>
+  </.notice>
+
+  <div :if={!owner?(@viewer)} class="stack stack--loose">
+    <div class="prose">
+      <p>
+        Deleting your account removes your profile, reviews, comments, updates, job posts and votes.
+        Sandboxes you own stay listed, without you as their owner.
+      </p>
+      <p><strong>This cannot be undone.</strong></p>
+    </div>
+
+    <.form_alert message={@error} />
+
+    <.form for={@form} action={~p"/settings/account"} method="delete" class="form">
+      <.input
+        field={@form[:password]}
+        type="password"
+        label="Enter your password to confirm"
+        autocomplete="current-password"
+        required
+      />
+      <div class="form__actions">
+        <.button type="submit" variant="danger">Delete my account</.button>
+        <a href={~p"/settings"}>Keep my account</a>
+      </div>
+    </.form>
+  </div>
+</div>

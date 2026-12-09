@@ -1,0 +1,91 @@
+<article class="container stack stack--section">
+  <header class="page-header">
+    <nav aria-label="Breadcrumb">
+      <ol class="breadcrumbs">
+        <li><a href={~p"/technologies"}>Technologies</a></li>
+        <li aria-current="page">{@page.technology.name}</li>
+      </ol>
+    </nav>
+    <div class="technologies-heading">
+      <.technology_icon technology={@page.technology} size="large" />
+      <h1>{@page.technology.name}</h1>
+    </div>
+    <p class="page-header__lede">{usage_lede(@page)}</p>
+    <ul :if={@page.uses != []} class="tag-list" aria-label="Used as">
+      <li :for={category_use <- @page.uses}>
+        <a class="tag" href={"#uses-" <> category_use.key}>
+          {category_use.name}
+          <span class="muted numeric">{category_use.platform_count}</span>
+        </a>
+      </li>
+    </ul>
+    <ul :if={@page.default_categories != []} class="tag-list" aria-label="Usually listed under">
+      <li :for={category_name <- @page.default_categories}>
+        <span class="tag">{category_name}</span>
+      </li>
+    </ul>
+  </header>
+
+  <div :if={@page.platform_count > 0} class="split technologies-detail">
+    <section class="stack stack--loose" aria-labelledby="sandboxes-title">
+      <h2 id="sandboxes-title">Sandboxes using {@page.technology.name}</h2>
+      <section
+        :for={category_use <- @page.uses}
+        id={"uses-" <> category_use.key}
+        class="stack"
+        aria-labelledby={"uses-" <> category_use.key <> "-title"}
+      >
+        <div class="cluster cluster--spread">
+          <h3 id={"uses-" <> category_use.key <> "-title"}>{category_use.name}</h3>
+          <span class="subtle">{sandbox_count_text(category_use.platform_count)}</span>
+        </div>
+        <ul class="technologies-sandboxes">
+          <li :for={sandbox <- category_use.sandboxes}>
+            <a class="technologies-sandbox" href={~p"/sandboxes/#{sandbox.slug}"}>
+              <.platform_icon
+                name={sandbox.name}
+                src={MediaUrls.url(sandbox.icon_file)}
+                size="small"
+              />
+              <span class="technologies-sandbox__text">
+                <span class="technologies-sandbox__name">{sandbox.name}</span>
+                <span :if={sandbox.label} class="subtle">{sandbox.label}</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </section>
+
+    <aside class="stack">
+      <section class="card stack" aria-labelledby="related-title">
+        <header class="stack stack--tight">
+          <h2 id="related-title" class="technologies-chart-title">Often used with</h2>
+          <p class="subtle">
+            Counted across the {sandbox_count_text(@page.platform_count)} that use {@page.technology.name}.
+          </p>
+        </header>
+        <.ranking_list
+          :if={@page.related != []}
+          technologies={@page.related}
+          total={@page.platform_count}
+          describe={:shared}
+        />
+        <p :if={@page.related == []} class="muted">
+          No other technologies are recorded on these sandboxes yet.
+        </p>
+      </section>
+    </aside>
+  </div>
+
+  <.empty_state
+    :if={@page.platform_count == 0}
+    title={"No sandbox uses #{@page.technology.name} yet"}
+  >
+    <p>
+      Know a sandbox that does? Suggest it from the Technologies tab of that sandbox, or <a href={
+        ~p"/technologies"
+      }>browse all technologies</a>.
+    </p>
+  </.empty_state>
+</article>

@@ -1,0 +1,84 @@
+<OpenSbcWeb.SandboxComponents.sandbox_shell sandbox={@page.sandbox} current={:reviews}>
+  <.notice :if={@form_open and @has_written_review} tone="danger" icon="alert">
+    <p>
+      Your changes were not saved. <a href="#your-review">Check your review</a> and try again.
+    </p>
+  </.notice>
+
+  <section :if={!@viewer} class="panel cluster cluster--spread review-invite">
+    <p>Sign in to rate {@page.sandbox.name} and write a review.</p>
+    <.link_button href={~p"/sign-in"} variant="primary">Sign in</.link_button>
+  </section>
+
+  <section
+    :if={@viewer && !@has_written_review}
+    id="your-review"
+    class="card review-compose"
+    aria-labelledby="review-compose-heading"
+  >
+    <h2 id="review-compose-heading" class="review-compose__heading">
+      Review {@page.sandbox.name}
+    </h2>
+    <.review_form
+      form={@review_form}
+      action={~p"/sandboxes/#{@page.sandbox.slug}/review"}
+      notice={@form_notice}
+      submit_label="Publish review"
+    />
+    <.delete_own_review
+      :if={@page.own_review}
+      action={~p"/sandboxes/#{@page.sandbox.slug}/review"}
+    />
+  </section>
+
+  <section :if={@page.featured != []} class="stack" aria-labelledby="featured-reviews-heading">
+    <h2 id="featured-reviews-heading">Featured reviews</h2>
+    <.review_card
+      :for={review <- @page.featured}
+      review={review}
+      viewer={@viewer}
+      can_respond={@page.can_respond}
+      return_to={@return_path <> "#review-#{review.id}"}
+    />
+  </section>
+
+  <section class="stack" aria-labelledby="all-reviews-heading">
+    <div class="section-header review-list__header">
+      <h2 id="all-reviews-heading">All reviews</h2>
+      <span class="muted">{count_label(@page.summary.review_count, "review", "reviews")}</span>
+    </div>
+    <.review_filters filter={@page.filter} path={@reviews_path} />
+    <.review_card
+      :for={review <- @page.reviews}
+      review={review}
+      viewer={@viewer}
+      can_respond={@page.can_respond}
+      return_to={@return_path <> "#review-#{review.id}"}
+    />
+    <.reviews_empty
+      :if={@page.reviews == []}
+      filter={@page.filter}
+      path={@reviews_path}
+      has_featured={@page.featured != []}
+    />
+    <.pagination
+      page={@page.filter.page}
+      has_next={@page.has_next}
+      path={@reviews_path}
+      params={ReviewFilter.to_params(@page.filter)}
+    />
+  </section>
+
+  <:aside>
+    <.rating_summary summary={@page.summary} />
+    <.own_review
+      :if={@has_written_review}
+      review={@page.own_review}
+      form={@review_form}
+      action={~p"/sandboxes/#{@page.sandbox.slug}/review"}
+      notice={@form_notice}
+      open={@form_open}
+    />
+    <.embed_snippet :if={@page.sandbox.published} sandbox={@page.sandbox} />
+  </:aside>
+</OpenSbcWeb.SandboxComponents.sandbox_shell>

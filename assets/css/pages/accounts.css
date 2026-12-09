@@ -1,0 +1,100 @@
+.accounts-section {
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-line);
+}
+
+.accounts-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.accounts-section > h2 {
+  font-size: var(--text-xl);
+}
+
+.accounts-address {
+  font-weight: var(--weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.accounts-list {
+  display: grid;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.accounts-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+
+.accounts-list__item + .accounts-list__item {
+  border-top: 1px solid var(--color-line);
+}
+
+.accounts-passkey {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-line);
+}
+
+.accounts-alternative > summary {
+  width: fit-content;
+  color: var(--color-accent);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+}
+
+.accounts-alternative > summary:hover {
+  color: var(--color-accent-hover);
+}
+
+.accounts-alternative[open] > summary {
+  margin-bottom: var(--space-4);
+}
+
+.accounts-steps {
+  padding-left: var(--space-5);
+}
+
+.accounts-steps > li {
+  padding-left: var(--space-2);
+}
+
+.accounts-steps > li::marker {
+  font-weight: var(--weight-heading);
+}
+
+.accounts-qr {
+  width: min(14rem, 100%);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+
+.accounts-key {
+  font-size: var(--text-lg);
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+.accounts-codes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.accounts-codes code {
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}

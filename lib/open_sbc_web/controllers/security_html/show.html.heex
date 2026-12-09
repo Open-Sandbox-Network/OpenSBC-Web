@@ -1,0 +1,146 @@
+<div class="container container--prose">
+  <.page_header title="Security">
+    <:breadcrumbs><.settings_crumb /></:breadcrumbs>
+  </.page_header>
+
+  <div class="stack stack--section">
+    <.account_section id="email" title="Email address">
+      <div :if={@overview.email} class="cluster cluster--tight">
+        <span class="accounts-address">{@overview.email}</span>
+        <.badge :if={@overview.email_verified} tone="positive">Confirmed</.badge>
+        <.badge :if={!@overview.email_verified} tone="warning">Not confirmed</.badge>
+      </div>
+      <p :if={!@overview.email} class="muted">
+        Add an email address so you can reset your password if you forget it.
+      </p>
+      <p :if={@overview.pending_email && @overview.pending_email != @overview.email} class="muted">
+        We sent a confirmation link to {@overview.pending_email}. Your address changes once you open it.
+      </p>
+      <div :if={@overview.email && !@overview.email_verified}>
+        <.action_button
+          action={~p"/settings/email"}
+          params={%{"email[email]" => @overview.email}}
+          size="small"
+        >
+          Send the confirmation link again
+        </.action_button>
+      </div>
+
+      <.form_alert message={@email_error} />
+
+      <.form for={@email_form} action={~p"/settings/email"} class="form">
+        <.input
+          field={@email_form[:email]}
+          type="email"
+          label={email_label(@overview)}
+          autocomplete="email"
+          maxlength="190"
+          required
+        />
+        <div class="form__actions">
+          <.button type="submit">Send confirmation link</.button>
+        </div>
+      </.form>
+    </.account_section>
+
+    <.account_section id="password" title="Password">
+      <.form_alert message={@password_error} />
+
+      <.form for={@password_form} action={~p"/settings/password"} method="put" class="form">
+        <.input
+          field={@password_form[:current_password]}
+          type="password"
+          label="Current password"
+          autocomplete="current-password"
+          required
+        />
+        <.input
+          field={@password_form[:new_password]}
+          type="password"
+          label="New password"
+          hint="10 to 128 characters. Changing it signs you out on every device."
+          autocomplete="new-password"
+          minlength="10"
+          maxlength="128"
+          required
+        />
+        <div class="form__actions">
+          <.button type="submit">Change password</.button>
+        </div>
+      </.form>
+    </.account_section>
+
+    <.account_section id="two-factor" title="Two-factor authentication">
+      <div :if={@overview.two_factor == :on} class="stack stack--tight">
+        <div class="cluster cluster--tight">
+          <.badge tone="positive">On</.badge>
+          <span>You enter a code from your authenticator app after your password.</span>
+        </div>
+        <p class="muted">{recovery_codes_left(@overview.recovery_codes_left)}</p>
+        <div>
+          <.link_button href={~p"/settings/two-factor"}>Manage two-factor authentication</.link_button>
+        </div>
+      </div>
+
+      <div :if={@overview.two_factor == :pending} class="stack stack--tight">
+        <p>You started setting up two-factor authentication but have not finished.</p>
+        <div>
+          <.link_button href={~p"/settings/two-factor"} variant="primary">Finish setting up</.link_button>
+        </div>
+      </div>
+
+      <div :if={@overview.two_factor == :off} class="stack stack--tight">
+        <p class="muted">
+          Ask for a code from an authenticator app each time you sign in with your password.
+        </p>
+        <div>
+          <.action_button action={~p"/settings/two-factor"} variant="primary">
+            Set up two-factor authentication
+          </.action_button>
+        </div>
+      </div>
+    </.account_section>
+
+    <.account_section id="passkeys" title="Passkeys">
+      <p class="muted">
+        Sign in with your fingerprint, face or device PIN instead of your password.
+        A passkey also takes the place of the two-factor check.
+      </p>
+
+      <ul :if={@overview.passkeys != []} class="accounts-list" role="list">
+        <li :for={passkey <- @overview.passkeys} class="accounts-list__item">
+          <div class="stack stack--tight">
+            <strong>{passkey.name}</strong>
+            <span class="subtle">
+              Added
+              <.date at={passkey.created_at} /><span :if={passkey.last_used_at}>, last used
+              <.date at={passkey.last_used_at} /></span>
+            </span>
+          </div>
+          <.action_button
+            action={~p"/settings/passkeys/#{passkey.id}"}
+            method="delete"
+            variant="danger"
+            size="small"
+            aria-label={"Remove " <> passkey.name}
+          >
+            Remove
+          </.action_button>
+        </li>
+      </ul>
+
+      <p class="subtle">{length(@overview.passkeys)} of {@overview.passkey_limit} passkeys</p>
+
+      <.passkey_registration :if={
+        OpenSbc.Accounts.Domain.SecurityOverview.room_for_passkey?(@overview)
+      } />
+    </.account_section>
+
+    <.account_section :if={@overview.can_delete} id="delete-account" title="Delete account">
+      <p class="muted">Remove your account and everything you have posted.</p>
+      <div>
+        <.link_button href={~p"/settings/account/delete"} variant="danger">Delete account</.link_button>
+      </div>
+    </.account_section>
+  </div>
+</div>

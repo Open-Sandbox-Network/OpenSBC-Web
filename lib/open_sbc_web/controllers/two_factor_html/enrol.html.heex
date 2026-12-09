@@ -1,0 +1,43 @@
+<div class="container container--prose">
+  <.page_header title="Set up two-factor authentication">
+    <:breadcrumbs>
+      <.settings_crumb />
+      <.security_crumb />
+    </:breadcrumbs>
+  </.page_header>
+
+  <ol class="accounts-steps stack stack--loose">
+    <li class="stack">
+      <p>
+        Scan this code with an authenticator app, such as 1Password, Google Authenticator or Aegis.
+      </p>
+      <.qr_code
+        text={@enrolment.otpauth_uri}
+        label="Code to scan with your authenticator app"
+      />
+      <p class="muted">Cannot scan it? Enter this setup key in the app instead:</p>
+      <p><code class="accounts-key">{@enrolment.setup_key}</code></p>
+      <p><a href={@enrolment.otpauth_uri}>Open in an authenticator app on this device</a></p>
+    </li>
+
+    <li class="stack">
+      <p>Enter the 6-digit code the app shows.</p>
+      <.form_alert message={@error} />
+      <.form for={@form} action={~p"/settings/two-factor/confirm"} class="form">
+        <.input
+          field={@form[:code]}
+          label="Code"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          maxlength="10"
+          required
+          autofocus
+        />
+        <div class="form__actions">
+          <.button type="submit" variant="primary">Turn on two-factor authentication</.button>
+          <a href={~p"/settings/security" <> "#two-factor"}>Cancel</a>
+        </div>
+      </.form>
+    </li>
+  </ol>
+</div>

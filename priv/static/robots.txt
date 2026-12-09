@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin
+Disallow: /manage
+Disallow: /settings
+Disallow: /embed
+
+Sitemap: https://open-sbc.org/sitemap.xml

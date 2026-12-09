@@ -1,0 +1,14 @@
+{
+  "name": "open-sbc-assets",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit && biome check .",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/phoenix": "^1.6.8",
+    "typescript": "^7.0.2"
+  }
+}

@@ -1,0 +1,213 @@
+<.admin_shell current={:sandboxes} title={@editor.sandbox.name}>
+  <:crumb>
+    <li><a href={~p"/admin/sandboxes"}>Sandboxes</a></li>
+  </:crumb>
+  <:actions>
+    <.link_button href={~p"/sandboxes/#{@editor.sandbox.slug}"}>
+      View page <.icon name="arrow-right" />
+    </.link_button>
+  </:actions>
+
+  <div class="cluster cluster--tight">
+    <.badge :if={!@editor.sandbox.published} tone="danger">Hidden</.badge>
+    <.badge :if={@editor.sandbox.locked}>Locked</.badge>
+    <.badge :if={@editor.sandbox.notice != "none"} tone="accent">
+      {OpenSbc.Directory.Domain.Admin.ListingFields.notice_label(@editor.sandbox.notice)}
+    </.badge>
+    <span class="subtle">Added <.date at={@editor.sandbox.inserted_at} /></span>
+  </div>
+
+  <div class="split admin-editor">
+    <div class="stack stack--loose">
+      <.form
+        for={@form}
+        action={~p"/admin/sandboxes/#{@editor.sandbox.id}"}
+        method="put"
+        multipart
+        class="form admin-form"
+      >
+        <.form_errors errors={@errors} />
+        <.listing_fields form={@form} />
+
+        <fieldset class="fieldset">
+          <legend>Images</legend>
+          <div class="admin-image-field">
+            <.platform_icon
+              name={@editor.sandbox.name}
+              src={media_url(@editor.sandbox.icon_file)}
+              size="large"
+            />
+            <.input
+              type="file"
+              name="sandbox[icon]"
+              id="sandbox_icon"
+              label="Icon"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              hint="PNG, JPEG, WebP or GIF, up to 2 MB. Leave empty to keep the current icon."
+              errors={errors_for(@errors, :icon)}
+              optional
+            />
+          </div>
+          <div class="stack stack--tight">
+            <img
+              :if={@editor.sandbox.banner_file}
+              src={media_url(@editor.sandbox.banner_file)}
+              alt=""
+              class="admin-banner-image"
+              loading="lazy"
+              decoding="async"
+            />
+            <.input
+              type="file"
+              name="sandbox[banner]"
+              id="sandbox_banner"
+              label="Banner"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              hint="PNG, JPEG, WebP or GIF, up to 4 MB. Leave empty to keep the current banner."
+              errors={errors_for(@errors, :banner)}
+              optional
+            />
+          </div>
+        </fieldset>
+
+        <div class="form__actions">
+          <.button type="submit" variant="primary">Save changes</.button>
+        </div>
+      </.form>
+
+      <section class="stack" aria-labelledby="screenshots-title">
+        <h2 id="screenshots-title" class="admin-section-title">Screenshots</h2>
+        <p :if={@editor.screenshots == []} class="muted">
+          No screenshots yet. Owners add them from their dashboard.
+        </p>
+        <ul :if={@editor.screenshots != []} class="admin-screenshots">
+          <li :for={screenshot <- @editor.screenshots} class="card card--flush">
+            <img
+              src={media_url(screenshot.file)}
+              alt={screenshot.caption || ""}
+              loading="lazy"
+              decoding="async"
+            />
+            <div class="admin-screenshots__meta">
+              <span :if={screenshot.caption} class="truncate">{screenshot.caption}</span>
+              <span :if={!screenshot.caption} class="subtle">No caption</span>
+              <.action_button
+                action={~p"/admin/sandboxes/#{@editor.sandbox.id}/screenshots/#{screenshot.id}"}
+                method="delete"
+                variant="danger"
+                size="small"
+              >
+                Delete
+              </.action_button>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section id="history" class="stack" aria-labelledby="history-title">
+        <h2 id="history-title" class="admin-section-title">Edit history</h2>
+        <p :if={@editor.history == []} class="muted">No changes recorded yet.</p>
+        <ol :if={@editor.history != []} class="admin-history">
+          <li :for={entry <- @editor.history}>
+            <.date at={entry.at} class="subtle" />
+            <span><.person username={entry.username} /></span>
+            <span>{Enum.join(entry.changes, ", ")}</span>
+          </li>
+        </ol>
+      </section>
+    </div>
+
+    <aside class="stack">
+      <section class="panel stack" aria-labelledby="owner-title">
+        <h2 id="owner-title" class="admin-panel-title">Owner</h2>
+        <div :if={owner = active_owner(@editor)} class="stack stack--tight">
+          <p>
+            <a href={~p"/admin/users/#{owner.user_id}"} class="admin-identity__name">
+              {display_name(owner)}
+            </a>
+            <span class="subtle">{owner.username}</span>
+          </p>
+          <p class="muted">
+            Since <.date at={owner.assigned_at} />
+            <span :if={owner.assigned_by}>, assigned by {owner.assigned_by}</span>
+          </p>
+          <div>
+            <.badge :if={owner.publishing_suspended} tone="warning">Publishing suspended</.badge>
+          </div>
+          <div class="cluster cluster--tight">
+            <.action_button
+              action={~p"/admin/sandboxes/#{@editor.sandbox.id}/owner/suspension"}
+              method="put"
+              size="small"
+            >
+              {if owner.publishing_suspended, do: "Restore publishing", else: "Suspend publishing"}
+            </.action_button>
+            <.action_button
+              action={~p"/admin/sandboxes/#{@editor.sandbox.id}/owner"}
+              method="delete"
+              variant="danger"
+              size="small"
+            >
+              Remove owner
+            </.action_button>
+          </div>
+        </div>
+        <p :if={!active_owner(@editor)} class="muted">
+          No owner. People can send a claim from the sandbox page.
+        </p>
+        <.form
+          for={@owner_form}
+          action={~p"/admin/sandboxes/#{@editor.sandbox.id}/owner"}
+          method="put"
+          class="form admin-inline-form"
+        >
+          <.input
+            field={@owner_form[:username]}
+            label={if active_owner(@editor), do: "Transfer to", else: "Assign to"}
+            hint="Enter a username. The sandbox limit does not apply here."
+            placeholder="Username"
+            maxlength="64"
+            autocomplete="off"
+          />
+          <div>
+            <.button type="submit" size="small">
+              {if active_owner(@editor), do: "Transfer", else: "Assign"}
+            </.button>
+          </div>
+        </.form>
+      </section>
+
+      <section class="panel stack stack--tight" aria-labelledby="links-title">
+        <h2 id="links-title" class="admin-panel-title">Elsewhere</h2>
+        <a href={~p"/sandboxes/#{@editor.sandbox.slug}"}>Public page</a>
+        <a href={~p"/manage/#{@editor.sandbox.slug}"}>Owner dashboard</a>
+        <a href={~p"/manage/#{@editor.sandbox.slug}/verification"}>Domain verification</a>
+        <a href={~p"/sandboxes/#{@editor.sandbox.slug}/reviews"}>
+          Reviews ({@editor.counts.reviews})
+        </a>
+      </section>
+
+      <section id="delete" class="panel stack admin-danger" aria-labelledby="delete-title">
+        <h2 id="delete-title" class="admin-panel-title">Delete sandbox</h2>
+        <p class="muted">
+          This removes the sandbox<span :if={summary = removal_summary(@editor.counts)}> together with {summary}</span>. It cannot be undone.
+        </p>
+        <form
+          action={~p"/admin/sandboxes/#{@editor.sandbox.id}"}
+          method="post"
+          class="stack stack--tight"
+        >
+          <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+          <input type="hidden" name="_method" value="delete" />
+          <label class="choice">
+            <input type="checkbox" name="confirm" value="true" required />
+            <span>I understand that this cannot be undone</span>
+          </label>
+          <div>
+            <.button type="submit" variant="danger" size="small">Delete sandbox</.button>
+          </div>
+        </form>
+      </section>
+    </aside>
+  </div>
+</.admin_shell>

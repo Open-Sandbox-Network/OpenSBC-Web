@@ -1,0 +1,38 @@
+<article class="container stack stack--section">
+  <.page_header title="Get involved" />
+
+  <section class="grid grid--wide" aria-label="Ways to take part">
+    <div class="card">
+      <.icon name="chat" />
+      <h2 class="card__title">Talk with us</h2>
+      <p class="muted">
+        The Discord server is where development happens in the open: questions, ideas,
+        feedback and news.
+      </p>
+      <.link_button href={Layouts.community_link(:discord_url)} variant="primary" rel="noopener">
+        Join the Discord
+      </.link_button>
+    </div>
+
+    <div class="card">
+      <.icon name="layers" />
+      <h2 class="card__title">Grow the Index</h2>
+      <p class="muted">
+        Review the sandboxes you play, suggest corrections, and list your own community so
+        others can find it.
+      </p>
+      <.link_button href={~p"/index"}>Browse the Index</.link_button>
+    </div>
+
+    <div class="card">
+      <.icon name="code" />
+      <h2 class="card__title">Contribute code</h2>
+      <p class="muted">
+        OpenSBC is open source. Read the code, report problems and send changes.
+      </p>
+      <.link_button href={Layouts.community_link(:source_url)} rel="noopener">
+        Open the repositories <.icon name="external" class="icon--small" />
+      </.link_button>
+    </div>
+  </section>
+</article>

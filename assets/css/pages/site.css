@@ -1,0 +1,138 @@
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  padding-block: var(--space-9) var(--space-8);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.home-hero__inner {
+  display: grid;
+}
+
+.home-hero__copy {
+  max-width: 44rem;
+}
+
+.home-hero__title {
+  font-size: var(--text-display);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.02;
+}
+
+.home-hero__lede {
+  max-width: 36rem;
+  color: var(--color-ink-muted);
+  font-size: var(--text-xl);
+  line-height: 1.45;
+}
+
+.home-hero__search {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 40rem) {
+  .home-hero__search {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+.home-sections {
+  padding-top: var(--space-8);
+}
+
+.callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.callout > .stack {
+  max-width: 36rem;
+}
+
+.platform-hero {
+  max-width: 46rem;
+}
+
+.platform-hero h1 {
+  font-size: var(--text-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.checklist {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.checklist li {
+  position: relative;
+  padding-left: var(--space-6);
+  color: var(--color-ink-muted);
+}
+
+.checklist li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-surface);
+  box-shadow: inset 0 0 0 4px var(--brand-500);
+}
+
+.checklist strong {
+  display: block;
+  color: var(--color-ink);
+}
+
+.feature-list {
+  display: grid;
+  gap: var(--space-6) var(--space-7);
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+}
+
+.feature-list > div {
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--brand-500);
+}
+
+.feature-list dt {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-tight);
+}
+
+.feature-list dd {
+  margin: 0;
+  color: var(--color-ink-muted);
+}
+
+.card__title {
+  font-size: var(--text-lg);
+}
+
+.card > .icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--color-accent);
+}
+
+.card > .button {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+.error-page {
+  padding-block: var(--space-8);
+}

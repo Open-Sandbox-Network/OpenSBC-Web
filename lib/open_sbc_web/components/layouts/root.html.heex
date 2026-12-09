@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-theme={assigns[:theme]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content={get_csrf_token()} />
+    <title>{page_title(assigns)}</title>
+    <meta name="description" content={assigns[:page_description] || default_description()} />
+    <meta property="og:site_name" content="OpenSBC" />
+    <meta property="og:type" content={assigns[:og_type] || "website"} />
+    <meta property="og:title" content={assigns[:page_title] || "OpenSBC"} />
+    <meta property="og:description" content={assigns[:page_description] || default_description()} />
+    <meta
+      property="og:url"
+      content={OpenSbcWeb.Endpoint.url() <> (assigns[:current_path] || "/")}
+    />
+    <meta property="og:image" content={assigns[:og_image] || url(~p"/images/brand/icon.png")} />
+    <meta
+      name="twitter:card"
+      content={if assigns[:og_image], do: "summary_large_image", else: "summary"}
+    />
+    <link
+      :if={assigns[:canonical_path]}
+      rel="canonical"
+      href={OpenSbcWeb.Endpoint.url() <> @canonical_path}
+    />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Sandbox updates on the OpenSBC Index"
+      href={~p"/updates.xml"}
+    />
+    <link rel="icon" href={~p"/images/brand/icon.svg"} type="image/svg+xml" />
+    <link rel="alternate icon" href={~p"/favicon.ico"} />
+    <link
+      rel="preload"
+      href={~p"/fonts/manrope-latin-wght-normal.woff2"}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link phx-track-static rel="stylesheet" href={~p"/assets/css/app.css"} />
+    <script
+      :for={script <- assigns[:scripts] || []}
+      defer
+      phx-track-static
+      type="module"
+      src={script_path(script)}
+    >
+    </script>
+    <script
+      :if={assigns[:captcha]}
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      defer
+    >
+    </script>
+  </head>
+  <body>
+    {@inner_content}
+  </body>
+</html>

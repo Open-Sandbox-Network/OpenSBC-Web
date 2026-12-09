@@ -1,0 +1,18 @@
+<.admin_shell
+  current={:sandboxes}
+  title="Add a sandbox"
+  lede="It starts without an owner. Assign one after saving."
+>
+  <:crumb>
+    <li><a href={~p"/admin/sandboxes"}>Sandboxes</a></li>
+  </:crumb>
+
+  <.form for={@form} action={~p"/admin/sandboxes"} class="form admin-form">
+    <.form_errors errors={@errors} />
+    <.listing_fields form={@form} />
+    <div class="form__actions">
+      <.button type="submit" variant="primary">Add sandbox</.button>
+      <.link_button href={~p"/admin/sandboxes"} variant="quiet">Cancel</.link_button>
+    </div>
+  </.form>
+</.admin_shell>

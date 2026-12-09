@@ -1,0 +1,46 @@
+<SandboxComponents.sandbox_shell sandbox={@sandbox} current={:jobs}>
+  <section class="stack" aria-labelledby="jobs-heading">
+    <div class="section-header">
+      <h2 id="jobs-heading">Jobs</h2>
+      <div class="cluster">
+        <nav
+          :if={@show_all or @not_open_count > 0}
+          class="segmented"
+          aria-label="Which roles to show"
+        >
+          <a href={show_all_path(@sandbox, false)} aria-current={!@show_all && "true"}>Open</a>
+          <a href={show_all_path(@sandbox, true)} aria-current={@show_all && "true"}>All</a>
+        </nav>
+        <.link_button
+          :if={@can_post}
+          href={~p"/sandboxes/#{@sandbox.slug}/jobs/new"}
+          variant="primary"
+          size="small"
+        >
+          <.icon name="plus" class="icon--small" /> Post a role
+        </.link_button>
+      </div>
+    </div>
+
+    <.notice :if={@publishing_suspended} tone="warning" icon="alert">
+      <p>Publishing is suspended for this sandbox, so you cannot post or change roles.</p>
+    </.notice>
+
+    <div :if={@jobs != []} class="stack">
+      <.job_card :for={job <- @jobs} job={job} show_sandbox={false} />
+    </div>
+
+    <.empty_state :if={@jobs == [] and @page == 1} title="No open roles">
+      <p>When {@sandbox.name} is looking for help, the roles appear here.</p>
+    </.empty_state>
+
+    <p :if={@jobs == [] and @page > 1} class="muted">There are no more roles.</p>
+
+    <.pagination
+      page={@page}
+      has_next={@has_next}
+      path={~p"/sandboxes/#{@sandbox.slug}/jobs"}
+      params={if @show_all, do: %{"show" => "all"}, else: %{}}
+    />
+  </section>
+</SandboxComponents.sandbox_shell>

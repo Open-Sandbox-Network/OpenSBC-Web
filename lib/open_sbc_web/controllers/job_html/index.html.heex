@@ -1,0 +1,37 @@
+<div class="container">
+  <.page_header title="Jobs">
+    <:breadcrumbs>
+      <li><a href={~p"/index"}>Index</a></li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <nav :if={@positions != []} class="community-filters" aria-label="Filter by role type">
+    <a href={board_path(nil)} aria-current={is_nil(@position) && "page"}>
+      All <span class="community-filters__count">{@total}</span>
+    </a>
+    <a
+      :for={filter <- @positions}
+      href={board_path(filter.slug)}
+      aria-current={@position == filter.slug && "page"}
+    >
+      {filter.label} <span class="community-filters__count">{filter.count}</span>
+    </a>
+  </nav>
+
+  <div :if={@jobs != []} class="stack">
+    <.job_card :for={job <- @jobs} job={job} />
+  </div>
+
+  <.empty_state :if={@jobs == [] and @page == 1} title="No open roles right now">
+    <p>Check back soon, or <a href={~p"/index"}>browse the Index</a>.</p>
+  </.empty_state>
+
+  <p :if={@jobs == [] and @page > 1} class="muted">There are no more open roles.</p>
+
+  <.pagination
+    page={@page}
+    has_next={@has_next}
+    path={~p"/jobs"}
+    params={board_params(@position)}
+  />
+</div>

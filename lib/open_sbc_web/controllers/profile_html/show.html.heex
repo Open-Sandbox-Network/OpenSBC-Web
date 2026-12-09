@@ -1,0 +1,175 @@
+<article class="profiles-page">
+  <header class="profiles-hero">
+    <div
+      class={["profiles-hero__banner", !@profile.banner_file && "profiles-hero__banner--empty"]}
+      style={
+        @profile.banner_file && "background-image: url(#{MediaUrls.url(@profile.banner_file)})"
+      }
+    >
+    </div>
+    <div class="container profiles-hero__inner">
+      <.avatar
+        name={Profile.name(@profile)}
+        src={MediaUrls.url(@profile.avatar_file)}
+        size="xlarge"
+      />
+      <div class="profiles-hero__heading stack stack--tight">
+        <div :if={@profile.initiative_member} class="cluster cluster--tight">
+          <.badge tone="accent">
+            <.icon name="shield" class="icon--small" /> OpenSBC Initiative
+          </.badge>
+        </div>
+        <h1 class="profiles-hero__name">{Profile.name(@profile)}</h1>
+        <ul class="profiles-meta">
+          <li>@{@profile.username}</li>
+          <li :if={@profile.joined_at}>Joined {joined(@profile.joined_at)}</li>
+          <li :if={@profile.discord_name}>
+            <.icon name="chat" class="icon--small" />
+            <span class="visually-hidden">Discord</span>
+            {@profile.discord_name}
+          </li>
+        </ul>
+      </div>
+      <div :if={@own_profile or @can_vouch} class="profiles-hero__actions cluster">
+        <.link_button :if={@own_profile} href={~p"/settings/profile"}>
+          <.icon name="edit" class="icon--small" /> Edit profile
+        </.link_button>
+        <.vouch_button :if={@can_vouch} username={@profile.username} vouched={@viewer_vouched} />
+      </div>
+    </div>
+  </header>
+
+  <div class="container split profiles-body">
+    <div class="stack stack--loose">
+      <section :if={@profile.bio not in [nil, ""]} class="stack" aria-labelledby="profile-about">
+        <h2 id="profile-about">About</h2>
+        <div class="prose">{Markdown.to_html(@profile.bio)}</div>
+      </section>
+
+      <section :if={@owned_sandboxes != []} class="stack" aria-labelledby="profile-owned">
+        <h2 id="profile-owned">Sandboxes {pronoun(@own_profile)} run</h2>
+        <ul class="profiles-list">
+          <li :for={sandbox <- @owned_sandboxes} class="profiles-list__item">
+            <.platform_icon
+              name={sandbox.name}
+              src={MediaUrls.url(sandbox.icon_file)}
+              size="small"
+            />
+            <a href={~p"/sandboxes/#{sandbox.slug}"} class="profiles-list__name">
+              {sandbox.name}
+            </a>
+            <.badge :if={!sandbox.published} tone="danger">Hidden</.badge>
+          </li>
+        </ul>
+      </section>
+
+      <section :if={@sandbox_entries != []} class="stack" aria-labelledby="profile-plays">
+        <h2 id="profile-plays">Sandboxes {pronoun(@own_profile)} play</h2>
+        <ul class="profiles-list">
+          <li :for={entry <- @sandbox_entries} class="profiles-list__item">
+            <.platform_icon
+              name={entry.sandbox.name}
+              src={MediaUrls.url(entry.sandbox.icon_file)}
+              size="small"
+            />
+            <div class="profiles-list__body">
+              <div class="cluster cluster--tight">
+                <a href={~p"/sandboxes/#{entry.sandbox.slug}"} class="profiles-list__name">
+                  {entry.sandbox.name}
+                </a>
+                <span :if={entry.favourite} class="profiles-favourite">
+                  <.icon name="heart" class="icon--small" label="Favourite" />
+                </span>
+                <.badge :if={!entry.sandbox.published} tone="danger">Hidden</.badge>
+              </div>
+              <div
+                :if={entry.sandbox_username || entry.profile_url}
+                class="cluster cluster--tight subtle"
+              >
+                <span :if={entry.sandbox_username}>{entry.sandbox_username}</span>
+                <a :if={entry.profile_url} href={entry.profile_url} rel="nofollow noopener ugc">
+                  In-game profile <.icon name="external" class="icon--small" />
+                </a>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <section :if={@reviews != []} class="stack" aria-labelledby="profile-reviews">
+        <div class="cluster cluster--spread">
+          <h2 id="profile-reviews">Reviews</h2>
+          <span :if={@review_count > length(@reviews)} class="muted">
+            Latest {length(@reviews)} of {@review_count}
+          </span>
+        </div>
+        <ul class="profiles-reviews">
+          <li :for={review <- @reviews} class="card card--interactive">
+            <div class="cluster cluster--spread">
+              <.stars value={review.rating} />
+              <.date at={review.written_at} class="card__meta" />
+            </div>
+            <a href={review_path(review)} class="card__link profiles-review__title">
+              {review_heading(review)}
+            </a>
+            <p class="card__meta">
+              {review.sandbox.name}
+              <.badge :if={!review.sandbox.published} tone="danger">Hidden</.badge>
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <.empty_state
+        :if={
+          @own_profile and !has_content?(@profile, @owned_sandboxes, @sandbox_entries, @reviews)
+        }
+        title="Your profile is empty"
+      >
+        <p>Add a bio and pick the sandboxes you play, and they will show here.</p>
+        <:action>
+          <div class="cluster">
+            <.link_button href={~p"/settings/profile"} variant="primary">Edit profile</.link_button>
+            <.link_button href={~p"/settings/sandboxes"}>Choose sandboxes</.link_button>
+          </div>
+        </:action>
+      </.empty_state>
+      <.empty_state
+        :if={
+          !@own_profile and !has_content?(@profile, @owned_sandboxes, @sandbox_entries, @reviews)
+        }
+        title="Nothing to show yet"
+      />
+    </div>
+
+    <aside class="stack stack--loose">
+      <section class="panel stack" aria-labelledby="profile-vouches">
+        <h2 id="profile-vouches" class="profiles-aside__title">Vouches</h2>
+        <p class="stat">
+          <span class="stat__value">{@vouch_count}</span>
+          <span class="stat__label">{if @vouch_count == 1, do: "vouch", else: "vouches"}</span>
+        </p>
+        <ul :if={@vouchers != []} class="profiles-vouchers">
+          <li :for={voucher <- @vouchers}>
+            <a href={~p"/users/#{voucher.username}"} class="profiles-voucher">
+              <.avatar
+                name={Profile.name(voucher)}
+                src={MediaUrls.url(voucher.avatar_file)}
+                size="small"
+              />
+              <span class="truncate">{Profile.name(voucher)}</span>
+            </a>
+          </li>
+        </ul>
+        <p :if={@vouch_count > length(@vouchers)} class="subtle">
+          and {@vouch_count - length(@vouchers)} more
+        </p>
+      </section>
+
+      <section :if={@source_links != []} class="stack" aria-labelledby="profile-source">
+        <h2 id="profile-source" class="profiles-aside__title">Source code</h2>
+        <.source_link_list links={@source_links} />
+      </section>
+    </aside>
+  </div>
+</article>

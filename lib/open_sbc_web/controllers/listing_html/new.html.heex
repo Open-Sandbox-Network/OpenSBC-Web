@@ -1,0 +1,28 @@
+<div class="container container--prose">
+  <.page_header
+    title="List a sandbox"
+    lede="You can add screenshots after it is listed."
+  >
+    <:breadcrumbs>
+      <li><a href={~p"/manage"}>Your sandboxes</a></li>
+      <li aria-current="page">List a sandbox</li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <div class="stack stack--loose">
+    <.notice :if={@quota.remaining == 0} tone="warning" icon="alert">
+      <p>You cannot list more sandboxes. Ask an administrator if you need more.</p>
+    </.notice>
+
+    <.notice :if={@notice} tone="danger" icon="alert">
+      <p>{@notice}</p>
+    </.notice>
+
+    <.listing_form
+      :if={@quota.remaining > 0}
+      form={@form}
+      action={~p"/manage"}
+      submit_label="List sandbox"
+    />
+  </div>
+</div>

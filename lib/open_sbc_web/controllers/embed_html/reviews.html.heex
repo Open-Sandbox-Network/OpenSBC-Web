@@ -1,0 +1,51 @@
+<.embed_document title={"#{@embed.name} reviews on OpenSBC"} palette={@palette}>
+  <main class="widget">
+    <header class="head">
+      <img
+        :if={@embed.icon_file}
+        src={MediaUrls.url(@embed.icon_file)}
+        alt=""
+        width="44"
+        height="44"
+        class="logo"
+      />
+      <div>
+        <a
+          class="name"
+          href={url(~p"/sandboxes/#{@embed.slug}")}
+          target="_blank"
+          rel="noopener"
+        >
+          {@embed.name}
+        </a>
+        <p :if={@embed.rating_count > 0} class="score">
+          <strong>{format_average(@embed.average_rating)}</strong>
+          <.embed_stars
+            filled={round(@embed.average_rating)}
+            label={"#{format_average(@embed.average_rating)} out of 5 stars"}
+          />
+          <span class="quiet">{count_label(@embed.rating_count, "rating", "ratings")}</span>
+        </p>
+        <p :if={@embed.rating_count == 0} class="quiet">No ratings yet</p>
+      </div>
+    </header>
+
+    <ol :if={@embed.reviews != []} class="reviews">
+      <li :for={review <- @embed.reviews} class="review">
+        <div class="meta">
+          <.embed_stars filled={review.rating} label={"#{review.rating} out of 5 stars"} />
+          <span class="author">{Review.person_name(review.author)}</span>
+        </div>
+        <p :if={review.title} class="title">{review.title}</p>
+        <p class="body">{Excerpt.from_markdown(review.body, 220)}</p>
+      </li>
+    </ol>
+    <p :if={@embed.reviews == []} class="quiet">No written reviews yet.</p>
+
+    <footer class="foot">
+      <a href={url(~p"/sandboxes/#{@embed.slug}/reviews")} target="_blank" rel="noopener">
+        {read_label(@embed.review_count)}
+      </a>
+    </footer>
+  </main>
+</.embed_document>

@@ -1,0 +1,90 @@
+<div class="container stack stack--loose">
+  <.page_header
+    title="Leaderboard"
+    lede={lede(@basis, @minimum_ratings, @serious_review_length)}
+  />
+
+  <div class="cluster cluster--spread">
+    <p class="muted">{count_label(@total, "sandbox", "sandboxes")}</p>
+    <div class="cluster">
+      <nav class="segmented" aria-label="Reviews counted">
+        <a href={leaderboard_path(@order, :all)} aria-current={@basis == :all && "true"}>
+          All ratings
+        </a>
+        <a href={leaderboard_path(@order, :serious)} aria-current={@basis == :serious && "true"}>
+          Serious reviews
+        </a>
+      </nav>
+      <nav class="segmented" aria-label="Order">
+        <a href={leaderboard_path(:highest, @basis)} aria-current={@order == :highest && "true"}>
+          Highest first
+        </a>
+        <a href={leaderboard_path(:lowest, @basis)} aria-current={@order == :lowest && "true"}>
+          Lowest first
+        </a>
+      </nav>
+    </div>
+  </div>
+
+  <div :if={@entries != []} class="table-wrap">
+    <table class="table directory-leaderboard">
+      <caption class="visually-hidden">{caption(@order)}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="numeric">Rank</th>
+          <th scope="col">Sandbox</th>
+          <th scope="col">Average</th>
+          <th scope="col" class="numeric">{count_heading(@basis)}</th>
+          <th :if={@basis == :all} scope="col" class="numeric">Written reviews</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={entry <- @entries}>
+          <td class="numeric directory-leaderboard__rank">{entry.rank}</td>
+          <td>
+            <div class="directory-leaderboard__sandbox">
+              <.platform_icon
+                name={entry.name}
+                src={MediaUrls.url(entry.icon_file)}
+                size="small"
+              />
+              <a href={~p"/sandboxes/#{entry.slug}"} class="directory-leaderboard__name">
+                {entry.name}
+              </a>
+            </div>
+          </td>
+          <td><.stars value={entry.average_rating} /></td>
+          <td class="numeric">{format_count(entry.rating_count)}</td>
+          <td :if={@basis == :all} class="numeric">{format_count(entry.review_count)}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <.empty_state :if={@total == 0} title="No sandboxes qualify yet">
+    <p :if={@basis == :all}>
+      A sandbox joins the leaderboard once it has {@minimum_ratings} ratings.
+    </p>
+    <p :if={@basis == :serious}>
+      A sandbox joins this ranking once it has {@minimum_ratings} written reviews of {@serious_review_length} characters or more.
+    </p>
+    <:action>
+      <.link_button href={~p"/index"}>Browse the Index</.link_button>
+    </:action>
+  </.empty_state>
+
+  <.empty_state :if={@total > 0 and @entries == []} title="There are no sandboxes on this page">
+    <:action>
+      <.link_button href={leaderboard_path(@order, @basis)}>Go to the first page</.link_button>
+    </:action>
+  </.empty_state>
+
+  <.pagination
+    page={@page}
+    has_next={@has_next}
+    path={~p"/index/leaderboard"}
+    params={leaderboard_params(@order, @basis)}
+    previous_label={previous_label(@order)}
+    next_label={next_label(@order)}
+  />
+</div>

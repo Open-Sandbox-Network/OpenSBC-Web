@@ -1,0 +1,94 @@
+<SandboxComponents.sandbox_shell sandbox={@sandbox} current={:suggestions}>
+  <section class="stack" aria-labelledby="suggestions-heading">
+    <div class="section-header">
+      <h2 id="suggestions-heading">Suggestions</h2>
+    </div>
+    <p class="muted">
+      Corrections and missing facts from the community. Vote for the ones you can confirm, and
+      staff will review them.
+    </p>
+
+    <ol :if={@pending != []} class="community-suggestions">
+      <.suggestion_item
+        :for={suggestion <- @pending}
+        suggestion={suggestion}
+        viewer={@viewer}
+        return_to={@current_path}
+      />
+    </ol>
+
+    <.empty_state :if={@pending == [] and @page == 1} title="No open suggestions">
+      <p>If something about {@sandbox.name} is wrong or missing, suggest a change.</p>
+    </.empty_state>
+
+    <p :if={@pending == [] and @page > 1} class="muted">There are no more suggestions.</p>
+
+    <.pagination
+      page={@page}
+      has_next={@has_next}
+      path={~p"/sandboxes/#{@sandbox.slug}/suggestions"}
+    />
+  </section>
+
+  <section :if={@decided != []} class="stack" aria-labelledby="decided-heading">
+    <h2 id="decided-heading" class="community-section-title">Recently decided</h2>
+    <ol class="community-suggestions">
+      <.suggestion_item
+        :for={suggestion <- @decided}
+        suggestion={suggestion}
+        viewer={@viewer}
+        return_to={@current_path}
+      />
+    </ol>
+  </section>
+
+  <:aside>
+    <div class="panel stack">
+      <h2 class="community-section-title">Suggest a change</h2>
+
+      <.form
+        :if={@can_suggest}
+        for={@form}
+        action={~p"/sandboxes/#{@sandbox.slug}/suggestions"}
+        class="form"
+      >
+        <.input
+          field={@form[:title]}
+          label="Title"
+          maxlength={Suggestion.max_length(:title)}
+          required
+        />
+        <.input
+          field={@form[:details]}
+          type="textarea"
+          label="Details"
+          hint="What should change, and why."
+          rows="6"
+          maxlength={Suggestion.max_length(:details)}
+          required
+        />
+        <.input
+          field={@form[:source_url]}
+          type="url"
+          label="Source"
+          hint="A page that confirms it."
+          maxlength={Suggestion.max_length(:source_url)}
+          inputmode="url"
+          optional
+        />
+        <.human_check />
+        <div class="form__actions">
+          <.button type="submit" variant="primary">Send suggestion</.button>
+        </div>
+      </.form>
+
+      <.notice :if={@suggestions_banned} tone="warning" icon="alert">
+        <p>Your account cannot post suggestions.</p>
+      </.notice>
+
+      <p :if={!@viewer} class="muted">
+        <a href={~p"/sign-in"}>Sign in</a> to suggest a change.
+      </p>
+    </div>
+  </:aside>
+</SandboxComponents.sandbox_shell>

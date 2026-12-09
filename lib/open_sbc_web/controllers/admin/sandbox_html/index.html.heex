@@ -1,0 +1,118 @@
+<.admin_shell current={:sandboxes} title="Sandboxes">
+  <:actions>
+    <.link_button href={~p"/admin/sandboxes/new"} variant="primary">
+      <.icon name="plus" /> Add a sandbox
+    </.link_button>
+  </:actions>
+
+  <form action={~p"/admin/sandboxes"} method="get" class="admin-filters" role="search">
+    <div class="search admin-filters__search">
+      <.icon name="search" />
+      <input
+        type="search"
+        name="q"
+        value={@result.filters.query}
+        class="input"
+        placeholder="Name, website or status"
+        aria-label="Search sandboxes"
+        maxlength="100"
+      />
+    </div>
+    <.input
+      name="status"
+      id="filter-status"
+      type="select"
+      label="Website"
+      value={@result.filters.status}
+      options={SandboxFilters.status_options()}
+    />
+    <.input
+      name="access"
+      id="filter-access"
+      type="select"
+      label="Access"
+      value={@result.filters.access}
+      options={SandboxFilters.access_options()}
+    />
+    <.input
+      name="notice"
+      id="filter-notice"
+      type="select"
+      label="Notice"
+      value={@result.filters.notice}
+      options={SandboxFilters.notice_options()}
+    />
+    <div class="cluster cluster--tight admin-filters__actions">
+      <.button type="submit">Filter</.button>
+      <.link_button :if={@filter_params != %{}} href={~p"/admin/sandboxes"} variant="quiet">
+        Clear
+      </.link_button>
+    </div>
+  </form>
+
+  <.empty_state :if={@result.rows == []} title="No sandboxes match">
+    <p>Change the filters or add a sandbox.</p>
+  </.empty_state>
+
+  <div :if={@result.rows != []} class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">Sandbox</th>
+          <th scope="col">Website</th>
+          <th scope="col">Access</th>
+          <th scope="col">State</th>
+          <th scope="col">Owner</th>
+          <th scope="col"><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr :for={row <- @result.rows}>
+          <td>
+            <div class="admin-identity">
+              <.platform_icon name={row.name} src={media_url(row.icon_file)} size="small" />
+              <div class="stack stack--tight">
+                <a href={~p"/admin/sandboxes/#{row.id}/edit"} class="admin-identity__name">
+                  {row.name}
+                </a>
+                <span class="subtle">{row.client_status}</span>
+              </div>
+            </div>
+          </td>
+          <td>{row.website_status}</td>
+          <td>{row.access_stage}</td>
+          <td>
+            <div class="cluster cluster--tight">
+              <.badge :if={row.notice == "featured"} tone="positive">Featured</.badge>
+              <.badge :if={row.notice == "caution"} tone="warning">Caution</.badge>
+              <.badge :if={row.notice == "critical"} tone="danger">Critical</.badge>
+              <.badge :if={!row.published} tone="danger">Hidden</.badge>
+              <.badge :if={row.locked}>Locked</.badge>
+            </div>
+          </td>
+          <td>
+            <span :if={row.owner_username}>{row.owner_username}</span>
+            <span :if={!row.owner_username} class="subtle">None</span>
+          </td>
+          <td>
+            <div class="cluster cluster--tight admin-row-actions">
+              <.link_button href={~p"/admin/sandboxes/#{row.id}/edit"} size="small">
+                Edit
+              </.link_button>
+              <.link_button href={~p"/sandboxes/#{row.slug}"} size="small" variant="quiet">
+                View
+              </.link_button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <.pagination
+    page={@result.page}
+    has_next={@result.has_next}
+    path={~p"/admin/sandboxes"}
+    params={@filter_params}
+  />
+</.admin_shell>

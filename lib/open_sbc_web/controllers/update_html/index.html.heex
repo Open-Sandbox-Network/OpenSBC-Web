@@ -1,0 +1,41 @@
+<SandboxComponents.sandbox_shell sandbox={@sandbox} current={:updates}>
+  <section class="stack" aria-labelledby="updates-heading">
+    <div class="section-header">
+      <h2 id="updates-heading">Updates</h2>
+      <.link_button
+        :if={@can_post}
+        href={~p"/sandboxes/#{@sandbox.slug}/updates/new"}
+        variant="primary"
+        size="small"
+      >
+        <.icon name="plus" class="icon--small" /> New update
+      </.link_button>
+    </div>
+
+    <.notice :if={@publishing_suspended} tone="warning" icon="alert">
+      <p>Publishing is suspended for this sandbox, so you cannot post or change updates.</p>
+    </.notice>
+
+    <div :if={@updates != []} class="stack">
+      <.update_card
+        :for={update <- @updates}
+        update={update}
+        sandbox_slug={@sandbox.slug}
+        viewer={@viewer}
+        return_to={@current_path}
+      />
+    </div>
+
+    <.empty_state :if={@updates == [] and @page == 1} title="No updates yet">
+      <p>News from {@sandbox.name} will appear here.</p>
+    </.empty_state>
+
+    <p :if={@updates == [] and @page > 1} class="muted">There are no more updates.</p>
+
+    <.pagination
+      page={@page}
+      has_next={@has_next}
+      path={~p"/sandboxes/#{@sandbox.slug}/updates"}
+    />
+  </section>
+</SandboxComponents.sandbox_shell>

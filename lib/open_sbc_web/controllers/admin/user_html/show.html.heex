@@ -1,0 +1,197 @@
+<.admin_shell current={:users} title={display_name(@detail.user)}>
+  <:crumb>
+    <li><a href={~p"/admin/users"}>Users</a></li>
+  </:crumb>
+  <:actions>
+    <.link_button href={~p"/users/#{@detail.user.username}"}>
+      Public profile <.icon name="arrow-right" />
+    </.link_button>
+  </:actions>
+
+  <div class="admin-identity">
+    <.avatar
+      name={display_name(@detail.user)}
+      src={media_url(@detail.user.avatar_file)}
+      size="large"
+    />
+    <div class="stack stack--tight">
+      <div class="cluster cluster--tight">
+        <strong>{@detail.user.username}</strong>
+        <.role_badge role={@detail.user.role} />
+        <.badge :if={@detail.user.initiative_member} tone="positive">OpenSBC Initiative</.badge>
+        <.badge :if={@detail.user.suggestions_banned} tone="danger">Suggestions stopped</.badge>
+      </div>
+      <span class="subtle">Joined <.date at={@detail.user.inserted_at} /></span>
+    </div>
+  </div>
+
+  <div class="split admin-editor">
+    <div class="stack stack--loose">
+      <section class="stack" aria-labelledby="owned-title">
+        <h2 id="owned-title" class="admin-section-title">Sandboxes they own</h2>
+        <p :if={@detail.user.sandboxes == []} class="muted">None.</p>
+        <ul :if={@detail.user.sandboxes != []} class="admin-list">
+          <li :for={sandbox <- @detail.user.sandboxes} class="cluster cluster--spread">
+            <a href={~p"/admin/sandboxes/#{sandbox.id}/edit"}>{sandbox.name}</a>
+            <span class="cluster cluster--tight">
+              <.badge :if={!sandbox.published} tone="danger">Hidden</.badge>
+              <.badge :if={sandbox.publishing_suspended} tone="warning">
+                Publishing suspended
+              </.badge>
+            </span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="stack" aria-labelledby="claims-title">
+        <h2 id="claims-title" class="admin-section-title">Recent claims</h2>
+        <p :if={@detail.user.claims == []} class="muted">No claims.</p>
+        <ul :if={@detail.user.claims != []} class="admin-list">
+          <li :for={claim <- @detail.user.claims} class="stack stack--tight">
+            <div class="cluster cluster--spread">
+              <a href={~p"/admin/sandboxes/#{claim.sandbox.id}/edit"}>{claim.sandbox.name}</a>
+              <span class="cluster cluster--tight">
+                <.status_badge status={claim.status} />
+                <.date at={claim.inserted_at} class="subtle" />
+              </span>
+            </div>
+            <p class="muted line-clamp admin-message">{claim.message}</p>
+          </li>
+        </ul>
+        <.link_button href={~p"/admin/claims?status=all"} size="small" variant="quiet">
+          Open the claims queue
+        </.link_button>
+      </section>
+    </div>
+
+    <aside class="stack">
+      <section class="panel stack" aria-labelledby="limit-title">
+        <h2 id="limit-title" class="admin-panel-title">Sandbox limit</h2>
+        <p>
+          Owns {@detail.limit.owned} of {@detail.limit.effective}. {count_noun(
+            @detail.limit.remaining,
+            "place",
+            "places"
+          )} left.
+        </p>
+        <p :if={is_nil(@detail.limit.custom)} class="muted">
+          Uses the default of {@detail.limit.default}.
+        </p>
+        <.form
+          :if={@detail.can.edit}
+          for={@limit_form}
+          action={~p"/admin/users/#{@detail.user.id}"}
+          method="put"
+          class="form admin-inline-form"
+        >
+          <input type="hidden" name="change" value="listing_limit" />
+          <.input
+            field={@limit_form[:listing_limit]}
+            type="number"
+            label="Custom limit"
+            min="0"
+            max="100"
+            step="1"
+            inputmode="numeric"
+            hint="0 to 100. Leave empty for the default. 0 stops them adding or claiming sandboxes."
+          />
+          <div>
+            <.button type="submit" size="small">Save limit</.button>
+          </div>
+        </.form>
+      </section>
+
+      <section
+        :if={@detail.can.edit or @detail.can.change_role}
+        class="panel stack"
+        aria-labelledby="account-title"
+      >
+        <h2 id="account-title" class="admin-panel-title">Account</h2>
+        <div :if={@detail.can.change_role} class="stack stack--tight">
+          <p class="muted">
+            Administrators can open this area and moderate the Index.
+          </p>
+          <div>
+            <.action_button
+              :if={@detail.user.role == :user}
+              action={~p"/admin/users/#{@detail.user.id}"}
+              method="put"
+              params={%{"change" => "role", "role" => "admin"}}
+              size="small"
+            >
+              Make administrator
+            </.action_button>
+            <.action_button
+              :if={@detail.user.role == :admin}
+              action={~p"/admin/users/#{@detail.user.id}"}
+              method="put"
+              params={%{"change" => "role", "role" => "user"}}
+              size="small"
+            >
+              Remove administrator role
+            </.action_button>
+          </div>
+        </div>
+        <div :if={@detail.can.edit} class="stack stack--tight">
+          <div>
+            <.action_button
+              action={~p"/admin/users/#{@detail.user.id}"}
+              method="put"
+              params={
+                %{
+                  "change" => "initiative",
+                  "value" => to_string(!@detail.user.initiative_member)
+                }
+              }
+              size="small"
+            >
+              {if @detail.user.initiative_member,
+                do: "Hide the Initiative badge",
+                else: "Show the Initiative badge"}
+            </.action_button>
+          </div>
+          <div>
+            <.action_button
+              action={~p"/admin/users/#{@detail.user.id}"}
+              method="put"
+              params={
+                %{
+                  "change" => "suggestions",
+                  "value" => to_string(!@detail.user.suggestions_banned)
+                }
+              }
+              variant={if @detail.user.suggestions_banned, do: nil, else: "danger"}
+              size="small"
+            >
+              {if @detail.user.suggestions_banned,
+                do: "Allow suggestions again",
+                else: "Stop their suggestions"}
+            </.action_button>
+          </div>
+        </div>
+      </section>
+
+      <p :if={!@detail.can.edit} class="muted">
+        Only the owner can change this account.
+      </p>
+
+      <section
+        :if={@detail.can.delete}
+        class="panel stack admin-danger"
+        aria-labelledby="delete-title"
+      >
+        <h2 id="delete-title" class="admin-panel-title">Delete account</h2>
+        <p class="muted">You will see everything that goes with it before you confirm.</p>
+        <div>
+          <.link_button
+            href={~p"/admin/users/#{@detail.user.id}/delete"}
+            variant="danger"
+            size="small"
+          >
+            Review and delete
+          </.link_button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</.admin_shell>

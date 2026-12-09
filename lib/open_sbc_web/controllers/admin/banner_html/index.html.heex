@@ -1,0 +1,137 @@
+<.admin_shell
+  current={:banners}
+  title="Banners"
+>
+  <section class="stack" aria-labelledby="live-title">
+    <h2 id="live-title" class="admin-section-title">On the site now</h2>
+    <div :if={@live} class="stack stack--tight">
+      <.banner_preview banner={@live} />
+      <div>
+        <.action_button
+          action={~p"/admin/banners/#{@live.id}"}
+          method="put"
+          params={%{"change" => "deactivate"}}
+          size="small"
+        >
+          Take it down
+        </.action_button>
+      </div>
+    </div>
+    <p :if={!@live} class="muted">No banner is showing.</p>
+  </section>
+
+  <div class="split admin-editor">
+    <section class="stack" aria-labelledby="history-title">
+      <h2 id="history-title" class="admin-section-title">Recent banners</h2>
+      <p :if={@banners == []} class="muted">No banners yet.</p>
+      <ol :if={@banners != []} class="admin-queue">
+        <li :for={banner <- @banners} class="card stack stack--tight">
+          <div class="cluster cluster--spread">
+            <div class="cluster cluster--tight">
+              <.badge tone={level_tone(banner.level)}>{level_label(banner.level)}</.badge>
+              <.badge :if={banner.active} tone="positive">Showing</.badge>
+            </div>
+            <span class="subtle">
+              Updated <.date at={banner.updated_at} />
+              <span :if={banner.created_by}>by {banner.created_by}</span>
+            </span>
+          </div>
+          <p>{banner.message}</p>
+          <p :if={link = web_link(banner.link_url)} class="truncate subtle">
+            {banner.link_label || "Read more"}: <a href={link} rel="noopener">{link}</a>
+          </p>
+          <div class="cluster cluster--tight">
+            <.action_button
+              :if={!banner.active}
+              action={~p"/admin/banners/#{banner.id}"}
+              method="put"
+              params={%{"change" => "activate"}}
+              variant="primary"
+              size="small"
+            >
+              Show this
+            </.action_button>
+            <.action_button
+              :if={banner.active}
+              action={~p"/admin/banners/#{banner.id}"}
+              method="put"
+              params={%{"change" => "deactivate"}}
+              size="small"
+            >
+              Take down
+            </.action_button>
+            <.link_button href={~p"/admin/banners?edit=#{banner.id}"} size="small" variant="quiet">
+              Edit
+            </.link_button>
+            <.action_button
+              action={~p"/admin/banners/#{banner.id}"}
+              method="delete"
+              variant="danger"
+              size="small"
+            >
+              Delete
+            </.action_button>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <aside>
+      <section class="panel stack" aria-labelledby="banner-form-title">
+        <h2 id="banner-form-title" class="admin-panel-title">
+          {if @editing, do: "Edit banner", else: "New banner"}
+        </h2>
+        <.form
+          for={@form}
+          action={if @editing, do: ~p"/admin/banners/#{@editing.id}", else: ~p"/admin/banners"}
+          method={if @editing, do: "put", else: "post"}
+          class="form admin-form"
+        >
+          <input :if={@editing} type="hidden" name="change" value="save" />
+          <.input
+            field={@form[:message]}
+            type="textarea"
+            label="Message"
+            maxlength="500"
+            rows="3"
+            required
+          />
+          <.input
+            field={@form[:level]}
+            type="select"
+            label="Tone"
+            options={level_options()}
+          />
+          <.input
+            field={@form[:link_url]}
+            type="url"
+            label="Link"
+            placeholder="https://"
+            maxlength="500"
+            optional
+          />
+          <.input
+            field={@form[:link_label]}
+            label="Link text"
+            maxlength="60"
+            hint="Read more, when left empty."
+            optional
+          />
+          <.input
+            :if={!@editing}
+            field={@form[:publish]}
+            type="checkbox"
+            label="Show it now"
+            hint="Replaces any banner that is showing."
+          />
+          <div class="form__actions">
+            <.button type="submit" variant="primary">Save banner</.button>
+            <.link_button :if={@editing} href={~p"/admin/banners"} variant="quiet">
+              Cancel
+            </.link_button>
+          </div>
+        </.form>
+      </section>
+    </aside>
+  </div>
+</.admin_shell>
