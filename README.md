@@ -46,6 +46,7 @@ Build the `Dockerfile` and set these variables:
 | `MEDIA_PATH` | Image folder on the same volume, for example `/data/media` |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile |
 | `RESEND_API_KEY`, `MAIL_FROM` | Outgoing email |
+| `RECORDS_SIGNING_KEY` | Base64 32-byte Ed25519 seed that signs Records entries |
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | Optional, for Discord linking |
 
 Migrations run on start. The health check is `/health`.

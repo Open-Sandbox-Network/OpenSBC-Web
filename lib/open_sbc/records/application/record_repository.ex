@@ -1,0 +1,23 @@
+defmodule OpenSbc.Records.Application.RecordRepository do
+  @moduledoc false
+
+  alias OpenSbc.Records.Domain.Entry
+
+  @type sandbox :: %{id: pos_integer(), slug: String.t(), name: String.t()}
+  @type head :: %{sequence: pos_integer(), hash: String.t()} | nil
+  @type filters :: %{
+          optional(:kind) => Entry.kind(),
+          optional(:sandbox_id) => pos_integer(),
+          limit: pos_integer(),
+          offset: non_neg_integer()
+        }
+
+  @callback append(pos_integer(), (sandbox(), head() -> Entry.t())) ::
+              {:ok, Entry.t()} | {:error, :not_found}
+  @callback list(filters()) :: [Entry.t()]
+  @callback get(pos_integer()) :: Entry.t() | nil
+  @callback chain(pos_integer()) :: [Entry.t()]
+  @callback sandbox_by_slug(String.t()) :: sandbox() | nil
+
+  def impl, do: OpenSbc.Adapters.of(__MODULE__)
+end

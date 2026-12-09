@@ -4,10 +4,16 @@ defmodule OpenSbcWeb.FeedController do
   use OpenSbcWeb, :controller
 
   alias OpenSbc.Community.Application.{ListFeedUpdates, ListSitemapEntries}
+  alias OpenSbc.Records.Application.ListRecords
   alias OpenSbcWeb.FeedXML
 
   def updates(conn, _params) do
     body = FeedXML.updates(ListFeedUpdates.call(), OpenSbcWeb.Endpoint.url())
+    send_xml(conn, "application/rss+xml", "public, max-age=900", body)
+  end
+
+  def records(conn, _params) do
+    body = FeedXML.records(ListRecords.recent(50), OpenSbcWeb.Endpoint.url())
     send_xml(conn, "application/rss+xml", "public, max-age=900", body)
   end
 

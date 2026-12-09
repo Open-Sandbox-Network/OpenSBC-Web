@@ -1,0 +1,44 @@
+<div class="container container--prose stack stack--loose">
+  <.page_header title={if @page.sandbox, do: @page.sandbox.name, else: "Records"}>
+    <:breadcrumbs :if={@page.sandbox}>
+      <li><a href={~p"/records"}>Records</a></li>
+      <li aria-current="page">{@page.sandbox.name}</li>
+    </:breadcrumbs>
+    <:actions :if={@page.sandbox}>
+      <.link_button href={~p"/sandboxes/#{@page.sandbox.slug}"} variant="quiet">
+        Sandbox page
+      </.link_button>
+      <.link_button href={~p"/records/chains/#{@page.sandbox.slug}"} variant="quiet">
+        <.icon name="code" /> Chain JSON
+      </.link_button>
+    </:actions>
+  </.page_header>
+
+  <nav class="segmented" aria-label="Record type">
+    <a href={records_path(nil, @page.sandbox)} aria-current={is_nil(@page.kind) && "true"}>All</a>
+    <a
+      :for={kind <- OpenSbc.Records.Domain.Entry.kinds()}
+      href={records_path(kind, @page.sandbox)}
+      aria-current={@page.kind == kind && "true"}
+    >
+      {OpenSbc.Records.Domain.Entry.label(kind)}
+    </a>
+  </nav>
+
+  <p :if={@page.entries == []} class="muted">No records yet.</p>
+
+  <ol :if={@page.entries != []} class="record-list">
+    <.record_card :for={entry <- @page.entries} entry={entry} />
+  </ol>
+
+  <.pagination
+    page={@page.page}
+    has_next={@page.has_next}
+    path={~p"/records"}
+    params={page_params(@page)}
+  />
+
+  <p class="subtle">
+    <a href={~p"/records.xml"}>RSS feed</a> · <a href={~p"/records/key.json"}>Signing key</a>
+  </p>
+</div>

@@ -7,6 +7,7 @@ defmodule OpenSbcWeb.FeedXML do
     "/",
     "/index",
     "/index/leaderboard",
+    "/records",
     "/platform",
     "/community",
     "/news",
@@ -33,6 +34,43 @@ defmodule OpenSbcWeb.FeedXML do
       ~s(" rel="self" type="application/rss+xml"/>),
       Enum.map(items, &item(&1, base_url)),
       "</channel></rss>\n"
+    ]
+  end
+
+  @spec records([OpenSbc.Records.Domain.Entry.t()], String.t()) :: iodata()
+  def records(entries, base_url) do
+    [
+      ~s(<?xml version="1.0" encoding="UTF-8"?>\n),
+      ~s(<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">),
+      "<channel>",
+      element("title", "OpenSBC Records"),
+      element("link", base_url <> ~p"/records"),
+      element("description", "Signed statements, transfers and shutdowns of sandboxes."),
+      element("language", "en-gb"),
+      case entries do
+        [newest | _older] -> element("lastBuildDate", rfc822(newest.recorded_at))
+        [] -> []
+      end,
+      ~s(<atom:link href="),
+      escape(base_url <> ~p"/records.xml"),
+      ~s(" rel="self" type="application/rss+xml"/>),
+      Enum.map(entries, &record_item(&1, base_url)),
+      "</channel></rss>\n"
+    ]
+  end
+
+  defp record_item(entry, base_url) do
+    [
+      "<item>",
+      element("title", entry.sandbox_name <> ": " <> entry.title),
+      element("link", base_url <> ~p"/records/#{entry.id}"),
+      ~s(<guid isPermaLink="false">opensbc-record-),
+      entry.hash,
+      "</guid>",
+      element("pubDate", rfc822(entry.recorded_at)),
+      element("category", OpenSbc.Records.Domain.Entry.label(entry.kind)),
+      element("description", OpenSbc.Input.Domain.Excerpt.from_markdown(entry.body, 300)),
+      "</item>"
     ]
   end
 

@@ -54,6 +54,7 @@ defmodule OpenSbcWeb.Router do
     pipe_through :feed
 
     get "/updates.xml", FeedController, :updates
+    get "/records.xml", FeedController, :records
     get "/sitemap.xml", FeedController, :sitemap
   end
 
@@ -65,6 +66,11 @@ defmodule OpenSbcWeb.Router do
 
   scope "/embed", OpenSbcWeb do
     get "/status/:sandbox_id", EmbedController, :status
+  end
+
+  scope "/records", OpenSbcWeb do
+    get "/key.json", RecordController, :key
+    get "/chains/:slug", RecordController, :chain
   end
 
   scope "/", OpenSbcWeb do
@@ -92,6 +98,9 @@ defmodule OpenSbcWeb.Router do
     post "/theme", ThemeController, :update
 
     get "/index/leaderboard", LeaderboardController, :index
+
+    get "/records", RecordController, :index
+    get "/records/:id", RecordController, :show
 
     get "/news", NewsController, :index
     get "/news/:slug", NewsController, :show

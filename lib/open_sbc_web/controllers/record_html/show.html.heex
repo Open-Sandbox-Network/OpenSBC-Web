@@ -1,0 +1,61 @@
+<article class="container container--prose stack stack--loose">
+  <.page_header title={@record.entry.title}>
+    <:breadcrumbs>
+      <li><a href={~p"/records"}>Records</a></li>
+      <li>
+        <a href={~p"/records?#{[sandbox: @record.entry.sandbox_slug]}"}>
+          {@record.entry.sandbox_name}
+        </a>
+      </li>
+      <li aria-current="page">#{@record.entry.sequence}</li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <div class="cluster cluster--tight">
+    <span class={["record__kind", "record__kind--#{@record.entry.kind}"]}>
+      {OpenSbc.Records.Domain.Entry.label(@record.entry.kind)}
+    </span>
+    <span :if={@record.entry.occurred_on} class="muted">
+      Happened on <.date at={@record.entry.occurred_on} />
+    </span>
+    <span :if={@record.entry.corrects_sequence} class="muted">
+      Corrects #{@record.entry.corrects_sequence}
+    </span>
+  </div>
+
+  <div :if={@record.entry.body} class="prose">
+    {OpenSbcWeb.Markdown.to_html(@record.entry.body)}
+  </div>
+
+  <section class="panel stack stack--tight" aria-labelledby="record-signature">
+    <h2 id="record-signature" class="directory-aside-title">Signature</h2>
+    <dl class="definition-list">
+      <dt>Signed by</dt>
+      <dd>{signer_names(@record.entry)}</dd>
+      <dt>Recorded</dt>
+      <dd>{Calendar.strftime(@record.entry.recorded_at, "%-d %b %Y, %H:%M UTC")}</dd>
+      <dt>Hash</dt>
+      <dd><code class="record__hash">{@record.entry.hash}</code></dd>
+      <dt>Previous</dt>
+      <dd>
+        <code :if={@record.entry.previous_hash} class="record__hash">
+          {@record.entry.previous_hash}
+        </code>
+        <span :if={!@record.entry.previous_hash} class="muted">First entry</span>
+      </dd>
+      <dt>Check</dt>
+      <dd>
+        <span :if={@record.hash_valid && @record.signature_valid} class="badge badge--positive">
+          <.icon name="shield" class="icon--small" /> Signature valid
+        </span>
+        <span :if={!(@record.hash_valid && @record.signature_valid)} class="badge badge--danger">
+          Signature does not match
+        </span>
+      </dd>
+    </dl>
+    <p class="subtle">
+      <a href={~p"/records/chains/#{@record.entry.sandbox_slug}"}>Full chain as JSON</a>
+      · <a href={~p"/records/key.json"}>Signing key</a>
+    </p>
+  </section>
+</article>

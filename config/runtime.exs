@@ -13,6 +13,10 @@ config :open_sbc, :community,
 
 config :open_sbc, :public_url, "http://localhost:4000"
 
+development_records_key = "8oKOkdV267uICqBwjNuKwamaU3n8iD55Cf9+06czrsY="
+
+config :open_sbc, :records_signing_key, development_records_key
+
 config :open_sbc, :discord,
   client_id: System.get_env("DISCORD_CLIENT_ID"),
   client_secret: System.get_env("DISCORD_CLIENT_SECRET")
@@ -123,6 +127,9 @@ config :open_sbc, :adapters, %{
   OpenSbc.Monitoring.Application.MonitorRepository =>
     OpenSbc.Monitoring.Infrastructure.EctoMonitorRepository,
   OpenSbc.Monitoring.Application.SiteProber => OpenSbc.Monitoring.Infrastructure.MintSiteProber,
+  OpenSbc.Records.Application.RecordRepository =>
+    OpenSbc.Records.Infrastructure.EctoRecordRepository,
+  OpenSbc.Records.Application.RecordSigner => OpenSbc.Records.Infrastructure.Ed25519RecordSigner,
   OpenSbc.Verification.Application.DnsResolver =>
     OpenSbc.Verification.Infrastructure.InetDnsResolver,
   OpenSbc.Verification.Application.HttpFetcher =>
@@ -170,6 +177,15 @@ if config_env() == :prod do
   host = required_env.("PHX_HOST")
 
   config :open_sbc, :public_url, "https://" <> host
+
+  records_key = required_env.("RECORDS_SIGNING_KEY")
+
+  case Base.decode64(records_key) do
+    {:ok, seed} when byte_size(seed) == 32 and records_key != development_records_key -> :ok
+    _invalid -> raise "environment variable RECORDS_SIGNING_KEY must be a new base64 32-byte key"
+  end
+
+  config :open_sbc, :records_signing_key, records_key
 
   config :open_sbc, OpenSbcWeb.Endpoint,
     url: [host: host, port: 443, scheme: "https"],
