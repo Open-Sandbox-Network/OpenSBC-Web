@@ -264,6 +264,17 @@ defmodule OpenSbcWeb.ReviewComponents do
       </div>
       <.owner_response :if={@review.owner_response} review={@review} />
       <.response_editor :if={@can_respond} review={@review} return_to={@return_to} />
+      <div :if={OpenSbc.Accounts.Domain.Viewer.staff?(@viewer)} class="review-card__staff">
+        <.action_button
+          action={~p"/admin/reviews/#{@review.id}"}
+          method="delete"
+          params={%{"return_to" => @return_to}}
+          variant="danger"
+          size="small"
+        >
+          Remove review
+        </.action_button>
+      </div>
     </article>
     """
   end

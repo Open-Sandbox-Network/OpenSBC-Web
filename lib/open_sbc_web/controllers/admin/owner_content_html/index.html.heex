@@ -125,6 +125,15 @@
             >
               {if review.featured, do: "Stop featuring", else: "Feature"}
             </.action_button>
+            <.action_button
+              action={~p"/admin/reviews/#{review.id}"}
+              method="delete"
+              params={%{"return_to" => @current_path}}
+              variant="danger"
+              size="small"
+            >
+              Remove
+            </.action_button>
           </td>
         </tr>
       </tbody>

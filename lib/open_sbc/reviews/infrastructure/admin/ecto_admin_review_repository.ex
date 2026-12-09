@@ -41,4 +41,12 @@ defmodule OpenSbc.Reviews.Infrastructure.Admin.EctoAdminReviewRepository do
       {_count, _rows} -> :ok
     end
   end
+
+  @impl true
+  def remove(id) do
+    case Repo.delete_all(from(r in ReviewRecord, where: r.id == ^id)) do
+      {0, _rows} -> {:error, :not_found}
+      {_count, _rows} -> :ok
+    end
+  end
 end

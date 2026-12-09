@@ -315,6 +315,7 @@ defmodule OpenSbcWeb.Router do
 
     get "/owner-content", OwnerContentController, :index
     put "/reviews/:id/featured", ReviewController, :toggle_featured
+    delete "/reviews/:id", ReviewController, :delete
   end
 
   if Application.compile_env(:open_sbc, :dev_routes) do
