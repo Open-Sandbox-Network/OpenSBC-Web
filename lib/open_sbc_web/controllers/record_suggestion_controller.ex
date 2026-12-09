@@ -12,17 +12,17 @@ defmodule OpenSbcWeb.RecordSuggestionController do
       {:ok, slug} ->
         conn
         |> put_flash(:info, "Thanks. Staff will review your suggestion before it is added.")
-        |> redirect(to: ~p"/records?#{[sandbox: slug]}")
+        |> redirect(to: ~p"/sandboxes/#{slug}/records")
 
       {:error, {:invalid, errors}} ->
         conn
         |> put_flash(:error, errors |> List.first() |> elem(1))
-        |> redirect(to: ~p"/records?#{[sandbox: slug]}")
+        |> redirect(to: ~p"/sandboxes/#{slug}/records")
 
       {:error, :too_many} ->
         conn
         |> put_flash(:error, "You already have five suggestions waiting for this sandbox.")
-        |> redirect(to: ~p"/records?#{[sandbox: slug]}")
+        |> redirect(to: ~p"/sandboxes/#{slug}/records")
 
       {:error, :forbidden} ->
         forbidden(conn)

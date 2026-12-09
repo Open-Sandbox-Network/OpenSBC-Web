@@ -6,13 +6,20 @@ defmodule OpenSbcWeb.RecordController do
   alias OpenSbc.Records.Application.{ExportChain, FetchSigningKey, ListRecords, ShowRecord}
   alias OpenSbcWeb.RecordJSON
 
+  def index(conn, %{"sandbox" => slug} = params) when is_binary(slug) and slug != "" do
+    query = Map.take(params, ["type", "page"])
+    path = ~p"/sandboxes/#{slug}/records"
+    redirect(conn, to: if(query == %{}, do: path, else: path <> "?" <> URI.encode_query(query)))
+  end
+
   def index(conn, params) do
-    case ListRecords.call(params) do
+    case ListRecords.call(Map.delete(params, "sandbox")) do
       {:ok, page} ->
         conn
         |> put_page(
-          page_title: if(page.sandbox, do: "#{page.sandbox.name} · Records", else: "Records"),
-          page_description: description(page.sandbox),
+          page_title: "Records",
+          page_description: "Signed statements, ownership transfers and shutdowns of sandboxes.",
+          section: :index,
           canonical_path: ~p"/records"
         )
         |> render(:index, page: page)
@@ -62,7 +69,4 @@ defmodule OpenSbcWeb.RecordController do
     |> put_resp_header("x-content-type-options", "nosniff")
     |> send_resp(200, JSON.encode!(body))
   end
-
-  defp description(nil), do: "Signed statements, ownership transfers and shutdowns of sandboxes."
-  defp description(sandbox), do: "The signed history of #{sandbox.name}."
 end

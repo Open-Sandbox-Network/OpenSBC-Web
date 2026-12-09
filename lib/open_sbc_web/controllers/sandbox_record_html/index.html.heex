@@ -1,0 +1,44 @@
+<SandboxComponents.sandbox_shell sandbox={@sandbox} current={:records}>
+  <section class="stack" aria-labelledby="records-heading">
+    <div class="section-header">
+      <h2 id="records-heading">Records</h2>
+      <.link_button
+        :if={@can_manage}
+        href={~p"/manage/#{@sandbox.slug}/records/new"}
+        variant="primary"
+        size="small"
+      >
+        <.icon name="plus" class="icon--small" /> Add a record
+      </.link_button>
+    </div>
+
+    <.kind_filter base={~p"/sandboxes/#{@sandbox.slug}/records"} current={@page.kind} />
+
+    <p :if={@page.entries == []} class="muted">No records yet.</p>
+
+    <ol :if={@page.entries != []} class="record-list">
+      <.record_card :for={entry <- @page.entries} entry={entry} show_sandbox={false} />
+    </ol>
+
+    <.pagination
+      page={@page.page}
+      has_next={@page.has_next}
+      path={~p"/sandboxes/#{@sandbox.slug}/records"}
+      params={kind_params(@page.kind)}
+    />
+  </section>
+
+  <:aside>
+    <.suggest_event_form :if={@viewer} slug={@sandbox.slug} />
+    <section class="panel stack stack--tight" aria-labelledby="records-verify">
+      <h2 id="records-verify" class="directory-aside-title">Check the signatures</h2>
+      <p class="subtle">
+        Every record is signed and linked to the one before it, so changes would show.
+      </p>
+      <p class="subtle">
+        <a href={~p"/records/chains/#{@sandbox.slug}"}>Chain as JSON</a>
+        · <a href={~p"/records/key.json"}>Signing key</a>
+      </p>
+    </section>
+  </:aside>
+</SandboxComponents.sandbox_shell>

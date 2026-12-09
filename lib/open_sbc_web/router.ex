@@ -111,6 +111,7 @@ defmodule OpenSbcWeb.Router do
     get "/sandboxes/:slug/updates/:id", UpdateController, :show
     get "/sandboxes/:slug/jobs", JobController, :sandbox_index
     get "/sandboxes/:slug/technologies", SandboxTechnologyController, :index
+    get "/sandboxes/:slug/records", SandboxRecordController, :index
     get "/sandboxes/:slug/suggestions", SuggestionController, :index
 
     get "/technologies", TechnologyController, :index

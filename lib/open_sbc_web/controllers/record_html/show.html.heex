@@ -3,7 +3,7 @@
     <:breadcrumbs>
       <li><a href={~p"/records"}>Records</a></li>
       <li>
-        <a href={~p"/records?#{[sandbox: @record.entry.sandbox_slug]}"}>
+        <a href={~p"/sandboxes/#{@record.entry.sandbox_slug}/records"}>
           {@record.entry.sandbox_name}
         </a>
       </li>

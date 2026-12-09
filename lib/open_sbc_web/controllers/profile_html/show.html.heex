@@ -50,16 +50,15 @@
 
       <section :if={@owned_sandboxes != []} class="stack" aria-labelledby="profile-owned">
         <h2 id="profile-owned">Sandboxes {pronoun(@own_profile)} run</h2>
-        <ul class="profiles-list">
-          <li :for={sandbox <- @owned_sandboxes} class="profiles-list__item">
-            <.platform_icon
-              name={sandbox.name}
-              src={MediaUrls.url(sandbox.icon_file)}
-              size="small"
-            />
-            <a href={~p"/sandboxes/#{sandbox.slug}"} class="profiles-list__name">
-              {sandbox.name}
-            </a>
+        <ul class="profiles-tiles">
+          <li :for={sandbox <- @owned_sandboxes} class="profiles-tile">
+            <.platform_icon name={sandbox.name} src={MediaUrls.url(sandbox.icon_file)} />
+            <div class="profiles-tile__body">
+              <a href={~p"/sandboxes/#{sandbox.slug}"} class="profiles-tile__name card__link">
+                {sandbox.name}
+              </a>
+              <span class="subtle">Owner</span>
+            </div>
             <.badge :if={!sandbox.published} tone="danger">Hidden</.badge>
           </li>
         </ul>
@@ -67,33 +66,36 @@
 
       <section :if={@sandbox_entries != []} class="stack" aria-labelledby="profile-plays">
         <h2 id="profile-plays">Sandboxes {pronoun(@own_profile)} play</h2>
-        <ul class="profiles-list">
-          <li :for={entry <- @sandbox_entries} class="profiles-list__item">
-            <.platform_icon
-              name={entry.sandbox.name}
-              src={MediaUrls.url(entry.sandbox.icon_file)}
-              size="small"
-            />
-            <div class="profiles-list__body">
-              <div class="cluster cluster--tight">
-                <a href={~p"/sandboxes/#{entry.sandbox.slug}"} class="profiles-list__name">
-                  {entry.sandbox.name}
-                </a>
-                <span :if={entry.favourite} class="profiles-favourite">
-                  <.icon name="heart" class="icon--small" label="Favourite" />
-                </span>
-                <.badge :if={!entry.sandbox.published} tone="danger">Hidden</.badge>
-              </div>
-              <div
-                :if={entry.sandbox_username || entry.profile_url}
-                class="cluster cluster--tight subtle"
-              >
-                <span :if={entry.sandbox_username}>{entry.sandbox_username}</span>
-                <a :if={entry.profile_url} href={entry.profile_url} rel="nofollow noopener ugc">
-                  In-game profile <.icon name="external" class="icon--small" />
-                </a>
-              </div>
+        <ul class="profiles-tiles">
+          <li :for={entry <- @sandbox_entries} class="profiles-tile">
+            <div class="profiles-tile__icon">
+              <.platform_icon
+                name={entry.sandbox.name}
+                src={MediaUrls.url(entry.sandbox.icon_file)}
+              />
+              <span :if={entry.favourite} class="profiles-tile__favourite">
+                <.icon name="heart" class="icon--small" label="Favourite" />
+              </span>
             </div>
+            <div class="profiles-tile__body">
+              <a href={~p"/sandboxes/#{entry.sandbox.slug}"} class="profiles-tile__name">
+                {entry.sandbox.name}
+              </a>
+              <span :if={entry.sandbox_username} class="subtle truncate">
+                {entry.sandbox_username}
+              </span>
+            </div>
+            <a
+              :if={entry.profile_url}
+              href={entry.profile_url}
+              rel="nofollow noopener ugc"
+              class="icon-button"
+              aria-label={"Profile on " <> entry.sandbox.name}
+              title={"Profile on " <> entry.sandbox.name}
+            >
+              <.icon name="external" />
+            </a>
+            <.badge :if={!entry.sandbox.published} tone="danger">Hidden</.badge>
           </li>
         </ul>
       </section>
@@ -106,18 +108,22 @@
           </span>
         </div>
         <ul class="profiles-reviews">
-          <li :for={review <- @reviews} class="card card--interactive">
-            <div class="cluster cluster--spread">
-              <.stars value={review.rating} />
-              <.date at={review.written_at} class="card__meta" />
+          <li :for={review <- @reviews} class="card card--interactive profiles-review">
+            <div class="profiles-review__sandbox">
+              <.platform_icon
+                name={review.sandbox.name}
+                src={MediaUrls.url(review.sandbox.icon_file)}
+                size="small"
+              />
+              <span class="profiles-review__sandbox-name">{review.sandbox.name}</span>
+              <.badge :if={!review.sandbox.published} tone="danger">Hidden</.badge>
+              <.date at={review.written_at} class="card__meta profiles-review__date" />
             </div>
+            <.stars value={review.rating} />
             <a href={review_path(review)} class="card__link profiles-review__title">
               {review_heading(review)}
             </a>
-            <p class="card__meta">
-              {review.sandbox.name}
-              <.badge :if={!review.sandbox.published} tone="danger">Hidden</.badge>
-            </p>
+            <p class="muted line-clamp">{Excerpt.from_markdown(review.excerpt, 220)}</p>
           </li>
         </ul>
       </section>

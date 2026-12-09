@@ -118,14 +118,22 @@ defmodule OpenSbc.Profiles.Infrastructure.EctoProfileRepository do
 
     reviews =
       base
+      |> join(:left, [sandbox: s], icon in MediaRecord, on: icon.id == s.icon_media_id, as: :icon)
       |> order_by([r], desc: r.written_at, desc: r.id)
       |> limit(^limit)
-      |> select([r, sandbox: s], %{
+      |> select([r, sandbox: s, icon: icon], %{
         id: r.id,
         rating: r.rating,
         title: r.title,
+        excerpt: fragment("substr(?, 1, 400)", r.body),
         written_at: r.written_at,
-        sandbox: %{id: s.id, slug: s.slug, name: s.name, published: s.published}
+        sandbox: %{
+          id: s.id,
+          slug: s.slug,
+          name: s.name,
+          published: s.published,
+          icon_file: coalesce(icon.display_file, icon.original_file)
+        }
       })
       |> Repo.all()
 

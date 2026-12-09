@@ -22,8 +22,15 @@ defmodule OpenSbc.Profiles.Application.ProfileRepository do
           id: pos_integer(),
           rating: integer(),
           title: String.t() | nil,
+          excerpt: String.t(),
           written_at: DateTime.t(),
-          sandbox: %{id: pos_integer(), slug: String.t(), name: String.t(), published: boolean()}
+          sandbox: %{
+            id: pos_integer(),
+            slug: String.t(),
+            name: String.t(),
+            published: boolean(),
+            icon_file: String.t() | nil
+          }
         }
 
   @type editable :: %{

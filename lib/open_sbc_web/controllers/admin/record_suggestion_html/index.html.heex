@@ -4,7 +4,7 @@
   <ol :if={@suggestions != []} class="admin-queue">
     <li :for={suggestion <- @suggestions} class="card stack">
       <div class="stack stack--tight">
-        <a href={~p"/records?#{[sandbox: suggestion.sandbox_slug]}"} class="admin-identity__name">
+        <a href={~p"/sandboxes/#{suggestion.sandbox_slug}/records"} class="admin-identity__name">
           {suggestion.sandbox_name}
         </a>
         <span class="subtle">

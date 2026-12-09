@@ -5,6 +5,7 @@ defmodule OpenSbcWeb.ProfileHTML do
 
   import OpenSbcWeb.ProfileComponents
 
+  alias OpenSbc.Input.Domain.Excerpt
   alias OpenSbc.Profiles.Domain.Profile
   alias OpenSbcWeb.{Markdown, MediaUrls}
 

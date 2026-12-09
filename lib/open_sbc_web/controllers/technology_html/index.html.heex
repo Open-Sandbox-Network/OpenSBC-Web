@@ -1,6 +1,8 @@
 <article class="container stack stack--section">
   <.page_header title="Technologies" />
 
+  <.index_nav current={:technologies} />
+
   <.empty_state
     :if={@page.covered_count == 0 and is_nil(@page.search)}
     title="Nothing recorded yet"
