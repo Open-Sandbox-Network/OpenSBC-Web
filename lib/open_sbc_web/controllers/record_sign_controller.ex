@@ -161,8 +161,12 @@ defmodule OpenSbcWeb.RecordSignController do
 
   defp outcome_location({:entry, entry}), do: ~p"/records/#{entry.id}"
   defp outcome_location({:transfer_started, transfer}), do: ~p"/manage/#{transfer.sandbox_slug}"
+  defp outcome_location({:deleted, entry}), do: ~p"/records/#{entry.id}"
 
   defp outcome_notice({:entry, _entry}), do: "Signed and added to Records."
+
+  defp outcome_notice({:deleted, entry}),
+    do: "#{entry.sandbox_name} was deleted. Its records stay public."
 
   defp outcome_notice({:transfer_started, transfer}),
     do: "Transfer started. @#{transfer.to_username} has 7 days to accept it."

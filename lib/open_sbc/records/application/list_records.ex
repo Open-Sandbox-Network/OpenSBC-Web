@@ -9,7 +9,7 @@ defmodule OpenSbc.Records.Application.ListRecords do
   @type page :: %{
           entries: [Entry.t()],
           kind: Entry.kind() | nil,
-          sandbox: RecordRepository.sandbox() | nil,
+          sandbox: RecordRepository.chain_sandbox() | nil,
           page: pos_integer(),
           has_next: boolean()
         }
@@ -45,7 +45,7 @@ defmodule OpenSbc.Records.Application.ListRecords do
   defp sandbox(_repository, slug) when slug in [nil, ""], do: {:ok, nil}
 
   defp sandbox(repository, slug) when is_binary(slug) and byte_size(slug) <= 200 do
-    case repository.sandbox_by_slug(slug) do
+    case repository.chain_by_slug(slug) do
       nil -> {:error, :not_found}
       sandbox -> {:ok, sandbox}
     end

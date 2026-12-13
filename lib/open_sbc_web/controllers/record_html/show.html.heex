@@ -28,7 +28,9 @@
   </div>
 
   <section :if={@record.snapshot} class="stack" aria-labelledby="record-snapshot">
-    <h2 id="record-snapshot">At shutdown</h2>
+    <h2 id="record-snapshot">
+      {if @record.entry.kind == :deleted, do: "Before deletion", else: "At shutdown"}
+    </h2>
     <dl class="definition-list">
       <dt>Rating</dt>
       <dd>

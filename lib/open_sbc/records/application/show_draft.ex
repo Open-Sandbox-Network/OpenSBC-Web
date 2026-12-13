@@ -4,6 +4,7 @@ defmodule OpenSbc.Records.Application.ShowDraft do
   alias OpenSbc.Accounts.Application.ShowConfirmationMethods
   alias OpenSbc.Accounts.Domain.Viewer
   alias OpenSbc.Directory.Application.FetchSandboxSummary
+  alias OpenSbc.Directory.Domain.Listings.ListingDeletion
   alias OpenSbc.Records.Application.{DraftRepository, SuggestionRepository, TransferRepository}
   alias OpenSbc.Records.Domain.{Draft, Entry, Transfer}
 
@@ -96,6 +97,19 @@ defmodule OpenSbc.Records.Application.ShowDraft do
       _closed ->
         {:error, :not_found}
     end
+  end
+
+  defp preview(%Draft{action: :delete, content: content}) do
+    {:ok,
+     %{
+       kind: :deleted,
+       title: ListingDeletion.entry_title(),
+       body: content["reason"],
+       occurred_on: nil,
+       corrects: nil,
+       note:
+         "Signing deletes this sandbox with its reviews, comments, updates, jobs, policy history and website checks. This cannot be undone. Its records stay public."
+     }}
   end
 
   defp preview(%Draft{action: :suggestion, content: content}) do

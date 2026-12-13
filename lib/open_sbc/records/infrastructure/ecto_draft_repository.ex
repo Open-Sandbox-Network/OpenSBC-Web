@@ -13,7 +13,8 @@ defmodule OpenSbc.Records.Infrastructure.EctoDraftRepository do
     "entry" => :entry,
     "suggestion" => :suggestion,
     "transfer_start" => :transfer_start,
-    "transfer_accept" => :transfer_accept
+    "transfer_accept" => :transfer_accept,
+    "delete" => :delete
   }
 
   @impl true

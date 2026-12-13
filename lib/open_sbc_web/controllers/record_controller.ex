@@ -18,7 +18,8 @@ defmodule OpenSbcWeb.RecordController do
         conn
         |> put_page(
           page_title: "Records",
-          page_description: "Signed statements, ownership transfers and shutdowns of sandboxes.",
+          page_description:
+            "Signed statements, ownership transfers, shutdowns and deletions of sandboxes.",
           section: :records,
           canonical_path: ~p"/records"
         )

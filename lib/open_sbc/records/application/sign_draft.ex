@@ -6,7 +6,8 @@ defmodule OpenSbc.Records.Application.SignDraft do
   alias OpenSbc.Records.Application.{DraftActions, DraftRepository, ShowDraft}
   alias OpenSbc.Records.Domain.{Draft, Entry, Transfer}
 
-  @type outcome :: {:entry, Entry.t()} | {:transfer_started, Transfer.t()}
+  @type outcome ::
+          {:entry, Entry.t()} | {:transfer_started, Transfer.t()} | {:deleted, Entry.t()}
   @type failure ::
           :not_found
           | :forbidden

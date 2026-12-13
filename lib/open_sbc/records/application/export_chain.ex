@@ -5,7 +5,7 @@ defmodule OpenSbc.Records.Application.ExportChain do
   alias OpenSbc.Records.Domain.{Chain, Entry}
 
   @type export :: %{
-          sandbox: RecordRepository.sandbox(),
+          sandbox: RecordRepository.chain_sandbox(),
           entries: [Entry.t()],
           verification: :ok | {:error, Chain.problem()},
           key: RecordSigner.public_key()
@@ -16,7 +16,7 @@ defmodule OpenSbc.Records.Application.ExportChain do
     repository = RecordRepository.impl()
     signer = RecordSigner.impl()
 
-    case repository.sandbox_by_slug(slug) do
+    case repository.chain_by_slug(slug) do
       nil ->
         {:error, :not_found}
 

@@ -11,7 +11,8 @@ defmodule OpenSbc.Directory.Infrastructure.Listings.EctoListingRepository do
     EditHistoryRecord,
     OwnerRecord,
     SandboxRecord,
-    ScreenshotRecord
+    ScreenshotRecord,
+    SlugReservation
   }
 
   alias OpenSbc.Media.Infrastructure.MediaRecord
@@ -163,7 +164,7 @@ defmodule OpenSbc.Directory.Infrastructure.Listings.EctoListingRepository do
   end
 
   defp insert_listing(attributes, creator_id) do
-    slug = ListingSlug.generate(attributes.name, &slug_exists?/1)
+    slug = ListingSlug.generate(attributes.name, &SlugReservation.taken?/1)
 
     sandbox =
       SandboxRecord
@@ -197,8 +198,6 @@ defmodule OpenSbc.Directory.Infrastructure.Listings.EctoListingRepository do
   defp name_exists?(name, except_sandbox_id) do
     Repo.exists?(from s in SandboxRecord, where: s.name == ^name and s.id != ^except_sandbox_id)
   end
-
-  defp slug_exists?(slug), do: Repo.exists?(from s in SandboxRecord, where: s.slug == ^slug)
 
   defp next_position(sandbox_id) do
     query =

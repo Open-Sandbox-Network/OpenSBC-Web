@@ -4,6 +4,12 @@ defmodule OpenSbc.Records.Application.RecordRepository do
   alias OpenSbc.Records.Domain.Entry
 
   @type sandbox :: %{id: pos_integer(), slug: String.t(), name: String.t()}
+  @type chain_sandbox :: %{
+          id: pos_integer(),
+          slug: String.t(),
+          name: String.t(),
+          deleted: boolean()
+        }
   @type head :: %{sequence: pos_integer(), hash: String.t()} | nil
   @type filters :: %{
           optional(:kind) => Entry.kind(),
@@ -19,6 +25,7 @@ defmodule OpenSbc.Records.Application.RecordRepository do
   @callback chain(pos_integer()) :: [Entry.t()]
   @callback head(pos_integer()) :: head()
   @callback sandbox_by_slug(String.t()) :: sandbox() | nil
+  @callback chain_by_slug(String.t()) :: chain_sandbox() | nil
 
   def impl, do: OpenSbc.Adapters.of(__MODULE__)
 end

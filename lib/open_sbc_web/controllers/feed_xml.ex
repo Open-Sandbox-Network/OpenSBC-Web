@@ -45,7 +45,10 @@ defmodule OpenSbcWeb.FeedXML do
       "<channel>",
       element("title", "OpenSBC Records"),
       element("link", base_url <> ~p"/records"),
-      element("description", "Signed statements, transfers and shutdowns of sandboxes."),
+      element(
+        "description",
+        "Signed statements, transfers, shutdowns and deletions of sandboxes."
+      ),
       element("language", "en-gb"),
       case entries do
         [newest | _older] -> element("lastBuildDate", rfc822(newest.recorded_at))

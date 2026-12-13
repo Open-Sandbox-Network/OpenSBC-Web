@@ -138,6 +138,8 @@ config :open_sbc, :adapters, %{
     OpenSbc.Records.Infrastructure.EctoSnapshotRepository,
   OpenSbc.Directory.Application.Listings.ShutdownRepository =>
     OpenSbc.Directory.Infrastructure.EctoShutdownRepository,
+  OpenSbc.Directory.Application.Listings.ListingDeletionRepository =>
+    OpenSbc.Directory.Infrastructure.Listings.EctoListingDeletionRepository,
   OpenSbc.Records.Application.TransferRepository =>
     OpenSbc.Records.Infrastructure.EctoTransferRepository,
   OpenSbc.Directory.Application.Listings.OwnershipRepository =>

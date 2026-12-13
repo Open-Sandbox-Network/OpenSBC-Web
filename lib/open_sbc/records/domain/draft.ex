@@ -6,7 +6,7 @@ defmodule OpenSbc.Records.Domain.Draft do
   @enforce_keys [:token_digest, :user_id, :sandbox_id, :action, :content, :expires_at]
   defstruct [:token_digest, :user_id, :sandbox_id, :action, :content, :expires_at]
 
-  @type action :: :entry | :suggestion | :transfer_start | :transfer_accept
+  @type action :: :entry | :suggestion | :transfer_start | :transfer_accept | :delete
   @type t :: %__MODULE__{
           token_digest: String.t(),
           user_id: pos_integer(),

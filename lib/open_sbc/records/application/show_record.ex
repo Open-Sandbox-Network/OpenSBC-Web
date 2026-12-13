@@ -19,7 +19,8 @@ defmodule OpenSbc.Records.Application.ShowRecord do
       {:ok,
        %{
          entry: entry,
-         snapshot: if(entry.kind == :shutdown, do: SnapshotRepository.impl().get(entry.id)),
+         snapshot:
+           if(entry.kind in [:shutdown, :deleted], do: SnapshotRepository.impl().get(entry.id)),
          hash_valid: Chain.hash(entry) == entry.hash,
          signature_valid: RecordSigner.impl().valid?(entry.hash, entry.signature, entry.key_id)
        }}

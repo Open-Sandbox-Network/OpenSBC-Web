@@ -1,0 +1,31 @@
+<div class="container container--prose stack stack--loose">
+  <.page_header
+    title={@sandbox.name}
+    lede="This sandbox was deleted. Its signed records stay here."
+  >
+    <:breadcrumbs>
+      <li><a href={~p"/records"}>Records</a></li>
+      <li aria-current="page">{@sandbox.name}</li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <.kind_filter base={~p"/sandboxes/#{@sandbox.slug}/records"} current={@page.kind} />
+
+  <p :if={@page.entries == []} class="muted">No records of this kind.</p>
+
+  <ol :if={@page.entries != []} class="record-list">
+    <.record_card :for={entry <- @page.entries} entry={entry} show_sandbox={false} />
+  </ol>
+
+  <.pagination
+    page={@page.page}
+    has_next={@page.has_next}
+    path={~p"/sandboxes/#{@sandbox.slug}/records"}
+    params={kind_params(@page.kind)}
+  />
+
+  <p class="subtle">
+    <a href={~p"/records/chains/#{@sandbox.slug}"}>Chain as JSON</a>
+    · <a href={~p"/records/key.json"}>Signing key</a>
+  </p>
+</div>

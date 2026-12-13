@@ -11,11 +11,12 @@ defmodule OpenSbc.Records.Application.DraftActions do
     TransferOwnership
   }
 
-  alias OpenSbc.Directory.Domain.Listings.ListingAccess
+  alias OpenSbc.Directory.Domain.Listings.{ListingAccess, ListingDeletion}
   alias OpenSbc.Directory.Domain.SandboxSummary
 
   alias OpenSbc.Records.Application.{
     AppendEntry,
+    DeleteListing,
     SnapshotRepository,
     SuggestionRepository,
     TransferRepository
@@ -24,8 +25,13 @@ defmodule OpenSbc.Records.Application.DraftActions do
   alias OpenSbc.Records.Domain.{Draft, Entry, EntryRules, Transfer}
 
   @spec perform(Viewer.t(), Draft.t(), DateTime.t()) ::
-          {:ok, {:entry, Entry.t()} | {:transfer_started, Transfer.t()}}
-          | {:error, :not_found | :forbidden | :owner_changed | :already_pending}
+          {:ok, {:entry, Entry.t()} | {:transfer_started, Transfer.t()} | {:deleted, Entry.t()}}
+          | {:error,
+             :not_found
+             | :forbidden
+             | :owner_changed
+             | :already_pending
+             | {:invalid, [{atom(), String.t()}]}}
   def perform(viewer, %Draft{action: :entry} = draft, now) do
     content = entry_content(draft.content, viewer)
 
@@ -119,6 +125,21 @@ defmodule OpenSbc.Records.Application.DraftActions do
     else
       %Transfer{} -> {:error, :not_found}
       error -> error
+    end
+  end
+
+  def perform(viewer, %Draft{action: :delete} = draft, now) do
+    content = %{
+      kind: :deleted,
+      title: ListingDeletion.entry_title(),
+      body: draft.content["reason"],
+      occurred_on: nil,
+      corrects_sequence: nil,
+      signers: [signer(viewer)]
+    }
+
+    with {:ok, entry} <- DeleteListing.call(viewer, draft.sandbox_id, content, now) do
+      {:ok, {:deleted, entry}}
     end
   end
 

@@ -1,0 +1,48 @@
+<div class="container container--form stack stack--loose">
+  <.page_header title={"Delete " <> @sandbox.name}>
+    <:breadcrumbs>
+      <li><a href={~p"/manage"}>Your sandboxes</a></li>
+      <li><a href={~p"/manage/#{@sandbox.slug}"}>{@sandbox.name}</a></li>
+      <li aria-current="page">Delete</li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <.notice :if={@refusal} tone="warning" icon="alert">
+    <p>{@refusal}</p>
+  </.notice>
+
+  <div :if={!@refusal} class="stack stack--loose">
+    <div class="prose">
+      <p>
+        Deleting {@sandbox.name} removes its listing with its reviews, comments, updates, jobs, policy history and website checks.
+      </p>
+      <p>
+        Its records stay public, and a signed record will say that you deleted it. The name in its web address stays reserved.
+      </p>
+      <p><strong>This cannot be undone.</strong></p>
+    </div>
+
+    <.form for={@form} action={~p"/manage/#{@sandbox.slug}/delete"} class="form">
+      <.input
+        field={@form[:name]}
+        label={"Type " <> @sandbox.name <> " to confirm"}
+        autocomplete="off"
+        spellcheck="false"
+        required
+      />
+      <.input
+        field={@form[:reason]}
+        type="textarea"
+        label="Reason"
+        hint="Shown on the public record."
+        rows="4"
+        maxlength={reason_limit()}
+        optional
+      />
+      <div class="form__actions">
+        <.button type="submit" variant="danger">Review and sign</.button>
+        <a href={~p"/manage/#{@sandbox.slug}"}>Keep this sandbox</a>
+      </div>
+    </.form>
+  </div>
+</div>

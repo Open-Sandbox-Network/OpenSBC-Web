@@ -74,6 +74,33 @@ defmodule OpenSbc.Records.Infrastructure.EctoRecordRepository do
     |> Repo.one()
   end
 
+  @impl true
+  def chain_by_slug(slug) do
+    case sandbox_by_slug(slug) do
+      nil -> deleted_chain_by_slug(slug)
+      sandbox -> Map.put(sandbox, :deleted, false)
+    end
+  end
+
+  defp deleted_chain_by_slug(slug) do
+    if Repo.exists?(from s in SandboxRecord, where: s.slug == ^slug) do
+      nil
+    else
+      from(e in RecordEntryRecord,
+        where: is_nil(e.sandbox_id) and e.sandbox_slug == ^slug,
+        order_by: [desc: e.chain_sandbox_id, desc: e.sequence],
+        limit: 1,
+        select: %{
+          id: e.chain_sandbox_id,
+          slug: e.sandbox_slug,
+          name: e.sandbox_name,
+          deleted: true
+        }
+      )
+      |> Repo.one()
+    end
+  end
+
   defp visible do
     from e in RecordEntryRecord,
       as: :entry,

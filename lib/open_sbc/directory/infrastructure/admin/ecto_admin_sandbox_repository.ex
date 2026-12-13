@@ -16,7 +16,8 @@ defmodule OpenSbc.Directory.Infrastructure.Admin.EctoAdminSandboxRepository do
     EditHistoryRecord,
     OwnerRecord,
     SandboxRecord,
-    ScreenshotRecord
+    ScreenshotRecord,
+    SlugReservation
   }
 
   alias OpenSbc.Media.Infrastructure.MediaRecord
@@ -117,7 +118,7 @@ defmodule OpenSbc.Directory.Infrastructure.Admin.EctoAdminSandboxRepository do
   end
 
   @impl true
-  def slug_taken?(slug), do: Repo.exists?(from s in SandboxRecord, where: s.slug == ^slug)
+  def slug_taken?(slug), do: SlugReservation.taken?(slug)
 
   @impl true
   def create(attrs, actor_id) do
