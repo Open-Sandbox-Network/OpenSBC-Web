@@ -185,7 +185,8 @@ if config_env() == :prod do
 
   config :open_sbc, OpenSbc.Repo,
     database: required_env.("DATABASE_PATH"),
-    pool_size: String.to_integer(System.get_env("POOL_SIZE", "5"))
+    pool_size: String.to_integer(System.get_env("POOL_SIZE", "5")),
+    cache_size: -8000
 
   config :open_sbc, :media_path, required_env.("MEDIA_PATH")
 

@@ -25,6 +25,7 @@ RUN mix compile
 RUN mix assets.deploy
 
 COPY config/runtime.exs config/
+COPY rel rel
 RUN mix release
 
 FROM ${RUNNER_IMAGE} AS runner
