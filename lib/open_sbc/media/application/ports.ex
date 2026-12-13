@@ -1,9 +1,10 @@
 defmodule OpenSbc.Media.Application.ImageProcessor do
   @moduledoc false
 
-  @type facts :: %{width: pos_integer(), height: pos_integer(), transparent?: boolean()}
+  @type facts :: %{width: pos_integer(), height: pos_integer(), alpha_channel?: boolean()}
 
   @callback inspect_image(path :: Path.t()) :: {:ok, facts()} | {:error, term()}
+  @callback transparent?(path :: Path.t()) :: boolean()
   @callback encode_avif(source :: Path.t(), target :: Path.t()) :: :ok | {:error, term()}
 
   def impl, do: OpenSbc.Adapters.of(__MODULE__)

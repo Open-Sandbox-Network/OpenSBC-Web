@@ -24,6 +24,8 @@ defmodule OpenSbc.Media.Domain.Image do
     technology_icon: %{max_bytes: 64 * 1024, max_side: 64}
   }
 
+  @largest_side @slots |> Map.values() |> Enum.map(& &1.max_side) |> Enum.max()
+
   @type slot ::
           :avatar
           | :profile_banner
@@ -35,6 +37,9 @@ defmodule OpenSbc.Media.Domain.Image do
 
   @spec slot_limits(slot()) :: %{max_bytes: pos_integer(), max_side: pos_integer()}
   def slot_limits(slot), do: Map.fetch!(@slots, slot)
+
+  @spec largest_pixel_count() :: pos_integer()
+  def largest_pixel_count, do: @largest_side * @largest_side
 
   @spec best_file(t()) :: String.t()
   def best_file(%__MODULE__{display_file: display}) when is_binary(display), do: display

@@ -85,9 +85,14 @@ defmodule OpenSbc.Media.Application.StoreImage do
 
   defp maybe_encode_display(_path, :gif, _facts, _slot), do: nil
   defp maybe_encode_display(_path, _format, _facts, :technology_icon), do: nil
-  defp maybe_encode_display(_path, _format, %{transparent?: true}, _slot), do: nil
 
-  defp maybe_encode_display(path, _format, _facts, _slot) do
+  defp maybe_encode_display(path, _format, facts, _slot) do
+    if facts.alpha_channel? and ImageProcessor.impl().transparent?(path),
+      do: nil,
+      else: encode_display(path)
+  end
+
+  defp encode_display(path) do
     target = MediaStore.impl().scratch_path("avif")
 
     try do
