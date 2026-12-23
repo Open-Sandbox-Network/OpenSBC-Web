@@ -8,7 +8,7 @@ config :open_sbc, OpenSbcWeb.Endpoint,
   http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 
 config :open_sbc, :community,
-  discord_url: "https://discord.gg/EZUAwm5sY8",
+  discord_url: "https://discord.gg/7sGB36rGq",
   source_url: "https://git.open-sbc.org/"
 
 config :open_sbc, :public_url, "http://localhost:4000"
