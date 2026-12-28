@@ -113,7 +113,13 @@
         <.link :if={filtered?(@query)} patch={~p"/index"}>Clear filters</.link>
       </div>
 
-      <ol :if={@entries != []} class="directory-list">
+      <ol :if={@sponsored_entries != [] or @entries != []} class="directory-list">
+        <.sandbox_row
+          :for={promotion <- @sponsored_entries}
+          entry={promotion.entry}
+          campaign_id={promotion.campaign_id}
+          sponsored={true}
+        />
         <.sandbox_row :for={entry <- @entries} entry={entry} />
       </ol>
 

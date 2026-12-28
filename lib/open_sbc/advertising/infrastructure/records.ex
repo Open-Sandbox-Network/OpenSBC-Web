@@ -13,14 +13,15 @@ defmodule OpenSbc.Advertising.Infrastructure.AdCampaignRecord do
     field :suspended, :boolean, default: false
 
     belongs_to :sandbox, OpenSbc.Directory.Infrastructure.SandboxRecord
+    belongs_to :advertiser, OpenSbc.Accounts.Infrastructure.UserRecord
 
     timestamps()
   end
 
   def changeset(campaign, attrs) do
     campaign
-    |> cast(attrs, [:sandbox_id, :target_type, :target_id, :active])
-    |> validate_required([:sandbox_id, :target_type, :target_id])
+    |> cast(attrs, [:sandbox_id, :advertiser_id, :target_type, :target_id, :active])
+    |> validate_required([:sandbox_id, :advertiser_id, :target_type, :target_id])
     |> unique_constraint([:target_type, :target_id])
   end
 end

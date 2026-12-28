@@ -7,23 +7,23 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
 
   alias OpenSbc.Advertising.Infrastructure.AdCampaignRecord
   alias OpenSbc.Community.Infrastructure.{JobRecord, UpdateRecord}
-  alias OpenSbc.Directory.Infrastructure.SandboxRecord
+  alias OpenSbc.Directory.Infrastructure.{DirectoryEntryQuery, SandboxRecord}
   alias OpenSbc.Repo
 
   @impl true
-  def create(sandbox_id, "sandbox", target_id) when sandbox_id == target_id do
+  def create(sandbox_id, advertiser_id, "sandbox", target_id) when sandbox_id == target_id do
     if Repo.exists?(
          from(s in SandboxRecord,
            where: s.id == ^sandbox_id and s.published and is_nil(s.shut_down_on)
          )
        ) do
-      insert_campaign(sandbox_id, "sandbox", target_id)
+      insert_campaign(sandbox_id, advertiser_id, "sandbox", target_id)
     else
       {:error, :invalid_target}
     end
   end
 
-  def create(sandbox_id, "job", target_id) do
+  def create(sandbox_id, advertiser_id, "job", target_id) do
     today = Date.utc_today()
 
     if Repo.exists?(
@@ -36,13 +36,13 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
                is_nil(s.shut_down_on)
          )
        ) do
-      insert_campaign(sandbox_id, "job", target_id)
+      insert_campaign(sandbox_id, advertiser_id, "job", target_id)
     else
       {:error, :invalid_target}
     end
   end
 
-  def create(sandbox_id, "update", target_id) do
+  def create(sandbox_id, advertiser_id, "update", target_id) do
     if Repo.exists?(
          from(u in UpdateRecord,
            join: s in SandboxRecord,
@@ -52,13 +52,14 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
                s.published and is_nil(s.shut_down_on)
          )
        ) do
-      insert_campaign(sandbox_id, "update", target_id)
+      insert_campaign(sandbox_id, advertiser_id, "update", target_id)
     else
       {:error, :invalid_target}
     end
   end
 
-  def create(_sandbox_id, _target_type, _target_id), do: {:error, :invalid_target}
+  def create(_sandbox_id, _advertiser_id, _target_type, _target_id),
+    do: {:error, :invalid_target}
 
   @impl true
   def pause(sandbox_id, campaign_id) do
@@ -137,12 +138,84 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
       order_by: [desc: c.inserted_at],
       limit: ^limit,
       select: %{
+        campaign_id: c.id,
+        advertiser_id: c.advertiser_id,
         title: s.name,
         subtitle: "Sponsored sandbox",
         path: fragment("'/sandboxes/' || ?", s.slug)
       }
     )
     |> Repo.all()
+  end
+
+  @impl true
+  def featured_sandboxes(limit) do
+    campaign_ids =
+      from(c in AdCampaignRecord,
+        join: s in SandboxRecord,
+        on: s.id == c.target_id,
+        where:
+          c.target_type == "sandbox" and c.sandbox_id == s.id and c.active and not c.suspended and
+            s.published and is_nil(s.shut_down_on),
+        order_by: [desc: c.inserted_at, desc: c.id],
+        limit: ^limit,
+        select: {c.id, c.target_id, c.advertiser_id}
+      )
+      |> Repo.all()
+
+    case campaign_ids do
+      [] ->
+        []
+
+      campaigns ->
+        ids = Enum.map(campaigns, &elem(&1, 1))
+
+        entries =
+          DirectoryEntryQuery.published()
+          |> DirectoryEntryQuery.operating()
+          |> where([sandbox: s], s.id in ^ids)
+          |> DirectoryEntryQuery.entries(length(ids))
+
+        entry_by_id = Map.new(entries, &{&1.id, &1})
+
+        Enum.flat_map(campaigns, fn {campaign_id, sandbox_id, advertiser_id} ->
+          case Map.fetch(entry_by_id, sandbox_id) do
+            {:ok, entry} ->
+              [%{campaign_id: campaign_id, advertiser_id: advertiser_id, entry: entry}]
+
+            :error ->
+              []
+          end
+        end)
+    end
+  end
+
+  @impl true
+  def destination(campaign_id) do
+    result =
+      from(c in AdCampaignRecord,
+        join: s in SandboxRecord,
+        on: s.id == c.sandbox_id,
+        left_join: j in JobRecord,
+        on: c.target_type == "job" and j.id == c.target_id and j.sandbox_id == s.id,
+        left_join: u in UpdateRecord,
+        on: c.target_type == "update" and u.id == c.target_id and u.sandbox_id == s.id,
+        where: c.id == ^campaign_id and s.published and is_nil(s.shut_down_on),
+        select:
+          fragment(
+            "CASE WHEN ? = 'sandbox' THEN '/sandboxes/' || ? WHEN ? = 'job' THEN '/jobs/' || ? WHEN ? = 'update' THEN '/sandboxes/' || ? || '/updates/' || ? END",
+            c.target_type,
+            s.slug,
+            c.target_type,
+            j.id,
+            c.target_type,
+            s.slug,
+            u.id
+          )
+      )
+      |> Repo.one()
+
+    if is_binary(result), do: {:ok, result}, else: {:error, :not_found}
   end
 
   def featured("job", limit) do
@@ -159,7 +232,13 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
           is_nil(s.shut_down_on),
       order_by: [desc: c.inserted_at],
       limit: ^limit,
-      select: %{title: j.title, subtitle: "Sponsored role", path: fragment("'/jobs/' || ?", j.id)}
+      select: %{
+        campaign_id: c.id,
+        advertiser_id: c.advertiser_id,
+        title: j.title,
+        subtitle: "Sponsored role",
+        path: fragment("'/jobs/' || ?", j.id)
+      }
     )
     |> Repo.all()
   end
@@ -177,6 +256,8 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
       order_by: [desc: c.inserted_at],
       limit: ^limit,
       select: %{
+        campaign_id: c.id,
+        advertiser_id: c.advertiser_id,
         title: u.title,
         subtitle: "Sponsored update",
         path: fragment("'/sandboxes/' || ? || '/updates/' || ?", s.slug, u.id)
@@ -232,11 +313,11 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
     end
   end
 
-  defp insert_campaign(sandbox_id, target_type, target_id) do
+  defp insert_campaign(sandbox_id, advertiser_id, target_type, target_id) do
     case Repo.get_by(AdCampaignRecord, target_type: target_type, target_id: target_id) do
       %AdCampaignRecord{sandbox_id: ^sandbox_id, active: false} = campaign ->
         campaign
-        |> Ecto.Changeset.change(active: true)
+        |> Ecto.Changeset.change(active: true, advertiser_id: advertiser_id)
         |> Repo.update!()
 
         {:ok, campaign.id}
@@ -245,14 +326,15 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
         {:error, :already_promoted}
 
       nil ->
-        insert_new_campaign(sandbox_id, target_type, target_id)
+        insert_new_campaign(sandbox_id, advertiser_id, target_type, target_id)
     end
   end
 
-  defp insert_new_campaign(sandbox_id, target_type, target_id) do
+  defp insert_new_campaign(sandbox_id, advertiser_id, target_type, target_id) do
     changeset =
       AdCampaignRecord.changeset(%AdCampaignRecord{}, %{
         sandbox_id: sandbox_id,
+        advertiser_id: advertiser_id,
         target_type: target_type,
         target_id: target_id
       })

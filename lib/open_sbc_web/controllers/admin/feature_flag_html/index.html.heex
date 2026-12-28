@@ -6,6 +6,10 @@
     The support_portal flag controls public search and new tickets. Signed-in users can still
     access their tickets and manage consent; support staff can still manage tickets.
   </p>
+  <p class="muted">
+    Keep advertising_billing disabled until Stripe keys and the /stripe/webhook endpoint are
+    configured.
+  </p>
 
   <section :for={flag <- @flags} class="panel stack">
     <div class="cluster cluster--spread">

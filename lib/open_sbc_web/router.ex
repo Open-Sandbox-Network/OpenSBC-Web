@@ -35,6 +35,10 @@ defmodule OpenSbcWeb.Router do
     plug :accepts, ["xml", "rss"]
   end
 
+  pipeline :stripe_webhook do
+    plug :accepts, ["json"]
+  end
+
   pipeline :signed_in do
     plug OpenSbcWeb.Plugs.Viewer, :require_signed_in
   end
@@ -57,6 +61,19 @@ defmodule OpenSbcWeb.Router do
     get "/updates.xml", FeedController, :updates
     get "/records.xml", FeedController, :records
     get "/sitemap.xml", FeedController, :sitemap
+  end
+
+  scope "/", OpenSbcWeb do
+    pipe_through :stripe_webhook
+
+    post "/stripe/webhook", StripeWebhookController, :create
+  end
+
+  scope "/", OpenSbcWeb do
+    pipe_through :browser
+
+    get "/advertising/:id/view", PromotionTrackingController, :view
+    get "/advertising/:id/click", PromotionTrackingController, :click
   end
 
   scope "/embed", OpenSbcWeb do
@@ -88,6 +105,7 @@ defmodule OpenSbcWeb.Router do
     get "/sandboxes/:slug/updates/new", UpdateController, :new
     get "/sandboxes/:slug/advertising", AdvertisingController, :index
     post "/sandboxes/:slug/advertising", AdvertisingController, :create
+    post "/sandboxes/:slug/advertising/top-up", AdvertisingController, :top_up
     delete "/sandboxes/:slug/advertising/:id", AdvertisingController, :pause
     get "/support/tickets/new", SupportController, :new
     get "/support/queue", SupportController, :staff_queue

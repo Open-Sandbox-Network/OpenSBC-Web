@@ -33,7 +33,24 @@
     <div class="grid">
       <article :for={ad <- @sponsored_ads} class="card stack stack--tight">
         <.badge tone="accent">Sponsored</.badge>
-        <h3><a href={ad.path}>{ad.title}</a></h3>
+        <h3>
+          <a
+            href={
+              ~p"/advertising/#{ad.campaign_id}/click?token=#{OpenSbcWeb.PromotionTracking.token(ad.campaign_id, "click")}"
+            }
+          >
+            {ad.title}
+          </a>
+        </h3>
+        <img
+          class="ad-view-pixel"
+          src={
+            ~p"/advertising/#{ad.campaign_id}/view?token=#{OpenSbcWeb.PromotionTracking.token(ad.campaign_id, "view")}"
+          }
+          alt=""
+          width="1"
+          height="1"
+        />
       </article>
     </div>
   </section>

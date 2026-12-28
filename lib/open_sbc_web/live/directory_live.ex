@@ -5,6 +5,7 @@ defmodule OpenSbcWeb.DirectoryLive do
 
   import OpenSbcWeb.DirectoryComponents
 
+  alias OpenSbc.Advertising.Application.Promotions
   alias OpenSbc.Directory.Application.SearchDirectory
   alias OpenSbc.Directory.Domain.DirectoryQuery
   alias OpenSbc.FeatureFlags.Application.FeatureFlags
@@ -64,10 +65,21 @@ defmodule OpenSbcWeb.DirectoryLive do
   def handle_params(params, uri, socket) do
     {:ok, result} = SearchDirectory.call(params)
 
+    sponsored_entries =
+      if DirectoryQuery.filtered?(result.query) do
+        []
+      else
+        Promotions.featured_sandboxes()
+      end
+
+    sponsored_ids = MapSet.new(sponsored_entries, & &1.entry.id)
+    entries = Enum.reject(result.entries, &MapSet.member?(sponsored_ids, &1.id))
+
     {:noreply,
      assign(socket,
        query: result.query,
-       entries: result.entries,
+       entries: entries,
+       sponsored_entries: sponsored_entries,
        total: result.total,
        has_more: result.has_more,
        technologies: result.technologies,

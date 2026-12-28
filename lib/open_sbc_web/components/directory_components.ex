@@ -30,6 +30,8 @@ defmodule OpenSbcWeb.DirectoryComponents do
   def member_name(%{username: username}), do: username
 
   attr :entry, DirectoryEntry, required: true
+  attr :sponsored, :boolean, default: false
+  attr :campaign_id, :integer, default: nil
 
   def sandbox_row(assigns) do
     ~H"""
@@ -37,17 +39,35 @@ defmodule OpenSbcWeb.DirectoryComponents do
       <.platform_icon name={@entry.name} src={MediaUrls.url(@entry.icon_file)} />
       <div class="directory-row__body">
         <div class="cluster cluster--tight">
-          <a class="directory-row__name card__link" href={~p"/sandboxes/#{@entry.slug}"}>
+          <a class="directory-row__name card__link" href={sandbox_row_path(@entry.slug, @campaign_id)}>
             {@entry.name}
           </a>
           <.site_state_marker state={@entry.site_state} />
           <.domain_verified_badge :if={@entry.verified} />
           <.badge :if={@entry.featured} tone="positive">Featured</.badge>
+          <.badge :if={@sponsored} tone="accent">Sponsored</.badge>
+          <details :if={@sponsored} class="directory-row__sponsor-info">
+            <summary>Why this ad?</summary>
+            <p>
+              This listing is sponsored because its owner has an active promotion. Promotion
+              affects visibility, not ratings or review counts.
+            </p>
+          </details>
         </div>
         <p :if={@entry.description} class="directory-row__description line-clamp muted">
           {@entry.description}
         </p>
       </div>
+      <img
+        :if={@campaign_id}
+        class="ad-view-pixel"
+        src={
+          ~p"/advertising/#{@campaign_id}/view?token=#{OpenSbcWeb.PromotionTracking.token(@campaign_id, "view")}"
+        }
+        alt=""
+        width="1"
+        height="1"
+      />
       <div class="directory-row__meta">
         <.stars :if={@entry.rating_count > 0} value={@entry.average_rating} />
         <span :if={@entry.rating_count == 0} class="subtle">No ratings yet</span>
@@ -56,6 +76,12 @@ defmodule OpenSbcWeb.DirectoryComponents do
       </div>
     </li>
     """
+  end
+
+  def sandbox_row_path(slug, nil), do: ~p"/sandboxes/#{slug}"
+  def sandbox_row_path(_slug, campaign_id) do
+    token = OpenSbcWeb.PromotionTracking.token(campaign_id, "click")
+    ~p"/advertising/#{campaign_id}/click?token=#{token}"
   end
 
   attr :entry, DirectoryEntry, required: true

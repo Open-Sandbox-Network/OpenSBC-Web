@@ -43,5 +43,13 @@ Build the `Dockerfile` and set these variables:
 | `RESEND_API_KEY`, `MAIL_FROM` | Outgoing email |
 | `RECORDS_SIGNING_KEY` | Base64 32-byte Ed25519 seed that signs Records entries |
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | Optional, for Discord linking |
+| `STRIPE_SECRET_KEY` | Optional Stripe secret key for advertising credit Checkout |
+| `STRIPE_WEBHOOK_SECRET` | Optional endpoint signing secret for `/stripe/webhook` |
 
 Migrations run on start. The health check is `/health`.
+
+Advertising billing is disabled by default. Configure both Stripe values, add a webhook for
+`checkout.session.completed` at `/stripe/webhook`, then enable the `advertising_billing` feature
+flag in the admin panel. Credits cost $0.10 per verified click or $1.00 per 1,000 verified views.
+Each advertiser receives a one-time $50 ad credit after $50 of actual promotion usage. Credit
+top-ups are $5-$500 and are non-withdrawable.
