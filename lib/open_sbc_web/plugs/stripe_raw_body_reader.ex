@@ -18,7 +18,11 @@ defmodule OpenSbcWeb.Plugs.StripeRawBodyReader do
     chunks = [chunk | Map.get(conn.private, :stripe_raw_body_chunks, [])]
 
     if complete? do
-      Plug.Conn.put_private(conn, :stripe_raw_body, chunks |> Enum.reverse() |> IO.iodata_to_binary())
+      Plug.Conn.put_private(
+        conn,
+        :stripe_raw_body,
+        chunks |> Enum.reverse() |> IO.iodata_to_binary()
+      )
     else
       Plug.Conn.put_private(conn, :stripe_raw_body_chunks, chunks)
     end

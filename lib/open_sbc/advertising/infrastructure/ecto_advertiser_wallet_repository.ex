@@ -12,15 +12,23 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoAdvertiserWalletRepository do
   }
 
   alias OpenSbc.Directory.Infrastructure.SandboxRecord
+  alias OpenSbc.FeatureFlags.Application.FeatureFlags
   alias OpenSbc.Repo
 
   @micro_per_cent 1_000
+  @feature_keys %{
+    "sandbox" => "advertising_sandboxes",
+    "job" => "advertising_jobs",
+    "update" => "advertising_updates"
+  }
 
   @impl true
   def balance(user_id) do
     case Repo.get_by(AdvertiserWalletRecord, user_id: user_id) do
       nil -> %{balance_microunits: 0, total_spent_microunits: 0, milestone_credit_granted: false}
-      wallet -> wallet |> Map.take([:balance_microunits, :total_spent_microunits, :milestone_credit_granted])
+      wallet ->
+        wallet
+        |> Map.take([:balance_microunits, :total_spent_microunits, :milestone_credit_granted])
     end
   end
 
@@ -67,8 +75,6 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoAdvertiserWalletRepository do
   @impl true
   def record_usage(campaign_id, kind, visitor_hash, day, viewer_id, cost, milestone, reward) do
     Repo.transaction(fn ->
-      clear_expired_visitor_hashes(day)
-
       case campaign_advertiser(campaign_id) do
         nil ->
           Repo.rollback(:not_found)
@@ -77,30 +83,38 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoAdvertiserWalletRepository do
           Repo.rollback(:self_interaction)
 
         {user_id, campaign} ->
-          wallet = ensure_wallet(user_id)
+          case billing_state(campaign.target_type) do
+            :trial ->
+              :free_trial
 
-          now = DateTime.utc_now(:second)
+            state when state in [:on, :required, :payment_required] ->
+              wallet = ensure_wallet(user_id)
+              now = DateTime.utc_now(:second)
 
-          case Repo.insert_all(
-                 AdvertisingBillingEventRecord,
-                 [
-                   %{
-                     user_id: user_id,
-                     campaign_id: campaign.id,
-                     kind: "ad_#{kind}",
-                     amount_microunits: -cost,
-                     visitor_hash: visitor_hash,
-                     event_day: day,
-                     inserted_at: now
-                   }
-                 ],
-                 on_conflict: :nothing
-               ) do
-            {1, _rows} ->
-              debit_wallet(wallet, campaign, cost, milestone, reward)
+              case Repo.insert_all(
+                     AdvertisingBillingEventRecord,
+                     [
+                       %{
+                         user_id: user_id,
+                         campaign_id: campaign.id,
+                         kind: "ad_#{kind}",
+                         amount_microunits: -cost,
+                         visitor_hash: visitor_hash,
+                         event_day: day,
+                         inserted_at: now
+                       }
+                     ],
+                     on_conflict: :nothing
+                   ) do
+                {1, _rows} ->
+                  debit_wallet(wallet, campaign, cost, milestone, reward)
 
-            {0, _rows} ->
-              Repo.rollback(:duplicate)
+                {0, _rows} ->
+                  Repo.rollback(:duplicate)
+              end
+
+            _unavailable ->
+              Repo.rollback(:not_available)
           end
       end
     end)
@@ -110,6 +124,19 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoAdvertiserWalletRepository do
       {:error, :self_interaction} -> :self_interaction
       {:error, reason} -> {:error, reason}
     end
+  end
+
+  @impl true
+  def prune_expired_events(cutoff) do
+    {updated, _rows} =
+      Repo.update_all(
+        from(e in AdvertisingBillingEventRecord,
+          where: not is_nil(e.visitor_hash) and e.event_day < ^cutoff
+        ),
+        set: [visitor_hash: nil]
+      )
+
+    updated
   end
 
   defp debit_wallet(wallet, campaign, cost, milestone, reward) do
@@ -156,16 +183,34 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoAdvertiserWalletRepository do
   end
 
   defp campaign_advertiser(campaign_id) do
+    today = Date.utc_today()
+
     Repo.one(
       from c in AdCampaignRecord,
         join: s in SandboxRecord,
         on: s.id == c.sandbox_id,
+        left_join: j in OpenSbc.Community.Infrastructure.JobRecord,
+        on: c.target_type == "job" and j.id == c.target_id and j.sandbox_id == s.id,
+        left_join: u in OpenSbc.Community.Infrastructure.UpdateRecord,
+        on: c.target_type == "update" and u.id == c.target_id and u.sandbox_id == s.id,
         where:
-          c.id == ^campaign_id and not is_nil(c.advertiser_id) and c.active and not c.suspended and
+          c.id == ^campaign_id and not is_nil(c.advertiser_id) and c.active and
+            not c.suspended and
             s.published and
-            is_nil(s.shut_down_on),
+            is_nil(s.shut_down_on) and
+            ((c.target_type == "sandbox" and c.target_id == s.id) or
+               (c.target_type == "job" and not is_nil(j.id) and j.status == "open" and
+                  (is_nil(j.deadline) or j.deadline >= ^today)) or
+               (c.target_type == "update" and not is_nil(u.id) and u.status == "published")),
         select: {c.advertiser_id, c}
     )
+  end
+
+  defp billing_state(target_type) do
+    case Map.fetch(@feature_keys, target_type) do
+      {:ok, key} -> FeatureFlags.state(key)
+      :error -> :off
+    end
   end
 
   defp ensure_wallet(user_id) do
@@ -179,14 +224,4 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoAdvertiserWalletRepository do
 
     Repo.get_by!(AdvertiserWalletRecord, user_id: user_id)
   end
-
-  defp clear_expired_visitor_hashes(day) do
-    Repo.update_all(
-      from(e in AdvertisingBillingEventRecord,
-        where: not is_nil(e.visitor_hash) and e.event_day < ^day
-      ),
-      set: [visitor_hash: nil]
-    )
-  end
-
 end

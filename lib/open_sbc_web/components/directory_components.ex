@@ -32,6 +32,7 @@ defmodule OpenSbcWeb.DirectoryComponents do
   attr :entry, DirectoryEntry, required: true
   attr :sponsored, :boolean, default: false
   attr :campaign_id, :integer, default: nil
+  attr :tracking_visitor, :string, required: true
 
   def sandbox_row(assigns) do
     ~H"""
@@ -39,7 +40,10 @@ defmodule OpenSbcWeb.DirectoryComponents do
       <.platform_icon name={@entry.name} src={MediaUrls.url(@entry.icon_file)} />
       <div class="directory-row__body">
         <div class="cluster cluster--tight">
-          <a class="directory-row__name card__link" href={sandbox_row_path(@entry.slug, @campaign_id)}>
+          <a
+            class="directory-row__name card__link"
+            href={sandbox_row_path(@entry.slug, @campaign_id, @tracking_visitor)}
+          >
             {@entry.name}
           </a>
           <.site_state_marker state={@entry.site_state} />
@@ -62,7 +66,11 @@ defmodule OpenSbcWeb.DirectoryComponents do
         :if={@campaign_id}
         class="ad-view-pixel"
         src={
-          ~p"/advertising/#{@campaign_id}/view?token=#{OpenSbcWeb.PromotionTracking.token(@campaign_id, "view")}"
+          ~p"/advertising/#{@campaign_id}/view?token=#{OpenSbcWeb.PromotionTracking.token(
+            @campaign_id,
+            "view",
+            @tracking_visitor
+          )}"
         }
         alt=""
         width="1"
@@ -78,9 +86,9 @@ defmodule OpenSbcWeb.DirectoryComponents do
     """
   end
 
-  def sandbox_row_path(slug, nil), do: ~p"/sandboxes/#{slug}"
-  def sandbox_row_path(_slug, campaign_id) do
-    token = OpenSbcWeb.PromotionTracking.token(campaign_id, "click")
+  def sandbox_row_path(slug, nil, _visitor), do: ~p"/sandboxes/#{slug}"
+  def sandbox_row_path(_slug, campaign_id, visitor) do
+    token = OpenSbcWeb.PromotionTracking.token(campaign_id, "click", visitor)
     ~p"/advertising/#{campaign_id}/click?token=#{token}"
   end
 

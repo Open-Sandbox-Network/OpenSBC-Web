@@ -40,10 +40,10 @@ defmodule OpenSbcWeb.AdvertisingController do
              conn.assigns.viewer.id,
              slug,
              amount_cents,
-           Application.fetch_env!(:open_sbc, :public_url) <>
-             ~p"/sandboxes/#{slug}/advertising?checkout=success",
-           Application.fetch_env!(:open_sbc, :public_url) <>
-             ~p"/sandboxes/#{slug}/advertising?checkout=cancelled"
+             Application.fetch_env!(:open_sbc, :public_url) <>
+               ~p"/sandboxes/#{slug}/advertising?checkout=success",
+             Application.fetch_env!(:open_sbc, :public_url) <>
+               ~p"/sandboxes/#{slug}/advertising?checkout=cancelled"
            ) do
       redirect(conn, external: checkout_url)
     else
@@ -161,7 +161,12 @@ defmodule OpenSbcWeb.AdvertisingController do
   defp positive_amount(_value), do: {:error, :invalid_amount}
 
   defp maybe_checkout_flash(conn, %{"checkout" => "success"}),
-    do: put_flash(conn, :info, "Payment is processing. Your credits appear after Stripe confirms it.")
+    do:
+      put_flash(
+        conn,
+        :info,
+        "Payment is processing. Your credits appear after Stripe confirms it."
+      )
 
   defp maybe_checkout_flash(conn, %{"checkout" => "cancelled"}),
     do: put_flash(conn, :info, "Checkout was cancelled; no payment was taken.")

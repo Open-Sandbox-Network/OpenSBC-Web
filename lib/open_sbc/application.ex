@@ -23,7 +23,8 @@ defmodule OpenSbc.Application do
         OpenSbc.Verification.Infrastructure.RecheckScheduler,
         OpenSbc.Monitoring.Infrastructure.MonitorScheduler,
         OpenSbc.Policies.Infrastructure.PolicyScheduler,
-        OpenSbc.Support.Infrastructure.DiagnosticPruner
+        OpenSbc.Support.Infrastructure.DiagnosticPruner,
+        OpenSbc.Advertising.Infrastructure.BillingEventPruner
       ],
       else: []
   end

@@ -83,7 +83,11 @@
         <h3>
           <a
             href={
-              ~p"/advertising/#{ad.campaign_id}/click?token=#{OpenSbcWeb.PromotionTracking.token(ad.campaign_id, "click")}"
+              ~p"/advertising/#{ad.campaign_id}/click?token=#{OpenSbcWeb.PromotionTracking.token(
+                ad.campaign_id,
+                "click",
+                @tracking_visitor
+              )}"
             }
           >
             {ad.title}
@@ -92,7 +96,11 @@
         <img
           class="ad-view-pixel"
           src={
-            ~p"/advertising/#{ad.campaign_id}/view?token=#{OpenSbcWeb.PromotionTracking.token(ad.campaign_id, "view")}"
+            ~p"/advertising/#{ad.campaign_id}/view?token=#{OpenSbcWeb.PromotionTracking.token(
+              ad.campaign_id,
+              "view",
+              @tracking_visitor
+            )}"
           }
           alt=""
           width="1"

@@ -43,9 +43,12 @@ defmodule OpenSbcWeb.DirectoryLive do
   ]
 
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
     {:ok,
      assign(socket,
+       tracking_visitor:
+         Map.get(session, "promotion_tracking_visitor") ||
+           Map.get(session, :promotion_tracking_visitor),
        section: :index,
        site_banner: ShowActiveBanner.call(),
        support_portal_available: FeatureFlags.enabled?("support_portal"),

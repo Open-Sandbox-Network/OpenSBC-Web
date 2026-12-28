@@ -133,25 +133,37 @@ defmodule OpenSbcWeb.SupportController do
     if enabled? and not portal_available?(conn) do
       not_found(conn)
     else
-      SupportPortal.set_diagnostic_consent(conn.assigns.viewer, enabled?)
+      case SupportPortal.set_diagnostic_consent(conn.assigns.viewer, enabled?) do
+        :ok ->
+          message =
+            if enabled?,
+              do: "Server-error diagnostics enabled. Only error status and page path are stored.",
+              else: "Server-error diagnostics disabled and existing diagnostic events removed."
 
-      message =
-        if enabled?,
-          do: "Server-error diagnostics enabled. Only error status and page path are stored.",
-          else: "Server-error diagnostics disabled and existing diagnostic events removed."
+          conn
+          |> put_flash(:info, message)
+          |> redirect(to: ~p"/support")
 
-      conn
-      |> put_flash(:info, message)
-      |> redirect(to: ~p"/support")
+        {:error, _reason} ->
+          conn
+          |> put_flash(:error, "Could not update diagnostic consent. Please try again.")
+          |> redirect(to: ~p"/support")
+      end
     end
   end
 
   def diagnostics_consent(conn, _params) do
-    SupportPortal.set_diagnostic_consent(conn.assigns.viewer, false)
+    case SupportPortal.set_diagnostic_consent(conn.assigns.viewer, false) do
+      :ok ->
+        conn
+        |> put_flash(:info, "Server-error diagnostics disabled and existing events removed.")
+        |> redirect(to: ~p"/support")
 
-    conn
-    |> put_flash(:info, "Server-error diagnostics disabled and existing events removed.")
-    |> redirect(to: ~p"/support")
+      {:error, _reason} ->
+        conn
+        |> put_flash(:error, "Could not update diagnostic consent. Please try again.")
+        |> redirect(to: ~p"/support")
+    end
   end
 
   def account_consent(conn, %{"id" => id, "consent" => consent})

@@ -47,7 +47,6 @@ defmodule OpenSbc.Support.Application.SupportPortal do
 
   def set_diagnostic_consent(%Viewer{} = viewer, enabled?) when is_boolean(enabled?) do
     SupportRepository.impl().set_diagnostic_consent(viewer.id, enabled?)
-    :ok
   end
 
   def diagnostic_consent?(%Viewer{} = viewer),

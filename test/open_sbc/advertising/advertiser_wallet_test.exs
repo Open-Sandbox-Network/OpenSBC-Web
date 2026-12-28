@@ -4,15 +4,20 @@ defmodule OpenSbc.Advertising.AdvertiserWalletTest do
   alias OpenSbc.Accounts.Infrastructure.UserRecord
   alias OpenSbc.Advertising.Application.{AdvertiserWallet, StripeCheckout}
   alias OpenSbc.Advertising.Infrastructure.{AdCampaignRecord, AdvertiserWalletRecord}
+  alias OpenSbc.Community.Infrastructure.JobRecord
   alias OpenSbc.Directory.Infrastructure.{OwnerRecord, SandboxRecord}
+  alias OpenSbc.FeatureFlags.Infrastructure.FeatureFlagRecord
 
   test "a Stripe top-up is idempotent and $50 of ad usage grants one $50 credit" do
+    set_feature("advertising_sandboxes", enabled: true, starts_at: nil, trial_until: nil)
+
     advertiser = Repo.insert!(%UserRecord{username: "wallet-advertiser", password_hash: "test"})
     sandbox = Repo.insert!(%SandboxRecord{name: "Wallet sandbox", slug: "wallet-sandbox"})
 
     Repo.insert!(%OwnerRecord{
       sandbox_id: sandbox.id,
       user_id: advertiser.id,
+      assigned_at: DateTime.utc_now(:second),
       active: true
     })
 
@@ -56,6 +61,85 @@ defmodule OpenSbc.Advertising.AdvertiserWalletTest do
     assert wallet.balance_microunits == 5_000_000
     assert wallet.total_spent_microunits == 5_000_000
     assert wallet.milestone_credit_granted
+  end
+
+  test "advertising views are free and do not require a wallet during the trial" do
+    set_feature(
+      "advertising_sandboxes",
+      enabled: true,
+      starts_at: nil,
+      trial_until: DateTime.add(DateTime.utc_now(:second), 1, :day)
+    )
+
+    advertiser = Repo.insert!(%UserRecord{username: "trial-advertiser", password_hash: "test"})
+    sandbox = Repo.insert!(%SandboxRecord{name: "Trial sandbox", slug: "trial-sandbox"})
+
+    campaign =
+      Repo.insert!(%AdCampaignRecord{
+        sandbox_id: sandbox.id,
+        advertiser_id: advertiser.id,
+        target_type: "sandbox",
+        target_id: sandbox.id,
+        active: true
+      })
+
+    assert :free_trial =
+             AdvertiserWallet.record_view(campaign.id, "trial-visitor", Date.utc_today(), nil)
+
+    assert Repo.get_by(AdvertiserWalletRecord, user_id: advertiser.id) == nil
+  end
+
+  test "closed targets and disabled ad features cannot accrue charges" do
+    set_feature("advertising_jobs", enabled: true, starts_at: nil, trial_until: nil)
+
+    advertiser = Repo.insert!(%UserRecord{username: "job-advertiser", password_hash: "test"})
+    sandbox = Repo.insert!(%SandboxRecord{name: "Job sandbox", slug: "job-sandbox"})
+
+    job =
+      Repo.insert!(%JobRecord{
+        sandbox_id: sandbox.id,
+        author_id: advertiser.id,
+        position_type: "moderator",
+        title: "Moderator",
+        description: "Help",
+        requirements: "Experience",
+        application_method: ""
+      })
+
+    campaign =
+      Repo.insert!(%AdCampaignRecord{
+        sandbox_id: sandbox.id,
+        advertiser_id: advertiser.id,
+        target_type: "job",
+        target_id: job.id,
+        active: true
+      })
+
+    :ok = AdvertiserWallet.credit_topup(advertiser.id, "cs_test_job", 500)
+    wallet_before = AdvertiserWallet.balance(advertiser.id).balance_microunits
+
+    job |> Ecto.Changeset.change(status: "closed") |> Repo.update!()
+
+    assert {:error, :not_found} =
+             AdvertiserWallet.record_click(
+               campaign.id,
+               "closed-job-visitor",
+               Date.utc_today(),
+               nil
+             )
+
+    job |> Ecto.Changeset.change(status: "open") |> Repo.update!()
+    set_feature("advertising_jobs", enabled: false, starts_at: nil, trial_until: nil)
+
+    assert {:error, :not_available} =
+             AdvertiserWallet.record_click(
+               campaign.id,
+               "disabled-job-visitor",
+               Date.utc_today(),
+               nil
+             )
+
+    assert AdvertiserWallet.balance(advertiser.id).balance_microunits == wallet_before
   end
 
   test "Stripe webhooks must be signed and credit a Checkout session only once" do
@@ -102,5 +186,11 @@ defmodule OpenSbc.Advertising.AdvertiserWalletTest do
 
     wallet = AdvertiserWallet.balance(advertiser.id)
     assert wallet.balance_microunits == 5_000_000
+  end
+
+  defp set_feature(key, attrs) do
+    Repo.get!(FeatureFlagRecord, key)
+    |> Ecto.Changeset.change(attrs)
+    |> Repo.update!()
   end
 end

@@ -8,7 +8,7 @@ defmodule OpenSbc.Community.Application.SubmitJobApplication do
   @applications_per_hour 3
   @applications_per_ip_per_hour 20
 
-  def call(job_id, params, remote_ip) do
+  def call(job_id, params, client_ip) when is_binary(client_ip) do
     with {:ok, %{job: job, accepting: accepting?}} <- ShowJob.call(job_id, nil),
          true <- job.ats_enabled || {:error, :not_enabled},
          true <- accepting? || {:error, :closed},
@@ -23,7 +23,7 @@ defmodule OpenSbc.Community.Application.SubmitJobApplication do
          :ok <-
            CheckRate.call(
              "job-application-ip",
-             remote_ip |> :inet.ntoa() |> List.to_string(),
+             client_ip,
              @applications_per_ip_per_hour,
              3600
            ),

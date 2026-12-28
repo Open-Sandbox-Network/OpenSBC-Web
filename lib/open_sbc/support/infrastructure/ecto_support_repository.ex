@@ -143,17 +143,31 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
   def set_diagnostic_consent(user_id, enabled) do
     now = DateTime.utc_now(:second)
 
-    Repo.insert!(
-      %DiagnosticConsentRecord{user_id: user_id, enabled: enabled, updated_at: now},
-      on_conflict: [set: [enabled: enabled, updated_at: now]],
-      conflict_target: [:user_id]
+    Repo.transact(
+      fn ->
+        Repo.insert!(
+          %DiagnosticConsentRecord{user_id: user_id, enabled: enabled, updated_at: now},
+          on_conflict: [set: [enabled: enabled, updated_at: now]],
+          conflict_target: [:user_id]
+        )
+
+        if not enabled do
+          Repo.delete_all(from(e in DiagnosticEventRecord, where: e.user_id == ^user_id))
+
+          Repo.update_all(
+            from(t in TicketRecord, where: t.user_id == ^user_id),
+            set: [diagnostic_summary: nil]
+          )
+        end
+
+        :ok
+      end,
+      mode: :immediate
     )
-
-    if not enabled do
-      Repo.delete_all(from(e in DiagnosticEventRecord, where: e.user_id == ^user_id))
+    |> case do
+      {:ok, :ok} -> :ok
+      {:error, reason} -> {:error, reason}
     end
-
-    :ok
   end
 
   @impl true
@@ -163,36 +177,44 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
 
   @impl true
   def record_server_error(user_id, path, status_code) when status_code >= 500 do
-    if diagnostic_consent?(user_id) do
-      now = DateTime.utc_now(:second)
-      cutoff = DateTime.add(now, -30, :day)
+    case Repo.transact(
+           fn ->
+             if diagnostic_consent?(user_id) do
+               now = DateTime.utc_now(:second)
+               cutoff = DateTime.add(now, -30, :day)
 
-      Repo.insert!(%DiagnosticEventRecord{
-        user_id: user_id,
-        path: String.slice(path, 0, 200),
-        status_code: status_code,
-        inserted_at: now
-      })
+               Repo.insert!(%DiagnosticEventRecord{
+                 user_id: user_id,
+                 path: String.slice(path, 0, 200),
+                 status_code: status_code,
+                 inserted_at: now
+               })
 
-      from(e in DiagnosticEventRecord,
-        where: e.user_id == ^user_id and e.inserted_at >= ^cutoff
-      )
-      |> order_by([e], desc: e.inserted_at, desc: e.id)
-      |> limit(100)
-      |> select([e], e.id)
-      |> Repo.all()
-      |> then(fn retained_ids ->
-        Repo.delete_all(
-          from(e in DiagnosticEventRecord,
-            where:
-              e.user_id == ^user_id and
-                (e.inserted_at < ^cutoff or e.id not in ^retained_ids)
-          )
-        )
-      end)
+               from(e in DiagnosticEventRecord,
+                 where: e.user_id == ^user_id and e.inserted_at >= ^cutoff
+               )
+               |> order_by([e], desc: e.inserted_at, desc: e.id)
+               |> limit(100)
+               |> select([e], e.id)
+               |> Repo.all()
+               |> then(fn retained_ids ->
+                 Repo.delete_all(
+                   from(e in DiagnosticEventRecord,
+                     where:
+                       e.user_id == ^user_id and
+                         (e.inserted_at < ^cutoff or e.id not in ^retained_ids)
+                   )
+                 )
+               end)
+             end
+
+             :ok
+           end,
+           mode: :immediate
+         ) do
+      {:ok, :ok} -> :ok
+      {:error, reason} -> {:error, reason}
     end
-
-    :ok
   end
 
   def record_server_error(_user_id, _path, _status_code), do: :ok

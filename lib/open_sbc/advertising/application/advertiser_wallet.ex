@@ -45,4 +45,7 @@ defmodule OpenSbc.Advertising.Application.AdvertiserWallet do
   end
 
   def cents_to_microunits(cents) when is_integer(cents), do: cents * @microunits_per_cent
+
+  def prune_expired_events(cutoff),
+    do: WalletRepository.impl().prune_expired_events(cutoff)
 end

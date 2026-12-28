@@ -4,6 +4,7 @@ defmodule OpenSbcWeb.Router do
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
+    plug OpenSbcWeb.Plugs.PromotionTrackingVisitor
     plug :fetch_flash
     plug :protect_from_forgery
     plug OpenSbcWeb.Plugs.SecurityHeaders

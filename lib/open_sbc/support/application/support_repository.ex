@@ -9,9 +9,10 @@ defmodule OpenSbc.Support.Application.SupportRepository do
   @callback replies(pos_integer(), boolean()) :: [map()]
   @callback add_reply(map()) :: :ok | {:error, term()}
   @callback set_status(pos_integer(), String.t()) :: :ok | {:error, :not_found}
-  @callback set_diagnostic_consent(pos_integer(), boolean()) :: :ok
+  @callback set_diagnostic_consent(pos_integer(), boolean()) :: :ok | {:error, term()}
   @callback diagnostic_consent?(pos_integer()) :: boolean()
-  @callback record_server_error(pos_integer(), String.t(), pos_integer()) :: :ok
+  @callback record_server_error(pos_integer(), String.t(), pos_integer()) ::
+              :ok | {:error, term()}
   @callback recent_diagnostics(pos_integer(), pos_integer()) :: [map()]
   @callback prune_diagnostics(DateTime.t()) :: non_neg_integer()
   @callback sandbox_owner?(pos_integer()) :: boolean()

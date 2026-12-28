@@ -117,4 +117,10 @@ defmodule OpenSbcWeb.JobApplicationTest do
     assert Repo.get_by!(JobApplicationRecord, candidate_email: "alex@example.com").status ==
              "received"
   end
+
+  test "applicant records are not cacheable", %{manager: manager, job: job} do
+    response = get(manager, ~p"/jobs/#{job.id}/applications")
+    assert response.status == 200
+    assert Plug.Conn.get_resp_header(response, "cache-control") == ["no-store"]
+  end
 end

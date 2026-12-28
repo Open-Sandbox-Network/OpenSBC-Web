@@ -64,10 +64,10 @@ defmodule OpenSbc.Advertising.Application.StripeCheckout do
     settings = Application.fetch_env!(:open_sbc, :stripe)
 
     form = [
-      mode: "payment",
-      success_url: success_url,
-      cancel_url: cancel_url,
-      client_reference_id: Integer.to_string(user_id),
+      {"mode", "payment"},
+      {"success_url", success_url},
+      {"cancel_url", cancel_url},
+      {"client_reference_id", Integer.to_string(user_id)},
       {"line_items[0][quantity]", "1"},
       {"line_items[0][price_data][currency]", "usd"},
       {"line_items[0][price_data][unit_amount]", Integer.to_string(amount_cents)},

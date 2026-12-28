@@ -5,7 +5,7 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
 
   import Ecto.Query
 
-  alias OpenSbc.Advertising.Infrastructure.AdCampaignRecord
+  alias OpenSbc.Advertising.Infrastructure.{AdCampaignRecord, AdvertiserWalletRecord}
   alias OpenSbc.Community.Infrastructure.{JobRecord, UpdateRecord}
   alias OpenSbc.Directory.Infrastructure.{DirectoryEntryQuery, SandboxRecord}
   alias OpenSbc.Repo
@@ -75,6 +75,20 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
   end
 
   @impl true
+  def pause_for_advertiser(advertiser_id, campaign_id) do
+    case Repo.update_all(
+           from(c in AdCampaignRecord,
+             where:
+               c.id == ^campaign_id and c.advertiser_id == ^advertiser_id and c.active
+           ),
+           set: [active: false, updated_at: DateTime.utc_now(:second)]
+         ) do
+      {0, _rows} -> {:error, :not_found}
+      {_count, _rows} -> :ok
+    end
+  end
+
+  @impl true
   def list_for_sandbox(sandbox_id) do
     from(c in AdCampaignRecord,
       where: c.sandbox_id == ^sandbox_id,
@@ -88,6 +102,48 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
       }
     )
     |> Repo.all()
+  end
+
+  @impl true
+  def list_for_advertiser(slug, advertiser_id) do
+    case Repo.get_by(SandboxRecord, slug: slug) do
+      nil ->
+        {:error, :not_found}
+
+      sandbox ->
+        sandbox_name = sandbox.name
+        campaigns =
+          from(c in AdCampaignRecord,
+            left_join: j in JobRecord,
+            on: c.target_type == "job" and j.id == c.target_id and j.sandbox_id == c.sandbox_id,
+            left_join: u in UpdateRecord,
+            on:
+              c.target_type == "update" and u.id == c.target_id and
+                u.sandbox_id == c.sandbox_id,
+            where: c.sandbox_id == ^sandbox.id and c.advertiser_id == ^advertiser_id,
+            order_by: [desc: c.inserted_at],
+            select: %{
+              id: c.id,
+              target_type: c.target_type,
+              target_id: c.target_id,
+              active: c.active,
+              suspended: c.suspended,
+              label:
+                fragment(
+                  "CASE WHEN ? = 'sandbox' THEN ? WHEN ? = 'job' THEN ? WHEN ? = 'update' THEN ? END",
+                  c.target_type,
+                  ^sandbox_name,
+                  c.target_type,
+                  j.title,
+                  c.target_type,
+                  u.title
+                )
+            }
+          )
+          |> Repo.all()
+
+        {:ok, %{id: sandbox.id, name: sandbox.name, slug: sandbox.slug}, campaigns}
+    end
   end
 
   @impl true
@@ -126,16 +182,31 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
     sandbox ++ jobs ++ updates
   end
 
+  def featured(type, limit), do: featured(type, limit, nil)
+
   @impl true
-  def featured("sandbox", limit) do
+  def featured(type, limit, minimum_balance) do
+    case type do
+      "sandbox" -> featured_sandbox(limit, minimum_balance)
+      "job" -> featured_job(limit, minimum_balance)
+      "update" -> featured_update(limit, minimum_balance)
+      _other -> []
+    end
+  end
+
+  defp featured_sandbox(limit, minimum_balance) do
     from(c in AdCampaignRecord,
       join: s in SandboxRecord,
       on: s.id == c.target_id,
+      left_join: w in AdvertiserWalletRecord,
+      on: w.user_id == c.advertiser_id,
       where:
-        c.target_type == "sandbox" and c.sandbox_id == s.id and c.active and not c.suspended and
+        c.target_type == "sandbox" and not is_nil(c.advertiser_id) and
+          c.sandbox_id == s.id and c.active and not c.suspended and
           s.published and
+          (is_nil(^minimum_balance) or w.balance_microunits >= ^minimum_balance) and
           is_nil(s.shut_down_on),
-      order_by: [desc: c.inserted_at],
+      order_by: [desc: c.inserted_at, desc: c.id],
       limit: ^limit,
       select: %{
         campaign_id: c.id,
@@ -148,15 +219,22 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
     |> Repo.all()
   end
 
+  def featured_sandboxes(limit), do: featured_sandboxes(limit, nil)
+
   @impl true
-  def featured_sandboxes(limit) do
+  def featured_sandboxes(limit, minimum_balance) do
     campaign_ids =
       from(c in AdCampaignRecord,
         join: s in SandboxRecord,
         on: s.id == c.target_id,
+        left_join: w in AdvertiserWalletRecord,
+        on: w.user_id == c.advertiser_id,
         where:
-          c.target_type == "sandbox" and c.sandbox_id == s.id and c.active and not c.suspended and
-            s.published and is_nil(s.shut_down_on),
+          c.target_type == "sandbox" and not is_nil(c.advertiser_id) and
+            c.sandbox_id == s.id and c.active and not c.suspended and
+            s.published and
+            (is_nil(^minimum_balance) or w.balance_microunits >= ^minimum_balance) and
+            is_nil(s.shut_down_on),
         order_by: [desc: c.inserted_at, desc: c.id],
         limit: ^limit,
         select: {c.id, c.target_id, c.advertiser_id}
@@ -218,7 +296,7 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
     if is_binary(result), do: {:ok, result}, else: {:error, :not_found}
   end
 
-  def featured("job", limit) do
+  defp featured_job(limit, minimum_balance) do
     today = Date.utc_today()
 
     from(c in AdCampaignRecord,
@@ -226,11 +304,15 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
       on: j.id == c.target_id,
       join: s in SandboxRecord,
       on: s.id == j.sandbox_id,
+      left_join: w in AdvertiserWalletRecord,
+      on: w.user_id == c.advertiser_id,
       where:
-        c.target_type == "job" and c.sandbox_id == j.sandbox_id and c.active and not c.suspended and
+        c.target_type == "job" and not is_nil(c.advertiser_id) and
+          c.sandbox_id == j.sandbox_id and c.active and not c.suspended and
+          (is_nil(^minimum_balance) or w.balance_microunits >= ^minimum_balance) and
           j.status == "open" and (is_nil(j.deadline) or j.deadline >= ^today) and s.published and
           is_nil(s.shut_down_on),
-      order_by: [desc: c.inserted_at],
+      order_by: [desc: c.inserted_at, desc: c.id],
       limit: ^limit,
       select: %{
         campaign_id: c.id,
@@ -243,17 +325,21 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
     |> Repo.all()
   end
 
-  def featured("update", limit) do
+  defp featured_update(limit, minimum_balance) do
     from(c in AdCampaignRecord,
       join: u in UpdateRecord,
       on: u.id == c.target_id,
       join: s in SandboxRecord,
       on: s.id == u.sandbox_id,
+      left_join: w in AdvertiserWalletRecord,
+      on: w.user_id == c.advertiser_id,
       where:
-        c.target_type == "update" and c.sandbox_id == u.sandbox_id and c.active and
+        c.target_type == "update" and not is_nil(c.advertiser_id) and
+          c.sandbox_id == u.sandbox_id and c.active and
           not c.suspended and
+          (is_nil(^minimum_balance) or w.balance_microunits >= ^minimum_balance) and
           u.status == "published" and s.published and is_nil(s.shut_down_on),
-      order_by: [desc: c.inserted_at],
+      order_by: [desc: c.inserted_at, desc: c.id],
       limit: ^limit,
       select: %{
         campaign_id: c.id,
@@ -265,8 +351,6 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
     )
     |> Repo.all()
   end
-
-  def featured(_type, _limit), do: []
 
   @impl true
   def list_admin(page, limit) do

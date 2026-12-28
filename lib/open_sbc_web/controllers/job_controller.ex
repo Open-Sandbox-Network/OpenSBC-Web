@@ -24,6 +24,7 @@ defmodule OpenSbcWeb.JobController do
   alias OpenSbc.FeatureFlags.Application.FeatureFlags
   alias OpenSbc.Advertising.Application.Promotions
   alias OpenSbc.Advertising.Application.HousePromotions
+  alias OpenSbcWeb.ClientAddress
 
   @description_length 200
 
@@ -217,6 +218,7 @@ defmodule OpenSbcWeb.JobController do
           page_description: "Review and manage applications for #{listing.job.title}.",
           section: :index
         )
+        |> put_resp_header("cache-control", "no-store")
         |> render(:applications, listing)
 
       {:error, :forbidden} ->
@@ -230,7 +232,7 @@ defmodule OpenSbcWeb.JobController do
   def submit_application(conn, %{"id" => id} = params) do
     application_params = nested_params(params, "application")
 
-    case SubmitJobApplication.call(id, application_params, conn.remote_ip) do
+    case SubmitJobApplication.call(id, application_params, ClientAddress.ip(conn)) do
       {:ok, _application_id} ->
         conn
         |> put_flash(:info, "Your application has been sent to the hiring team.")

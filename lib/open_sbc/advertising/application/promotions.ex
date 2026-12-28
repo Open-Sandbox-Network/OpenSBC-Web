@@ -3,6 +3,7 @@ defmodule OpenSbc.Advertising.Application.Promotions do
 
   alias OpenSbc.Advertising.Application.CampaignRepository
   alias OpenSbc.Advertising.Application.{AdvertiserWallet, StripeCheckout}
+  alias OpenSbc.Accounts.Domain.Viewer
   alias OpenSbc.Community.Application.AuthorisePosting
   alias OpenSbc.Community.Domain.RecordId
   alias OpenSbc.FeatureFlags.Application.FeatureFlags
@@ -27,11 +28,10 @@ defmodule OpenSbc.Advertising.Application.Promotions do
 
     cond do
       StripeCheckout.available?() and state in [:trial, :on, :required, :payment_required] ->
-        CampaignRepository.impl().featured(target_type, @limit)
-        |> with_available_balance()
+        CampaignRepository.impl().featured(target_type, @limit, minimum_balance(state))
 
       not StripeCheckout.billing_enabled?() and state in [:trial, :on, :required] ->
-        CampaignRepository.impl().featured(target_type, @limit)
+        CampaignRepository.impl().featured(target_type, @limit, nil)
 
       true ->
         []
@@ -43,11 +43,10 @@ defmodule OpenSbc.Advertising.Application.Promotions do
 
     cond do
       StripeCheckout.available?() and state in [:trial, :on, :required, :payment_required] ->
-        CampaignRepository.impl().featured_sandboxes(@limit)
-        |> with_available_balance()
+        CampaignRepository.impl().featured_sandboxes(@limit, minimum_balance(state))
 
       not StripeCheckout.billing_enabled?() and state in [:trial, :on, :required] ->
-        CampaignRepository.impl().featured_sandboxes(@limit)
+        CampaignRepository.impl().featured_sandboxes(@limit, nil)
 
       true ->
         []
@@ -73,49 +72,15 @@ defmodule OpenSbc.Advertising.Application.Promotions do
   end
 
   def manage(slug, viewer) do
-    with {:ok, sandbox} <- AuthorisePosting.call(slug, viewer) do
-      all_targets = CampaignRepository.impl().targets_for_sandbox(sandbox.id)
-      states = Map.new(@feature_keys, fn {type, key} -> {type, FeatureFlags.state(key)} end)
+    case AuthorisePosting.call(slug, viewer) do
+      {:ok, sandbox} ->
+        manage_authorized(sandbox, viewer)
 
-      target_labels =
-        Map.new(all_targets, fn target ->
-          {{target.target_type, target.target_id}, target.label}
-        end)
+      {:error, :forbidden} when is_struct(viewer, Viewer) ->
+        manage_as_advertiser(slug, viewer)
 
-      campaigns = CampaignRepository.impl().list_for_sandbox(sandbox.id)
-
-      campaigns =
-        Enum.map(campaigns, fn campaign ->
-          label =
-            Map.get(target_labels, {campaign.target_type, campaign.target_id}, "Unavailable item")
-
-          Map.put(campaign, :label, label)
-        end)
-
-      billing_enabled? = StripeCheckout.billing_enabled?()
-      billing_available? = StripeCheckout.available?()
-
-      balance_available? =
-        billing_available? and
-          AdvertiserWallet.balance(viewer.id).balance_microunits >= @minimum_view_balance
-
-      {:ok,
-       %{
-         sandbox: sandbox,
-         campaigns: campaigns,
-         targets:
-           Enum.filter(all_targets, fn target ->
-             state = states[target.target_type]
-
-             if billing_enabled? do
-               billing_available? and balance_available? and
-                 state in [:trial, :on, :required, :payment_required]
-             else
-               state in [:trial, :on, :required]
-             end
-           end),
-         states: states
-       }}
+      error ->
+        error
     end
   end
 
@@ -129,10 +94,73 @@ defmodule OpenSbc.Advertising.Application.Promotions do
 
   def create(_slug, _viewer, _target_type, _target_id), do: {:error, :invalid_target}
 
-  def pause(slug, viewer, campaign_id) do
-    with {:ok, sandbox} <- AuthorisePosting.call(slug, viewer),
-         {:ok, id} <- positive_id(campaign_id) do
-      CampaignRepository.impl().pause(sandbox.id, id)
+  def pause(slug, %Viewer{id: advertiser_id} = viewer, campaign_id) do
+    with {:ok, id} <- positive_id(campaign_id) do
+      case CampaignRepository.impl().pause_for_advertiser(advertiser_id, id) do
+        :ok ->
+          :ok
+
+        {:error, :not_found} ->
+          with {:ok, sandbox} <- AuthorisePosting.call(slug, viewer) do
+            CampaignRepository.impl().pause(sandbox.id, id)
+          end
+      end
+    end
+  end
+
+  def pause(_slug, _viewer, _campaign_id), do: {:error, :forbidden}
+
+  defp manage_authorized(sandbox, viewer) do
+    all_targets = CampaignRepository.impl().targets_for_sandbox(sandbox.id)
+    states = feature_states()
+
+    target_labels =
+      Map.new(all_targets, fn target ->
+        {{target.target_type, target.target_id}, target.label}
+      end)
+
+    campaigns =
+      sandbox.id
+      |> CampaignRepository.impl().list_for_sandbox()
+      |> Enum.map(fn campaign ->
+        label =
+          Map.get(target_labels, {campaign.target_type, campaign.target_id}, "Unavailable item")
+        Map.put(campaign, :label, label)
+      end)
+
+    billing_enabled? = StripeCheckout.billing_enabled?()
+    billing_available? = StripeCheckout.available?()
+    balance_available? =
+      billing_available? and
+        AdvertiserWallet.balance(viewer.id).balance_microunits >= @minimum_view_balance
+
+    targets =
+      Enum.filter(all_targets, fn target ->
+        state = states[target.target_type]
+
+        cond do
+          not billing_enabled? -> state in [:trial, :on, :required]
+          not billing_available? -> false
+          state == :trial -> true
+          state in [:on, :required, :payment_required] -> balance_available?
+          true -> false
+        end
+      end)
+
+    {:ok, %{sandbox: sandbox, campaigns: campaigns, targets: targets, states: states}}
+  end
+
+  defp manage_as_advertiser(slug, viewer) do
+    with {:ok, sandbox, campaigns} <-
+           CampaignRepository.impl().list_for_advertiser(slug, viewer.id),
+         true <- campaigns != [] || {:error, :forbidden} do
+      {:ok,
+       %{
+         sandbox: sandbox,
+         campaigns: Enum.map(campaigns, &Map.put(&1, :label, &1.label || "Unavailable item")),
+         targets: [],
+         states: feature_states()
+       }}
     end
   end
 
@@ -149,7 +177,8 @@ defmodule OpenSbc.Advertising.Application.Promotions do
     cond do
       StripeCheckout.billing_enabled?() and StripeCheckout.available?() and
           state in [:trial, :on, :required, :payment_required] and
-          AdvertiserWallet.balance(user_id).balance_microunits >= @minimum_view_balance ->
+          (state == :trial or
+             AdvertiserWallet.balance(user_id).balance_microunits >= @minimum_view_balance) ->
         :ok
 
       not StripeCheckout.billing_enabled?() and state in [:trial, :on, :required] ->
@@ -160,10 +189,9 @@ defmodule OpenSbc.Advertising.Application.Promotions do
     end
   end
 
-  defp with_available_balance(promotions) do
-    Enum.filter(promotions, fn promotion ->
-      AdvertiserWallet.balance(promotion.advertiser_id).balance_microunits >=
-        @minimum_view_balance
-    end)
-  end
+  defp minimum_balance(:trial), do: nil
+  defp minimum_balance(_paid_state), do: @minimum_view_balance
+
+  defp feature_states,
+    do: Map.new(@feature_keys, fn {type, key} -> {type, FeatureFlags.state(key)} end)
 end

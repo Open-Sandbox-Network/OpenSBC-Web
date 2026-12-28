@@ -7,6 +7,7 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
 
   alias OpenSbc.Advertising.Infrastructure.{
     AdCampaignRecord,
+    AdvertiserWalletRecord,
     EctoCampaignRepository,
     HouseAdRecord
   }
@@ -60,7 +61,12 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
   test "suspension survives owner pause and reactivation" do
     owner = Repo.insert!(%UserRecord{username: "sandbox-owner", password_hash: "test"})
     sandbox = Repo.insert!(%SandboxRecord{name: "Example", slug: "ad-example", published: true})
-    Repo.insert!(%OwnerRecord{sandbox_id: sandbox.id, user_id: owner.id, active: true})
+    Repo.insert!(%OwnerRecord{
+      sandbox_id: sandbox.id,
+      user_id: owner.id,
+      assigned_at: DateTime.utc_now(:second),
+      active: true
+    })
 
     campaign =
       Repo.insert!(%AdCampaignRecord{
@@ -90,7 +96,12 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
   test "job and update campaigns are hidden while suspended" do
     owner = Repo.insert!(%UserRecord{username: "ad-owner", password_hash: "test"})
     sandbox = Repo.insert!(%SandboxRecord{name: "Example", slug: "ad-targets", published: true})
-    Repo.insert!(%OwnerRecord{sandbox_id: sandbox.id, user_id: owner.id, active: true})
+    Repo.insert!(%OwnerRecord{
+      sandbox_id: sandbox.id,
+      user_id: owner.id,
+      assigned_at: DateTime.utc_now(:second),
+      active: true
+    })
 
     job =
       Repo.insert!(%JobRecord{
@@ -132,5 +143,91 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
     assert {:ok, campaigns} = ManagePromotions.campaigns(@admin, 1)
     assert Enum.any?(campaigns, &(&1.target_title == "Moderator"))
     assert Enum.any?(campaigns, &(&1.target_title == "News"))
+  end
+
+  test "funded campaigns are selected before the featured slot limit" do
+    funded_owner =
+      Repo.insert!(%UserRecord{username: "funded-advertiser", password_hash: "test"})
+
+    funded_sandbox =
+      Repo.insert!(%SandboxRecord{name: "Funded", slug: "funded-ad", published: true})
+
+    funded_campaign =
+      Repo.insert!(%AdCampaignRecord{
+        sandbox_id: funded_sandbox.id,
+        advertiser_id: funded_owner.id,
+        target_type: "sandbox",
+        target_id: funded_sandbox.id,
+        active: true
+      })
+
+    Repo.update!(
+      Ecto.Changeset.change(funded_campaign,
+        inserted_at: DateTime.add(DateTime.utc_now(:second), -60, :second)
+      )
+    )
+
+    Repo.insert!(%AdvertiserWalletRecord{
+      user_id: funded_owner.id,
+      balance_microunits: 1_000
+    })
+
+    for index <- 1..4 do
+      owner =
+        Repo.insert!(%UserRecord{
+          username: "empty-advertiser-#{index}",
+          password_hash: "test"
+        })
+
+      sandbox =
+        Repo.insert!(%SandboxRecord{
+          name: "Unfunded #{index}",
+          slug: "unfunded-ad-#{index}",
+          published: true
+        })
+
+      Repo.insert!(%AdCampaignRecord{
+        sandbox_id: sandbox.id,
+        advertiser_id: owner.id,
+        target_type: "sandbox",
+        target_id: sandbox.id,
+        active: true
+      })
+    end
+
+    assert [%{campaign_id: campaign_id}] =
+             EctoCampaignRepository.featured("sandbox", 4, 100)
+
+    assert campaign_id == funded_campaign.id
+  end
+
+  test "advertisers can pause their campaign after losing sandbox ownership" do
+    former_owner = Repo.insert!(%UserRecord{username: "former-owner", password_hash: "test"})
+    sandbox = Repo.insert!(%SandboxRecord{name: "Transferred", slug: "transferred-ad"})
+
+    Repo.insert!(%OwnerRecord{
+      sandbox_id: sandbox.id,
+      user_id: former_owner.id,
+      assigned_at: DateTime.utc_now(:second),
+      active: false
+    })
+
+    campaign =
+      Repo.insert!(%AdCampaignRecord{
+        sandbox_id: sandbox.id,
+        advertiser_id: former_owner.id,
+        target_type: "sandbox",
+        target_id: sandbox.id,
+        active: true
+      })
+
+    viewer = %Viewer{id: former_owner.id, username: former_owner.username, role: :user}
+
+    assert {:ok, %{campaigns: [%{id: campaign_id}]}} =
+             Promotions.manage(sandbox.slug, viewer)
+
+    assert campaign_id == campaign.id
+    assert :ok = Promotions.pause(sandbox.slug, viewer, Integer.to_string(campaign.id))
+    refute Repo.get!(AdCampaignRecord, campaign.id).active
   end
 end

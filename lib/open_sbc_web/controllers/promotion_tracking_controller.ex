@@ -5,13 +5,19 @@ defmodule OpenSbcWeb.PromotionTrackingController do
 
   alias OpenSbc.Advertising.Application.Promotions
   alias OpenSbc.Community.Domain.RecordId
+  alias OpenSbcWeb.ClientAddress
 
   @pixel <<71, 73, 70, 56, 57, 97, 1, 0, 1, 0, 128, 0, 0, 0, 0, 0, 255, 255, 255, 33, 249, 4,
            1, 0, 0, 0, 0, 44, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 68, 1, 0, 59>>
 
   def view(conn, %{"id" => value}) do
     with {:ok, campaign_id} <- RecordId.parse(value) do
-      if OpenSbcWeb.PromotionTracking.valid?(campaign_id, "view", conn.params["token"]) do
+      if OpenSbcWeb.PromotionTracking.valid?(
+           campaign_id,
+           "view",
+           conn.params["token"],
+           tracking_visitor(conn)
+         ) do
         case Promotions.record_view(
                campaign_id,
                visitor_hash(conn, campaign_id),
@@ -35,7 +41,13 @@ defmodule OpenSbcWeb.PromotionTrackingController do
   def click(conn, %{"id" => value}) do
     with {:ok, campaign_id} <- RecordId.parse(value),
          {:ok, path} <- Promotions.destination(campaign_id) do
-      if OpenSbcWeb.PromotionTracking.valid?(campaign_id, "click", conn.params["token"]) do
+      if OpenSbcWeb.PromotionTracking.valid?(
+           campaign_id,
+           "click",
+           conn.params["token"],
+           tracking_visitor(conn)
+         ) and
+           click_navigation?(conn) do
         case Promotions.record_click(
                campaign_id,
                visitor_hash(conn, campaign_id),
@@ -70,7 +82,7 @@ defmodule OpenSbcWeb.PromotionTrackingController do
       Application.fetch_env!(:open_sbc, :records_signing_key)
       |> Base.decode64!()
 
-    ip = conn.remote_ip |> :inet.ntoa() |> List.to_string()
+    ip = ClientAddress.ip(conn)
     day = Date.utc_today() |> Date.to_iso8601()
     :crypto.mac(
       :hmac,
@@ -80,6 +92,18 @@ defmodule OpenSbcWeb.PromotionTrackingController do
     )
     |> Base.encode16(case: :lower)
   end
+
+  defp click_navigation?(conn) do
+    with ["navigate"] <- get_req_header(conn, "sec-fetch-mode"),
+         ["document"] <- get_req_header(conn, "sec-fetch-dest"),
+         [site] when site in ["same-origin", "none"] <- get_req_header(conn, "sec-fetch-site") do
+      true
+    else
+      _headers -> false
+    end
+  end
+
+  defp tracking_visitor(conn), do: get_session(conn, "promotion_tracking_visitor")
 
   defp viewer_id(%{assigns: %{viewer: %{id: id}}}), do: id
   defp viewer_id(_conn), do: nil

@@ -46,7 +46,10 @@ defmodule OpenSbc.Support.AccountAccessTest do
     refute AccountPolicy.can_change_role?(agent, :user)
   end
 
-  test "support staff can find resolved tickets and reopen them", %{agent: agent, ticket: ticket} do
+  test "support staff can find resolved tickets and reopen them", %{
+    agent: agent,
+    ticket: ticket
+  } do
     admin = %Viewer{id: 3, username: "admin", role: :admin}
     assert :ok = SupportPortal.set_status(ticket.id, admin, "resolved")
     assert {:ok, tickets} = SupportPortal.staff_queue(agent, "resolved")
@@ -110,6 +113,30 @@ defmodule OpenSbc.Support.AccountAccessTest do
     assert {:ok, id} = SupportPortal.create_ticket(owner, params)
     assert {:ok, %{ticket: ticket}} = SupportPortal.show_ticket(id, owner)
     assert ticket.diagnostic_summary =~ "/jobs"
+  end
+
+  test "revoking diagnostic consent deletes events and saved summaries", %{owner: owner} do
+    on_exit(fn -> ClearAttempts.call("support-ticket", owner.id) end)
+
+    :ok = SupportPortal.set_diagnostic_consent(owner, true)
+    :ok = EctoSupportRepository.record_server_error(owner.id, "/jobs/:id", 500)
+
+    assert {:ok, ticket_id} =
+             SupportPortal.create_ticket(owner, %{
+               "subject" => "Error",
+               "description" => "Page failed",
+               "diagnostics_consent" => "true"
+             })
+
+    assert {:ok, %{ticket: %{diagnostic_summary: summary}}} =
+             SupportPortal.show_ticket(ticket_id, owner)
+
+    assert summary =~ "/jobs/:id"
+    assert :ok = SupportPortal.set_diagnostic_consent(owner, false)
+    assert EctoSupportRepository.recent_diagnostics(owner.id, 20) == []
+
+    assert {:ok, %{ticket: %{diagnostic_summary: nil}}} =
+             SupportPortal.show_ticket(ticket_id, owner)
   end
 
   test "corrections to an invalid ticket do not exhaust the ticket allowance", %{owner: owner} do

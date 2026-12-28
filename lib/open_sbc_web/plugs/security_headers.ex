@@ -4,6 +4,7 @@ defmodule OpenSbcWeb.Plugs.SecurityHeaders do
   import Phoenix.Controller, only: [put_secure_browser_headers: 2]
 
   @turnstile "https://challenges.cloudflare.com"
+  @stripe_checkout "https://checkout.stripe.com"
 
   def init(options), do: options
 
@@ -28,7 +29,7 @@ defmodule OpenSbcWeb.Plugs.SecurityHeaders do
         "connect-src 'self'",
         "frame-src #{@turnstile}",
         "frame-ancestors 'none'",
-        "form-action 'self' https://discord.com",
+        "form-action 'self' https://discord.com #{@stripe_checkout}",
         "base-uri 'self'",
         "object-src 'none'"
       ],
