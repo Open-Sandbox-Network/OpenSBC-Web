@@ -21,7 +21,7 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoHouseAdRepository do
 
   @impl true
   def list do
-    Repo.all(from ad in HouseAdRecord, order_by: [asc: ad.surface, asc: ad.position, asc: ad.id])
+    Repo.all(from(ad in HouseAdRecord, order_by: [asc: ad.surface, asc: ad.position, asc: ad.id]))
   end
 
   @impl true
@@ -35,7 +35,9 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoHouseAdRepository do
   @impl true
   def update(id, attrs) do
     case Repo.get(HouseAdRecord, id) do
-      nil -> {:error, :not_found}
+      nil ->
+        {:error, :not_found}
+
       ad ->
         case Repo.update(Ecto.Changeset.change(ad, attrs)) do
           {:ok, _ad} -> :ok

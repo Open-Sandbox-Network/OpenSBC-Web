@@ -30,6 +30,7 @@ defmodule OpenSbc.Advertising.Application.Promotions do
   def manage(slug, viewer) do
     with {:ok, sandbox} <- AuthorisePosting.call(slug, viewer) do
       all_targets = CampaignRepository.impl().targets_for_sandbox(sandbox.id)
+
       target_labels =
         Map.new(all_targets, fn target ->
           {{target.target_type, target.target_id}, target.label}
@@ -39,7 +40,9 @@ defmodule OpenSbc.Advertising.Application.Promotions do
 
       campaigns =
         Enum.map(campaigns, fn campaign ->
-          label = Map.get(target_labels, {campaign.target_type, campaign.target_id}, "Unavailable item")
+          label =
+            Map.get(target_labels, {campaign.target_type, campaign.target_id}, "Unavailable item")
+
           Map.put(campaign, :label, label)
         end)
 
@@ -56,7 +59,8 @@ defmodule OpenSbc.Advertising.Application.Promotions do
 
   def create(slug, viewer, target_type, target_id) when is_binary(target_id) do
     with {:ok, sandbox} <- AuthorisePosting.call(slug, viewer),
-         true <- feature_state(target_type) in [:trial, :on, :required] || {:error, :not_available},
+         true <-
+           feature_state(target_type) in [:trial, :on, :required] || {:error, :not_available},
          {:ok, id} <- positive_id(target_id),
          result <- CampaignRepository.impl().create(sandbox.id, target_type, id) do
       result

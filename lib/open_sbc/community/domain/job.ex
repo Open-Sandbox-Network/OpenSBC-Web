@@ -243,8 +243,10 @@ defmodule OpenSbc.Community.Domain.Job do
     do: {:error, {:deadline, "Enter the closing date as a real date, for example 2027-03-31."}}
 
   defp ats_enabled(_value, :required), do: {:ok, true}
+
   defp ats_enabled(value, state) when state in [:trial, :on],
     do: {:ok, value in ["true", "1", "on", true]}
+
   defp ats_enabled(_value, _feature_state), do: {:ok, false}
 
   defp label_for(pairs, slug) do

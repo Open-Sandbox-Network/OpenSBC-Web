@@ -26,8 +26,12 @@ defmodule OpenSbc.FeatureFlags.Domain.FeatureFlagSettings do
   defp parse_times(params) do
     Enum.reduce_while(@datetime_fields, {:ok, %{}}, fn field, {:ok, acc} ->
       case parse_time(params[Atom.to_string(field)]) do
-        {:ok, datetime} -> {:cont, {:ok, Map.put(acc, field, datetime)}}
-        :error -> {:halt, {:error, {:invalid, [{field, "Enter a valid ISO-8601 timestamp or leave it blank."}]}}}
+        {:ok, datetime} ->
+          {:cont, {:ok, Map.put(acc, field, datetime)}}
+
+        :error ->
+          {:halt,
+           {:error, {:invalid, [{field, "Enter a valid ISO-8601 timestamp or leave it blank."}]}}}
       end
     end)
   end
@@ -39,7 +43,8 @@ defmodule OpenSbc.FeatureFlags.Domain.FeatureFlagSettings do
       {:ok, datetime, _offset} ->
         {:ok, datetime |> DateTime.to_unix(:second) |> DateTime.from_unix!()}
 
-      _error -> :error
+      _error ->
+        :error
     end
   end
 
@@ -57,7 +62,10 @@ defmodule OpenSbc.FeatureFlags.Domain.FeatureFlagSettings do
       end)
 
     if bad_order?,
-      do: {:error, {:invalid, [starts_at: "The start must not be later than an end, trial, or required date."]}},
+      do:
+        {:error,
+         {:invalid,
+          [starts_at: "The start must not be later than an end, trial, or required date."]}},
       else: :ok
   end
 end

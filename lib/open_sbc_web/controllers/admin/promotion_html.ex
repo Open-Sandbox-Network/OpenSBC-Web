@@ -5,17 +5,19 @@ defmodule OpenSbcWeb.Admin.PromotionHTML do
 
   import OpenSbcWeb.AdminComponents
 
-  embed_templates "promotion_html/*"
+  embed_templates("promotion_html/*")
 
   def target_path(%{target_type: "sandbox", sandbox_slug: slug}), do: ~p"/sandboxes/#{slug}"
   def target_path(%{target_type: "job", target_id: id}), do: ~p"/jobs/#{id}"
+
   def target_path(%{target_type: "update", sandbox_slug: slug, target_id: id}),
     do: ~p"/sandboxes/#{slug}/updates/#{id}"
+
   def target_path(_campaign), do: nil
 
-  attr :ad, :map, required: true
-  attr :action, :string, required: true
-  attr :editing, :boolean, default: false
+  attr(:ad, :map, required: true)
+  attr(:action, :string, required: true)
+  attr(:editing, :boolean, default: false)
 
   def house_ad_form(assigns) do
     ~H"""

@@ -66,6 +66,7 @@ defmodule OpenSbc.Support.AccountAccessTest do
     assert snapshot.username == owner.username
     assert [%{name: "Example"}] = snapshot.sandboxes
     refute Map.has_key?(snapshot, :email)
+
     assert [%{username: "supportagent"}] =
              EctoSupportRepository.account_access_events(ticket.id, owner.id)
 

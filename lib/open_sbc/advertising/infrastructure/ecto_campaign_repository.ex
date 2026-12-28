@@ -13,8 +13,9 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
   @impl true
   def create(sandbox_id, "sandbox", target_id) when sandbox_id == target_id do
     if Repo.exists?(
-         from s in SandboxRecord,
+         from(s in SandboxRecord,
            where: s.id == ^sandbox_id and s.published and is_nil(s.shut_down_on)
+         )
        ) do
       insert_campaign(sandbox_id, "sandbox", target_id)
     else
@@ -26,13 +27,14 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
     today = Date.utc_today()
 
     if Repo.exists?(
-         from j in JobRecord,
+         from(j in JobRecord,
            join: s in SandboxRecord,
            on: s.id == j.sandbox_id,
            where:
              j.id == ^target_id and j.sandbox_id == ^sandbox_id and j.status == "open" and
                (is_nil(j.deadline) or j.deadline >= ^today) and s.published and
                is_nil(s.shut_down_on)
+         )
        ) do
       insert_campaign(sandbox_id, "job", target_id)
     else
@@ -42,12 +44,13 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
 
   def create(sandbox_id, "update", target_id) do
     if Repo.exists?(
-         from u in UpdateRecord,
+         from(u in UpdateRecord,
            join: s in SandboxRecord,
            on: s.id == u.sandbox_id,
            where:
              u.id == ^target_id and u.sandbox_id == ^sandbox_id and u.status == "published" and
                s.published and is_nil(s.shut_down_on)
+         )
        ) do
       insert_campaign(sandbox_id, "update", target_id)
     else
@@ -128,11 +131,16 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
       join: s in SandboxRecord,
       on: s.id == c.target_id,
       where:
-        c.target_type == "sandbox" and c.sandbox_id == s.id and c.active and not c.suspended and s.published and
+        c.target_type == "sandbox" and c.sandbox_id == s.id and c.active and not c.suspended and
+          s.published and
           is_nil(s.shut_down_on),
       order_by: [desc: c.inserted_at],
       limit: ^limit,
-      select: %{title: s.name, subtitle: "Sponsored sandbox", path: fragment("'/sandboxes/' || ?", s.slug)}
+      select: %{
+        title: s.name,
+        subtitle: "Sponsored sandbox",
+        path: fragment("'/sandboxes/' || ?", s.slug)
+      }
     )
     |> Repo.all()
   end
@@ -163,7 +171,8 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
       join: s in SandboxRecord,
       on: s.id == u.sandbox_id,
       where:
-        c.target_type == "update" and c.sandbox_id == u.sandbox_id and c.active and not c.suspended and
+        c.target_type == "update" and c.sandbox_id == u.sandbox_id and c.active and
+          not c.suspended and
           u.status == "published" and s.published and is_nil(s.shut_down_on),
       order_by: [desc: c.inserted_at],
       limit: ^limit,

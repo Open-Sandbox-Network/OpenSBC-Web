@@ -127,6 +127,7 @@ defmodule OpenSbc.Support.Application.SupportPortal do
   def staff_queue(_viewer, status, page)
       when status in ["open", "resolved"] and is_integer(page) and page > 0,
       do: {:error, :forbidden}
+
   def staff_queue(_viewer, _status, _page), do: {:error, :invalid_status}
 
   def reply(id, %Viewer{} = viewer, params) do
@@ -170,7 +171,10 @@ defmodule OpenSbc.Support.Application.SupportPortal do
   def account_snapshot(_id, _viewer), do: {:error, :forbidden}
 
   defp can_view?(%{public: true}, _viewer), do: true
-  defp can_view?(ticket, %Viewer{} = viewer), do: owner?(ticket, viewer) or Viewer.support?(viewer)
+
+  defp can_view?(ticket, %Viewer{} = viewer),
+    do: owner?(ticket, viewer) or Viewer.support?(viewer)
+
   defp can_view?(_ticket, _viewer), do: false
 
   defp owner?(%{user_id: user_id}, %Viewer{id: user_id}), do: true

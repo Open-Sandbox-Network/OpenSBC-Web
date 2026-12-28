@@ -21,17 +21,20 @@ defmodule OpenSbc.Accounts.Domain.Admin.AccountPolicy do
   @spec can_change_role?(Viewer.t(), Viewer.role()) :: boolean()
   def can_change_role?(%Viewer{role: :owner}, target_role),
     do: target_role in [:user, :support_agent, :admin]
+
   def can_change_role?(_viewer, _target_role), do: false
 
   @spec can_restore_access?(Viewer.t(), Viewer.role()) :: boolean()
   def can_restore_access?(%Viewer{role: :owner}, target_role),
     do: target_role in [:user, :support_agent, :admin]
+
   def can_restore_access?(%Viewer{role: :admin}, target_role), do: target_role == :user
   def can_restore_access?(_viewer, _target_role), do: false
 
   @spec can_delete?(Viewer.t(), Viewer.role()) :: boolean()
   def can_delete?(%Viewer{role: :owner}, target_role),
     do: target_role in [:user, :support_agent, :admin]
+
   def can_delete?(_viewer, _target_role), do: false
 
   @spec assignable_role(term()) ::

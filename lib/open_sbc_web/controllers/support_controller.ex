@@ -7,18 +7,24 @@ defmodule OpenSbcWeb.SupportController do
   alias OpenSbc.FeatureFlags.Application.FeatureFlags
   alias OpenSbc.Support.Application.SupportPortal
 
-  plug :require_portal_available when action in [:new, :create]
+  plug(:require_portal_available when action in [:new, :create])
 
   def index(conn, params) do
     available? = portal_available?(conn)
 
     if available? or conn.assigns.viewer do
       query = params["q"] || ""
-      {:ok, public_tickets} = if available?, do: SupportPortal.search_public(query), else: {:ok, []}
+
+      {:ok, public_tickets} =
+        if available?, do: SupportPortal.search_public(query), else: {:ok, []}
+
       {:ok, my_tickets} = SupportPortal.my_tickets(conn.assigns.viewer)
 
       conn
-      |> put_page(page_title: "Support", page_description: "Get help and search public support tickets.")
+      |> put_page(
+        page_title: "Support",
+        page_description: "Get help and search public support tickets."
+      )
       |> render(:index,
         query: query,
         public_tickets: public_tickets,
@@ -55,7 +61,10 @@ defmodule OpenSbcWeb.SupportController do
 
       {:error, :rate_limited} ->
         conn
-        |> put_flash(:error, "You have opened several tickets recently. Please wait before creating another.")
+        |> put_flash(
+          :error,
+          "You have opened several tickets recently. Please wait before creating another."
+        )
         |> redirect(to: ~p"/support")
 
       {:error, _reason} ->

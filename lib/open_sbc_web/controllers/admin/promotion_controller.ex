@@ -39,7 +39,12 @@ defmodule OpenSbcWeb.Admin.PromotionController do
 
   def suspend(conn, %{"id" => id, "suspended" => value}) when value in ["true", "false"] do
     result = ManagePromotions.set_suspended(conn.assigns.viewer, id, value == "true")
-    finish_action(conn, result, if(value == "true", do: "Campaign suspended.", else: "Campaign reinstated."))
+
+    finish_action(
+      conn,
+      result,
+      if(value == "true", do: "Campaign suspended.", else: "Campaign reinstated.")
+    )
   end
 
   def suspend(conn, _params), do: not_found(conn)
@@ -52,7 +57,10 @@ defmodule OpenSbcWeb.Admin.PromotionController do
 
   defp finish_action(conn, {:error, %Ecto.Changeset{}}, _message) do
     Logger.error("Failed to save a house promotion")
-    conn |> put_flash(:error, "The promotion could not be saved.") |> redirect(to: ~p"/admin/promotions")
+
+    conn
+    |> put_flash(:error, "The promotion could not be saved.")
+    |> redirect(to: ~p"/admin/promotions")
   end
 
   defp finish_action(conn, {:error, reason}, _message), do: refuse(conn, reason)

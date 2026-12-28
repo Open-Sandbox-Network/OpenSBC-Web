@@ -20,13 +20,17 @@ defmodule OpenSbc.Support.Domain.TicketInputTest do
   end
 
   test "ticket text is required and bounded" do
-    assert {:error, {:invalid, errors}} = TicketInput.ticket(%{"subject" => "", "description" => ""})
+    assert {:error, {:invalid, errors}} =
+             TicketInput.ticket(%{"subject" => "", "description" => ""})
+
     assert Keyword.has_key?(errors, :subject)
     assert Keyword.has_key?(errors, :description)
   end
 
   test "replies require text" do
-    assert {:ok, "Thanks for your help."} = TicketInput.reply(%{"body" => " Thanks for your help. "})
+    assert {:ok, "Thanks for your help."} =
+             TicketInput.reply(%{"body" => " Thanks for your help. "})
+
     assert {:error, {:invalid, [body: _]}} = TicketInput.reply(nil)
   end
 end

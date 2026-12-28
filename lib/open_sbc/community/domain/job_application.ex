@@ -41,7 +41,8 @@ defmodule OpenSbc.Community.Domain.JobApplication do
           ),
         candidate_email: email(params["candidate_email"]),
         resume_url: web_address(params["resume_url"], :resume_url, "your resume link"),
-        portfolio_url: web_address(params["portfolio_url"], :portfolio_url, "your portfolio link"),
+        portfolio_url:
+          web_address(params["portfolio_url"], :portfolio_url, "your portfolio link"),
         cover_letter:
           TextInput.required_text(
             params["cover_letter"],

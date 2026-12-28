@@ -16,11 +16,16 @@ defmodule OpenSbcWeb.SupportAvailabilityTest do
     assert html_response(get(build_conn(), ~p"/support"), 200) =~ "Support"
   end
 
-  test "users can still reach their tickets and privacy controls while support is disabled", %{conn: conn} do
+  test "users can still reach their tickets and privacy controls while support is disabled", %{
+    conn: conn
+  } do
     flag = Repo.get!(FeatureFlagRecord, "support_portal")
     flag |> Ecto.Changeset.change(enabled: false) |> Repo.update!()
     user = Repo.insert!(%UserRecord{username: "support-owner", password_hash: "test"})
-    ticket = Repo.insert!(%TicketRecord{user_id: user.id, subject: "My issue", description: "Help"})
+
+    ticket =
+      Repo.insert!(%TicketRecord{user_id: user.id, subject: "My issue", description: "Help"})
+
     {:ok, token} = StartSession.call(user.id)
 
     conn = Plug.Test.init_test_session(conn, %{"session_token" => token})

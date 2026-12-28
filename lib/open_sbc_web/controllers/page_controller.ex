@@ -10,9 +10,11 @@ defmodule OpenSbcWeb.PageController do
 
       :none ->
         {:ok, home} = OpenSbc.Directory.Application.ShowHome.call()
+
         sponsored_ads =
           OpenSbc.Advertising.Application.Promotions.featured("sandbox") ++
             OpenSbc.Advertising.Application.Promotions.featured("update")
+
         house_ads = OpenSbc.Advertising.Application.HousePromotions.featured("home")
 
         conn

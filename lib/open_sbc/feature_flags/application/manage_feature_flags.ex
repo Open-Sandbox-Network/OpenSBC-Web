@@ -39,7 +39,13 @@ defmodule OpenSbc.FeatureFlags.Application.ManageFeatureFlags do
         (attrs.starts_at != current.starts_at or attrs.required_at != current.required_at)
 
     if locked_fields_changed?,
-      do: {:error, {:invalid, [required_at: "A mandatory feature's start and required dates cannot be changed after enforcement begins."]}},
+      do:
+        {:error,
+         {:invalid,
+          [
+            required_at:
+              "A mandatory feature's start and required dates cannot be changed after enforcement begins."
+          ]}},
       else: :ok
   end
 end

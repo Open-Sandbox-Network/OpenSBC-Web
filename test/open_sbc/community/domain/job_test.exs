@@ -52,6 +52,7 @@ defmodule OpenSbc.Community.Domain.JobTest do
     job = %{ats_enabled: false, application_method: "Email the team"}
 
     assert Job.public_application_view(job, :on).application_method == "Email the team"
+
     assert Job.public_application_view(job, :required) ==
              %{ats_enabled: true, application_method: ""}
   end

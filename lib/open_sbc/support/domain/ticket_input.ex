@@ -35,12 +35,14 @@ defmodule OpenSbc.Support.Domain.TicketInput do
     body = normalize(params["body"])
 
     cond do
-      body == "" -> {:error, {:invalid, [body: "Enter a reply."]}}
+      body == "" ->
+        {:error, {:invalid, [body: "Enter a reply."]}}
 
       String.length(body) > @reply_limit ->
         {:error, {:invalid, [body: "Keep replies to 4,000 characters or fewer."]}}
 
-      true -> {:ok, body}
+      true ->
+        {:ok, body}
     end
   end
 

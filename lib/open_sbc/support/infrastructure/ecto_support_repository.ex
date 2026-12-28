@@ -8,6 +8,7 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
   alias OpenSbc.Accounts.Infrastructure.UserRecord
   alias OpenSbc.Directory.Infrastructure.{OwnerRecord, SandboxRecord}
   alias OpenSbc.Repo
+
   alias OpenSbc.Support.Infrastructure.{
     AccountAccessEventRecord,
     DiagnosticConsentRecord,
@@ -87,11 +88,11 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
         select: %{
           body: r.body,
           inserted_at: r.inserted_at,
-            author:
-              fragment(
-                "CASE WHEN ? IN ('admin', 'owner', 'support_agent') THEN 'Support' ELSE 'Requester' END",
-                u.role
-              )
+          author:
+            fragment(
+              "CASE WHEN ? IN ('admin', 'owner', 'support_agent') THEN 'Support' ELSE 'Requester' END",
+              u.role
+            )
         }
       )
 
@@ -157,9 +158,7 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
 
   @impl true
   def diagnostic_consent?(user_id) do
-    Repo.exists?(
-      from(c in DiagnosticConsentRecord, where: c.user_id == ^user_id and c.enabled)
-    )
+    Repo.exists?(from(c in DiagnosticConsentRecord, where: c.user_id == ^user_id and c.enabled))
   end
 
   @impl true
@@ -221,7 +220,7 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
 
   @impl true
   def sandbox_owner?(user_id) do
-    Repo.exists?(from o in OwnerRecord, where: o.user_id == ^user_id and o.active)
+    Repo.exists?(from(o in OwnerRecord, where: o.user_id == ^user_id and o.active))
   end
 
   @impl true
@@ -239,6 +238,7 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
 
           true ->
             granted_at = if enabled, do: DateTime.utc_now(:second), else: nil
+
             ticket
             |> Ecto.Changeset.change(account_access_granted_at: granted_at)
             |> Repo.update!()
@@ -260,19 +260,20 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
       fn ->
         ticket =
           Repo.one(
-            from t in TicketRecord,
+            from(t in TicketRecord,
               join: u in UserRecord,
               on: u.id == t.user_id,
               where:
                 t.id == ^ticket_id and t.status == "open" and
                   not is_nil(t.account_access_granted_at),
               select: %{user_id: u.id, username: u.username, display_name: u.display_name}
+            )
           )
 
         if ticket && sandbox_owner?(ticket.user_id) do
           sandboxes =
             Repo.all(
-              from o in OwnerRecord,
+              from(o in OwnerRecord,
                 join: s in SandboxRecord,
                 on: s.id == o.sandbox_id,
                 where: o.user_id == ^ticket.user_id and o.active,
@@ -282,6 +283,7 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
                   published: s.published,
                   publishing_suspended: o.publishing_suspended
                 }
+              )
             )
 
           Repo.insert!(%AccountAccessEventRecord{
@@ -303,7 +305,7 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
   @impl true
   def account_access_events(ticket_id, owner_id) do
     Repo.all(
-      from e in AccountAccessEventRecord,
+      from(e in AccountAccessEventRecord,
         join: t in TicketRecord,
         on: t.id == e.ticket_id,
         left_join: u in UserRecord,
@@ -312,6 +314,7 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
         order_by: [desc: e.accessed_at, desc: e.id],
         limit: 30,
         select: %{username: u.username, accessed_at: e.accessed_at}
+      )
     )
   end
 

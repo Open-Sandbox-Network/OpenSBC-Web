@@ -12,7 +12,11 @@ defmodule OpenSbcWeb.Admin.FeatureFlagController do
       {:ok, flags} ->
         flags =
           Enum.map(flags, fn flag ->
-            Map.put(flag, :state, OpenSbc.FeatureFlags.Domain.FeatureFlag.evaluate(flag, DateTime.utc_now()).state)
+            Map.put(
+              flag,
+              :state,
+              OpenSbc.FeatureFlags.Domain.FeatureFlag.evaluate(flag, DateTime.utc_now()).state
+            )
           end)
 
         conn

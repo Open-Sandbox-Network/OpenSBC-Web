@@ -26,21 +26,23 @@ defmodule OpenSbc.Community.Infrastructure.EctoJobApplicationRepository do
   @impl true
   def list_for_job(job_id) do
     Repo.all(
-      from a in JobApplicationRecord,
+      from(a in JobApplicationRecord,
         where: a.job_id == ^job_id,
         order_by: [desc: a.inserted_at, desc: a.id],
-        select: map(a, [
-          :id,
-          :candidate_name,
-          :candidate_email,
-          :resume_url,
-          :portfolio_url,
-          :cover_letter,
-          :status,
-          :internal_notes,
-          :inserted_at,
-          :updated_at
-        ])
+        select:
+          map(a, [
+            :id,
+            :candidate_name,
+            :candidate_email,
+            :resume_url,
+            :portfolio_url,
+            :cover_letter,
+            :status,
+            :internal_notes,
+            :inserted_at,
+            :updated_at
+          ])
+      )
     )
   end
 

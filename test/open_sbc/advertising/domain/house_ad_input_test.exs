@@ -13,6 +13,7 @@ defmodule OpenSbc.Advertising.Domain.HouseAdInputTest do
 
   test "accepts a local promotion" do
     assert {:ok, %{surface: "home", position: 2, active: true}} = HouseAdInput.parse(@valid)
+
     assert {:ok, %{path: "/jobs#open-roles"}} =
              HouseAdInput.parse(Map.put(@valid, "path", "/jobs#open-roles"))
   end

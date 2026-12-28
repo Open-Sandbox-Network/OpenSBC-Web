@@ -2,6 +2,7 @@ defmodule OpenSbc.Community.Domain.RolloutNoticeInput do
   @moduledoc false
 
   alias OpenSbc.Community.Domain.TextInput
+
   def parse(params) when is_map(params) do
     with {:ok, fields} <-
            TextInput.gather(

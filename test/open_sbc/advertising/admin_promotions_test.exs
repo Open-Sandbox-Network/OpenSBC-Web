@@ -4,7 +4,13 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
   alias OpenSbc.Accounts.Domain.Viewer
   alias OpenSbc.Accounts.Infrastructure.UserRecord
   alias OpenSbc.Advertising.Application.ManagePromotions
-  alias OpenSbc.Advertising.Infrastructure.{AdCampaignRecord, EctoCampaignRepository, HouseAdRecord}
+
+  alias OpenSbc.Advertising.Infrastructure.{
+    AdCampaignRecord,
+    EctoCampaignRepository,
+    HouseAdRecord
+  }
+
   alias OpenSbc.Community.Infrastructure.{JobRecord, UpdateRecord}
   alias OpenSbc.Directory.Infrastructure.SandboxRecord
 
@@ -30,13 +36,17 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
 
     assert :ok = ManagePromotions.create_house_ad(@admin, attrs)
     ad = Repo.get_by!(HouseAdRecord, title: "Explore support")
-    assert :ok = ManagePromotions.update_house_ad(@admin, ad.id, Map.put(attrs, "active", "false"))
+
+    assert :ok =
+             ManagePromotions.update_house_ad(@admin, ad.id, Map.put(attrs, "active", "false"))
+
     refute Repo.get!(HouseAdRecord, ad.id).active
     assert {:error, :not_found} = ManagePromotions.update_house_ad(@admin, 999_999, attrs)
   end
 
   test "suspension survives owner pause and reactivation" do
     sandbox = Repo.insert!(%SandboxRecord{name: "Example", slug: "ad-example", published: true})
+
     campaign =
       Repo.insert!(%AdCampaignRecord{
         sandbox_id: sandbox.id,
@@ -58,20 +68,35 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
   test "job and update campaigns are hidden while suspended" do
     owner = Repo.insert!(%UserRecord{username: "ad-owner", password_hash: "test"})
     sandbox = Repo.insert!(%SandboxRecord{name: "Example", slug: "ad-targets", published: true})
-    job = Repo.insert!(%JobRecord{
-      sandbox_id: sandbox.id, author_id: owner.id, position_type: "moderator",
-      title: "Moderator", description: "Help", requirements: "Experience",
-      application_method: ""
-    })
-    update = Repo.insert!(%UpdateRecord{
-      sandbox_id: sandbox.id, author_id: owner.id, title: "News",
-      content: "Update", status: "published"
-    })
+
+    job =
+      Repo.insert!(%JobRecord{
+        sandbox_id: sandbox.id,
+        author_id: owner.id,
+        position_type: "moderator",
+        title: "Moderator",
+        description: "Help",
+        requirements: "Experience",
+        application_method: ""
+      })
+
+    update =
+      Repo.insert!(%UpdateRecord{
+        sandbox_id: sandbox.id,
+        author_id: owner.id,
+        title: "News",
+        content: "Update",
+        status: "published"
+      })
 
     for {type, target, title} <- [{"job", job, "Moderator"}, {"update", update, "News"}] do
-      campaign = Repo.insert!(%AdCampaignRecord{
-        sandbox_id: sandbox.id, target_type: type, target_id: target.id, active: true
-      })
+      campaign =
+        Repo.insert!(%AdCampaignRecord{
+          sandbox_id: sandbox.id,
+          target_type: type,
+          target_id: target.id,
+          active: true
+        })
 
       assert [%{title: ^title}] = EctoCampaignRepository.featured(type, 10)
       assert :ok = ManagePromotions.set_suspended(@admin, campaign.id, true)

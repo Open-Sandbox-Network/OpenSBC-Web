@@ -9,19 +9,19 @@ defmodule OpenSbcWeb.JobHTML do
   alias OpenSbc.Input.Domain.Excerpt
   alias OpenSbcWeb.{Markdown, MediaUrls, SandboxComponents}
 
-  embed_templates "job_html/*"
+  embed_templates("job_html/*")
 
   @structured_description_length 5000
 
-  attr :form, Phoenix.HTML.Form, required: true
-  attr :action, :string, required: true
-  attr :method, :string, default: "post"
-  attr :submit_label, :string, required: true
-  attr :cancel_path, :string, required: true
-  attr :ats_notice_visible, :boolean, required: true
-  attr :ats_available, :boolean, required: true
-  attr :legacy_application_retired, :boolean, required: true
-  attr :ats_schedule, :map, required: true
+  attr(:form, Phoenix.HTML.Form, required: true)
+  attr(:action, :string, required: true)
+  attr(:method, :string, default: "post")
+  attr(:submit_label, :string, required: true)
+  attr(:cancel_path, :string, required: true)
+  attr(:ats_notice_visible, :boolean, required: true)
+  attr(:ats_available, :boolean, required: true)
+  attr(:legacy_application_retired, :boolean, required: true)
+  attr(:ats_schedule, :map, required: true)
 
   def job_form(assigns) do
     ~H"""
@@ -162,8 +162,8 @@ defmodule OpenSbcWeb.JobHTML do
     """
   end
 
-  attr :job_id, :integer, required: true
-  attr :application, :map, required: true
+  attr(:job_id, :integer, required: true)
+  attr(:application, :map, required: true)
 
   def job_application_review(assigns) do
     form =

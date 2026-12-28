@@ -51,7 +51,11 @@ defmodule OpenSbcWeb.JobController do
     case ShowJob.call(id, conn.assigns.viewer) do
       {:ok, view} ->
         view =
-          Map.put(view, :ats_retirement_on, ShowJobApplicationNotice.rollout_dates().retirement_on)
+          Map.put(
+            view,
+            :ats_retirement_on,
+            ShowJobApplicationNotice.rollout_dates().retirement_on
+          )
 
         conn
         |> put_page(
@@ -102,6 +106,7 @@ defmodule OpenSbcWeb.JobController do
             },
             "job"
           )
+
         render_form(conn, :new, sandbox, nil, form, 200)
 
       {:error, reason} ->
@@ -283,7 +288,11 @@ defmodule OpenSbcWeb.JobController do
     case ShowJob.call(id, conn.assigns.viewer) do
       {:ok, view} ->
         view =
-          Map.put(view, :ats_retirement_on, ShowJobApplicationNotice.rollout_dates().retirement_on)
+          Map.put(
+            view,
+            :ats_retirement_on,
+            ShowJobApplicationNotice.rollout_dates().retirement_on
+          )
 
         conn
         |> put_status(status)
