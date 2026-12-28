@@ -2,7 +2,7 @@ defmodule OpenSbc.Community.Application.UpdateJobApplication do
   @moduledoc false
 
   alias OpenSbc.Community.Application.{AuthorisePosting, JobApplicationRepository, JobRepository}
-  alias OpenSbc.Community.Domain.{JobApplication, RecordId}
+  alias OpenSbc.Community.Domain.{Job, JobApplication, RecordId}
   alias OpenSbc.FeatureFlags.Application.FeatureFlags
 
   def call(job_id, application_id, viewer, params) do
