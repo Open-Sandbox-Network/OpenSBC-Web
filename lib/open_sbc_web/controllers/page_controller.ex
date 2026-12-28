@@ -10,10 +10,14 @@ defmodule OpenSbcWeb.PageController do
 
       :none ->
         {:ok, home} = OpenSbc.Directory.Application.ShowHome.call()
+        sponsored_ads =
+          OpenSbc.Advertising.Application.Promotions.featured("sandbox") ++
+            OpenSbc.Advertising.Application.Promotions.featured("update")
+        house_ads = OpenSbc.Advertising.Application.HousePromotions.featured("home")
 
         conn
         |> put_page(section: :home, flush: true, canonical_path: "/")
-        |> render(:home, home: home)
+        |> render(:home, home: home, sponsored_ads: sponsored_ads, house_ads: house_ads)
     end
   end
 

@@ -18,20 +18,42 @@
     </a>
   </nav>
 
-  <div :if={@jobs != []} class="stack">
-    <.job_card :for={job <- @jobs} job={job} />
-  </div>
+  <section :if={@house_ads != []} class="stack" aria-labelledby="jobs-open-sbc-promotions">
+    <h2 id="jobs-open-sbc-promotions">From OpenSBC</h2>
+    <div class="grid">
+      <article :for={ad <- @house_ads} class="card stack stack--tight">
+        <.badge tone="accent">OpenSBC promotion</.badge>
+        <h3><a href={ad.path}>{ad.title}</a></h3>
+      </article>
+    </div>
+  </section>
 
-  <.empty_state :if={@jobs == [] and @page == 1} title="No open roles right now">
-    <p>Check back soon, or <a href={~p"/index"}>browse the Index</a>.</p>
-  </.empty_state>
+  <section :if={@sponsored_ads != []} class="stack" aria-labelledby="jobs-sponsored">
+    <h2 id="jobs-sponsored">Sponsored roles</h2>
+    <div class="grid">
+      <article :for={ad <- @sponsored_ads} class="card stack stack--tight">
+        <.badge tone="accent">Sponsored</.badge>
+        <h3><a href={ad.path}>{ad.title}</a></h3>
+      </article>
+    </div>
+  </section>
 
-  <p :if={@jobs == [] and @page > 1} class="muted">There are no more open roles.</p>
+  <section id="open-roles" aria-label="Open roles">
+    <div :if={@jobs != []} class="stack">
+      <.job_card :for={job <- @jobs} job={job} />
+    </div>
 
-  <.pagination
-    page={@page}
-    has_next={@has_next}
-    path={~p"/jobs"}
-    params={board_params(@position)}
-  />
+    <.empty_state :if={@jobs == [] and @page == 1} title="No open roles right now">
+      <p>Check back soon, or <a href={~p"/index"}>browse the Index</a>.</p>
+    </.empty_state>
+
+    <p :if={@jobs == [] and @page > 1} class="muted">There are no more open roles.</p>
+
+    <.pagination
+      page={@page}
+      has_next={@has_next}
+      path={~p"/jobs"}
+      params={board_params(@position)}
+    />
+  </section>
 </div>

@@ -39,7 +39,6 @@ defmodule OpenSbc.Community.Domain.Job do
   @cooldown_seconds 600
   @earliest_deadline_year 2000
   @latest_deadline_year 2199
-
   @type fields :: %{
           position_type: String.t(),
           custom_position: String.t() | nil,
@@ -50,14 +49,17 @@ defmodule OpenSbc.Community.Domain.Job do
           application_method: String.t(),
           compensation_type: String.t(),
           compensation_details: String.t() | nil,
-          deadline: Date.t() | nil
+          deadline: Date.t() | nil,
+          ats_enabled: boolean()
         }
 
   @spec max_length(atom()) :: pos_integer()
   def max_length(field), do: Map.fetch!(@max_lengths, field)
 
   @spec validate(term()) :: {:ok, fields()} | {:error, {:invalid, [TextInput.field_error()]}}
-  def validate(params) when is_map(params) do
+  def validate(params), do: validate(params, :on)
+
+  def validate(params, feature_state) when is_map(params) do
     position = params["position_type"]
 
     TextInput.gather(
@@ -67,14 +69,27 @@ defmodule OpenSbc.Community.Domain.Job do
       description: text(params, :description, "the description", true),
       requirements: text(params, :requirements, "the requirements", true),
       additional_info: text(params, :additional_info, "the extra information", false),
-      application_method: text(params, :application_method, "the steps to apply", true),
+      application_method: application_method(params, feature_state),
       compensation_type: compensation_type(params["compensation_type"]),
       compensation_details: line(params, :compensation_details, "the pay details", false),
-      deadline: deadline(params["deadline"])
+      deadline: deadline(params["deadline"]),
+      ats_enabled: ats_enabled(params["ats_enabled"], feature_state)
     )
   end
 
-  def validate(_params), do: validate(%{})
+  def validate(_params, feature_state), do: validate(%{}, feature_state)
+
+  def ats_enabled_for?(_job, :required), do: true
+
+  def ats_enabled_for?(job, state) when state in [:trial, :on],
+    do: Map.get(job, :ats_enabled, false) == true
+
+  def ats_enabled_for?(_job, _feature_state), do: false
+
+  def public_application_view(job, state) do
+    job = Map.put(job, :ats_enabled, ats_enabled_for?(job, state))
+    if state == :required, do: Map.put(job, :application_method, ""), else: job
+  end
 
   @spec position?(term()) :: boolean()
   def position?(value) when is_binary(value), do: List.keymember?(@positions, value, 0)
@@ -172,6 +187,20 @@ defmodule OpenSbc.Community.Domain.Job do
   defp text(params, field, label, false),
     do: TextInput.optional_text(params[Atom.to_string(field)], field, label, max_length(field))
 
+  defp application_method(_params, :required), do: {:ok, ""}
+
+  defp application_method(params, _feature_state) do
+    case TextInput.optional_text(
+           params["application_method"],
+           :application_method,
+           "additional application instructions",
+           max_length(:application_method)
+         ) do
+      {:ok, nil} -> {:ok, ""}
+      result -> result
+    end
+  end
+
   defp position_type(value) do
     if position?(value), do: {:ok, value}, else: {:error, {:position_type, "Choose a role type."}}
   end
@@ -212,6 +241,11 @@ defmodule OpenSbc.Community.Domain.Job do
 
   defp deadline_error,
     do: {:error, {:deadline, "Enter the closing date as a real date, for example 2027-03-31."}}
+
+  defp ats_enabled(_value, :required), do: {:ok, true}
+  defp ats_enabled(value, state) when state in [:trial, :on],
+    do: {:ok, value in ["true", "1", "on", true]}
+  defp ats_enabled(_value, _feature_state), do: {:ok, false}
 
   defp label_for(pairs, slug) do
     case List.keyfind(pairs, slug, 0) do

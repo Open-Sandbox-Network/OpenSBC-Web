@@ -13,6 +13,10 @@ defmodule OpenSbcWeb.AdminComponents do
     {:technology_suggestions, "Technology suggestions", "/admin/technology-suggestions"},
     {:record_suggestions, "Record suggestions", "/admin/record-suggestions"},
     {:verifications, "Verifications", "/admin/verifications"},
+    {:feature_flags, "Feature flags", "/admin/feature-flags"},
+    {:rollout, "Job guidance", "/admin/rollout"},
+    {:promotions, "Promotions", "/admin/promotions"},
+    {:support, "Support", "/admin/support"},
     {:banners, "Banners", "/admin/banners"},
     {:content, "Content", "/admin/owner-content"}
   ]

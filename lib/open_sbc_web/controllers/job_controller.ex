@@ -8,14 +8,22 @@ defmodule OpenSbcWeb.JobController do
     ChangeJobStatus,
     DeleteJob,
     FetchManagedJob,
+    ListJobApplications,
     ListJobBoard,
     ListSandboxJobs,
     PostJob,
     ReviseJob,
-    ShowJob
+    ShowJob,
+    ShowJobApplicationNotice,
+    SubmitJobApplication,
+    UpdateJobApplication
   }
 
   alias OpenSbc.Input.Domain.Excerpt
+  alias OpenSbc.Community.Domain.Job
+  alias OpenSbc.FeatureFlags.Application.FeatureFlags
+  alias OpenSbc.Advertising.Application.Promotions
+  alias OpenSbc.Advertising.Application.HousePromotions
 
   @description_length 200
 
@@ -30,12 +38,21 @@ defmodule OpenSbcWeb.JobController do
       section: :index,
       canonical_path: if(page == 1 and is_nil(board.position), do: ~p"/jobs")
     )
-    |> render(:index, Map.put(board, :page, page))
+    |> render(
+      :index,
+      board
+      |> Map.put(:page, page)
+      |> Map.put(:sponsored_ads, Promotions.featured("job"))
+      |> Map.put(:house_ads, HousePromotions.featured("jobs"))
+    )
   end
 
   def show(conn, %{"id" => id}) do
     case ShowJob.call(id, conn.assigns.viewer) do
       {:ok, view} ->
+        view =
+          Map.put(view, :ats_retirement_on, ShowJobApplicationNotice.rollout_dates().retirement_on)
+
         conn
         |> put_page(
           page_title: "#{view.job.title} at #{view.sandbox.name}",
@@ -43,7 +60,7 @@ defmodule OpenSbcWeb.JobController do
           section: :index,
           canonical_path: ~p"/jobs/#{view.job.id}"
         )
-        |> render(:show, view)
+        |> render(:show, Map.put(view, :application_form, form_for(%{}, "application")))
 
       {:error, :not_found} ->
         not_found(conn)
@@ -75,7 +92,16 @@ defmodule OpenSbcWeb.JobController do
   def new(conn, %{"slug" => slug}) do
     case AuthorisePosting.call(slug, conn.assigns.viewer) do
       {:ok, sandbox} ->
-        form = form_for(%{"compensation_type" => "volunteer"}, "job")
+        ats_state = FeatureFlags.state("ats_applications")
+
+        form =
+          form_for(
+            %{
+              "compensation_type" => "volunteer",
+              "ats_enabled" => to_string(ats_state == :required)
+            },
+            "job"
+          )
         render_form(conn, :new, sandbox, nil, form, 200)
 
       {:error, reason} ->
@@ -170,6 +196,112 @@ defmodule OpenSbcWeb.JobController do
     end
   end
 
+  def applications(conn, %{"id" => id}) do
+    case ListJobApplications.call(id, conn.assigns.viewer) do
+      {:ok, listing} ->
+        conn
+        |> put_page(
+          page_title: "Applicants · #{listing.job.title}",
+          page_description: "Review and manage applications for #{listing.job.title}.",
+          section: :index
+        )
+        |> render(:applications, listing)
+
+      {:error, :forbidden} ->
+        forbidden(conn)
+
+      {:error, :not_found} ->
+        not_found(conn)
+    end
+  end
+
+  def submit_application(conn, %{"id" => id} = params) do
+    application_params = nested_params(params, "application")
+
+    case SubmitJobApplication.call(id, application_params, conn.remote_ip) do
+      {:ok, _application_id} ->
+        conn
+        |> put_flash(:info, "Your application has been sent to the hiring team.")
+        |> redirect(to: ~p"/jobs/#{id}#application-received")
+
+      {:error, {:invalid, errors}} ->
+        rerender_job(conn, id, application_params, errors, 422)
+
+      {:error, :duplicate} ->
+        conn
+        |> put_flash(:error, "An application with this email address is already on file.")
+        |> redirect(to: ~p"/jobs/#{id}#apply")
+
+      {:error, :closed} ->
+        conn
+        |> put_flash(:error, "This role is no longer accepting applications.")
+        |> redirect(to: ~p"/jobs/#{id}")
+
+      {:error, :not_enabled} ->
+        conn
+        |> put_flash(:error, "This role uses its existing application process.")
+        |> redirect(to: ~p"/jobs/#{id}")
+
+      {:error, :rate_limited} ->
+        conn
+        |> put_flash(:error, "You have sent several applications recently. Try again later.")
+        |> redirect(to: ~p"/jobs/#{id}#apply")
+
+      {:error, :not_found} ->
+        not_found(conn)
+
+      {:error, :storage} ->
+        conn
+        |> put_flash(:error, "We could not save your application. Please try again.")
+        |> redirect(to: ~p"/jobs/#{id}#apply")
+    end
+  end
+
+  def update_application(conn, %{"id" => id, "application_id" => application_id} = params) do
+    application_params = nested_params(params, "application")
+
+    case UpdateJobApplication.call(id, application_id, conn.assigns.viewer, application_params) do
+      :ok ->
+        conn
+        |> put_flash(:info, "Candidate review saved.")
+        |> redirect(to: ~p"/jobs/#{id}/applications")
+
+      {:error, {:invalid, errors}} ->
+        conn
+        |> put_flash(:error, Enum.map_join(errors, " ", fn {_field, error} -> error end))
+        |> redirect(to: ~p"/jobs/#{id}/applications")
+
+      {:error, :forbidden} ->
+        forbidden(conn)
+
+      {:error, :not_found} ->
+        not_found(conn)
+    end
+  end
+
+  defp rerender_job(conn, id, params, errors, status) do
+    case ShowJob.call(id, conn.assigns.viewer) do
+      {:ok, view} ->
+        view =
+          Map.put(view, :ats_retirement_on, ShowJobApplicationNotice.rollout_dates().retirement_on)
+
+        conn
+        |> put_status(status)
+        |> put_page(
+          page_title: "#{view.job.title} at #{view.sandbox.name}",
+          page_description: Excerpt.from_markdown(view.job.description, @description_length),
+          section: :index
+        )
+        |> render(
+          :show,
+          Map.put(view, :application_form, form_for(params, "application", errors))
+        )
+
+      {:error, :not_found} ->
+        not_found(conn)
+    end
+  end
+
   defp rerender_new(conn, slug, job_params, errors, status) do
     case AuthorisePosting.call(slug, conn.assigns.viewer) do
       {:ok, sandbox} ->
@@ -182,11 +314,20 @@ defmodule OpenSbcWeb.JobController do
 
   defp render_form(conn, template, sandbox, job, form, status) do
     heading = if template == :new, do: "Post a role", else: "Edit role"
+    ats_state = FeatureFlags.state("ats_applications")
 
     conn
     |> put_status(status)
     |> put_page(page_title: "#{heading} · #{sandbox.name}", section: :index)
-    |> render(template, sandbox: sandbox, job: job, form: form)
+    |> render(template,
+      sandbox: sandbox,
+      job: job,
+      form: form,
+      ats_notice_visible: ShowJobApplicationNotice.visible?(),
+      ats_available: ats_state in [:trial, :on, :required],
+      legacy_application_retired: ats_state == :required,
+      ats_schedule: ShowJobApplicationNotice.rollout_dates()
+    )
   end
 
   defp form_values(job) do
@@ -200,6 +341,8 @@ defmodule OpenSbcWeb.JobController do
       "application_method" => job.application_method,
       "compensation_type" => job.compensation_type,
       "compensation_details" => job.compensation_details,
+      "ats_enabled" =>
+        to_string(Job.ats_enabled_for?(job, FeatureFlags.state("ats_applications"))),
       "deadline" => job.deadline && Date.to_iso8601(job.deadline)
     }
   end

@@ -4,7 +4,10 @@
       <li><a href={~p"/jobs"}>Jobs</a></li>
       <li><a href={~p"/sandboxes/#{@sandbox.slug}/jobs"}>{@sandbox.name}</a></li>
     </:breadcrumbs>
-    <:actions :if={@can_manage}>
+    <:actions :if={@can_manage and @job.ats_enabled}>
+      <.link_button href={~p"/jobs/#{@job.id}/applications"} size="small">
+        Review applicants
+      </.link_button>
       <.link_button href={~p"/jobs/#{@job.id}/edit"} size="small">
         <.icon name="edit" class="icon--small" /> Edit
       </.link_button>
@@ -45,9 +48,86 @@
         <div class="prose">{Markdown.to_html(@job.additional_info)}</div>
       </section>
 
-      <section id="apply" class="stack community-job-section" aria-labelledby="job-apply">
-        <h2 id="job-apply">How to apply</h2>
+      <section
+        :if={@job.ats_enabled and @job.application_method not in [nil, ""]}
+        class="stack community-job-section"
+      >
+        <h2>Additional application instructions</h2>
         <div class="prose">{Markdown.to_html(@job.application_method)}</div>
+      </section>
+
+      <section :if={!@job.ats_enabled} class="stack community-job-section">
+        <h2>How to apply</h2>
+        <div :if={@job.application_method not in [nil, ""]} class="prose">
+          {Markdown.to_html(@job.application_method)}
+        </div>
+        <p :if={@job.application_method in [nil, ""]} class="muted">
+          Contact the community using the link in the role details for application instructions.
+        </p>
+        <p class="muted">
+          Manual applications are scheduled to retire on {@ats_retirement_on}. Until then, this
+          role's current instructions remain available.
+        </p>
+      </section>
+
+      <section
+        :if={@job.ats_enabled and @accepting}
+        id="apply"
+        class="panel stack community-job-application"
+      >
+        <div class="stack stack--tight">
+          <h2>Apply for this role</h2>
+          <p class="muted">Share your details and the hiring team will review your application.</p>
+        </div>
+        <aside class="notice" aria-label="Application tips">
+          <strong>How to submit a strong application</strong>
+          <ul>
+            <li>Write a focused note that connects your experience to this role.</li>
+            <li>Use links the hiring team can open without requesting access.</li>
+            <li>Check your email address and links before submitting.</li>
+          </ul>
+        </aside>
+        <.form
+          for={@application_form}
+          action={~p"/jobs/#{@job.id}/applications"}
+          class="form"
+          id="application-received"
+        >
+          <.input field={@application_form[:candidate_name]} label="Full name" required />
+          <.input
+            field={@application_form[:candidate_email]}
+            type="email"
+            label="Email"
+            autocomplete="email"
+            required
+          />
+          <.input
+            field={@application_form[:resume_url]}
+            type="url"
+            label="Resume or CV link"
+            hint="Use a link the hiring team can open. Do not share a private document."
+            optional
+          />
+          <.input
+            field={@application_form[:portfolio_url]}
+            type="url"
+            label="Portfolio or profile"
+            optional
+          />
+          <.input
+            field={@application_form[:cover_letter]}
+            type="textarea"
+            label="Why are you a good fit?"
+            rows="6"
+            maxlength="5000"
+            required
+          />
+          <p class="muted">
+            Your application details are shared with this role's hiring team and removed if the
+            role is deleted.
+          </p>
+          <.button type="submit" variant="primary">Send application</.button>
+        </.form>
       </section>
     </div>
 
@@ -72,7 +152,7 @@
           <dd :if={@job.closed_at}><.date at={@job.closed_at} /></dd>
         </dl>
         <.link_button
-          :if={contact_href(@sandbox)}
+          :if={not @job.ats_enabled and contact_href(@sandbox)}
           href={contact_href(@sandbox)}
           rel="noopener nofollow"
           block
@@ -105,4 +185,4 @@
     </aside>
   </div>
 </div>
-{structured_data(@job, @sandbox, @accepting)}
+{structured_data(@job, @sandbox, @accepting, @job.ats_enabled)}

@@ -122,7 +122,10 @@ defmodule OpenSbcWeb.Admin.UserController do
   defp role_message(%{username: username, role: :admin}),
     do: "#{username} is now an administrator."
 
-  defp role_message(%{username: username}), do: "#{username} is no longer an administrator."
+  defp role_message(%{username: username, role: :support_agent}),
+    do: "#{username} is now a support agent."
+
+  defp role_message(%{username: username}), do: "#{username} now has the user role."
 
   defp initiative_message(%{username: username, member: true}),
     do: "#{username} now shows the OpenSBC Initiative badge."

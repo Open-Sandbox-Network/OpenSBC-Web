@@ -109,6 +109,10 @@
   </section>
 
   <:aside>
+    <section :if={@overview.can_manage_source_links} class="panel">
+      <a href={~p"/sandboxes/#{@sandbox.slug}/advertising"}>Promote this sandbox or its content</a>
+    </section>
+
     <section :if={@overview.owner} class="card" aria-labelledby="overview-owner">
       <h2 id="overview-owner" class="directory-aside-title">Run by</h2>
       <a class="directory-owner__link" href={~p"/users/#{@overview.owner.username}"}>

@@ -1,0 +1,72 @@
+<div class="container">
+  <.page_header title="Applicants">
+    <:breadcrumbs>
+      <li><a href={~p"/jobs/#{@job.id}"}>{@job.title}</a></li>
+      <li><a href={~p"/sandboxes/#{@sandbox.slug}/jobs"}>{@sandbox.name}</a></li>
+    </:breadcrumbs>
+    <:actions>
+      <.link_button href={~p"/jobs/#{@job.id}"} size="small">View role</.link_button>
+    </:actions>
+  </.page_header>
+
+  <p class="muted">
+    Review candidate details, update their stage, and add notes visible only to hiring managers.
+  </p>
+
+  <div :if={@applications == []} class="panel">
+    <.empty_state title="No applications yet">
+      <p>Applications submitted for this role will appear here.</p>
+    </.empty_state>
+  </div>
+
+  <div class="stack">
+    <section
+      :for={{stage, label} <- JobApplication.stages()}
+      :if={Enum.any?(@applications, &(&1.status == stage))}
+      class="stack"
+      aria-labelledby={"stage-#{stage}"}
+    >
+      <div class="section-header">
+        <h2 id={"stage-#{stage}"}>{label}</h2>
+        <.badge>{Enum.count(@applications, &(&1.status == stage))}</.badge>
+      </div>
+
+      <article
+        :for={application <- Enum.filter(@applications, &(&1.status == stage))}
+        class="panel stack"
+      >
+        <header class="stack stack--tight">
+          <h3>{application.candidate_name}</h3>
+          <a href={"mailto:#{application.candidate_email}"}>{application.candidate_email}</a>
+          <p class="muted">Received <.date at={application.inserted_at} /></p>
+        </header>
+
+        <div class="cluster">
+          <a
+            :if={application.resume_url}
+            href={application.resume_url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Resume / CV
+          </a>
+          <a
+            :if={application.portfolio_url}
+            href={application.portfolio_url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Portfolio / profile
+          </a>
+        </div>
+
+        <section class="stack stack--tight">
+          <h4>Candidate note</h4>
+          <div class="prose">{application.cover_letter}</div>
+        </section>
+
+        <.job_application_review job_id={@job.id} application={application} />
+      </article>
+    </section>
+  </div>
+</div>

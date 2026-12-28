@@ -3,6 +3,8 @@ defmodule OpenSbcWeb.Plugs.PageContext do
 
   import Plug.Conn
 
+  alias OpenSbc.FeatureFlags.Application.FeatureFlags
+
   @themes ["light", "dark"]
 
   def init(options), do: options
@@ -13,6 +15,7 @@ defmodule OpenSbcWeb.Plugs.PageContext do
     conn
     |> assign(:theme, theme(conn.cookies["theme"]))
     |> assign(:current_path, current_path(conn))
+    |> assign(:support_portal_available, FeatureFlags.enabled?("support_portal"))
   end
 
   def theme_cookie, do: "theme"

@@ -61,6 +61,30 @@
 </section>
 
 <div class="container stack stack--section home-sections">
+  <section :if={@house_ads != []} aria-labelledby="home-open-sbc-promotions">
+    <div class="section-header">
+      <h2 id="home-open-sbc-promotions">From OpenSBC</h2>
+    </div>
+    <div class="grid">
+      <article :for={ad <- @house_ads} class="card stack stack--tight">
+        <.badge tone="accent">OpenSBC promotion</.badge>
+        <h3><a href={ad.path}>{ad.title}</a></h3>
+      </article>
+    </div>
+  </section>
+
+  <section :if={@sponsored_ads != []} aria-labelledby="home-sponsored">
+    <div class="section-header">
+      <h2 id="home-sponsored">Sponsored</h2>
+    </div>
+    <div class="grid">
+      <article :for={ad <- @sponsored_ads} class="card stack stack--tight">
+        <.badge tone="accent">Sponsored · {ad.subtitle}</.badge>
+        <h3><a href={ad.path}>{ad.title}</a></h3>
+      </article>
+    </div>
+  </section>
+
   <section :if={@home.featured != []} aria-labelledby="home-featured">
     <div class="section-header">
       <h2 id="home-featured">Featured</h2>

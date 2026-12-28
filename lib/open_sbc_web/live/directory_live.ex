@@ -7,6 +7,7 @@ defmodule OpenSbcWeb.DirectoryLive do
 
   alias OpenSbc.Directory.Application.SearchDirectory
   alias OpenSbc.Directory.Domain.DirectoryQuery
+  alias OpenSbc.FeatureFlags.Application.FeatureFlags
   alias OpenSbc.Site.Application.ShowActiveBanner
 
   @sort_options [
@@ -46,6 +47,7 @@ defmodule OpenSbcWeb.DirectoryLive do
      assign(socket,
        section: :index,
        site_banner: ShowActiveBanner.call(),
+       support_portal_available: FeatureFlags.enabled?("support_portal"),
        page_title: "Index",
        page_description:
          "Sandbox communities and Roblox alternatives, rated and reviewed by players.",

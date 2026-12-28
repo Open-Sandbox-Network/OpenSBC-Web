@@ -7,7 +7,7 @@ defmodule OpenSbc.Accounts.Application.Admin.ChangeUserRole do
   alias OpenSbc.Site.Domain.Admin.Input
 
   @spec call(Viewer.t() | nil, term(), term()) ::
-          {:ok, %{username: String.t(), role: :user | :admin}}
+          {:ok, %{username: String.t(), role: :user | :support_agent | :admin}}
           | {:error, :forbidden | :not_found | {:invalid, [{:role, String.t()}]}}
   def call(viewer, id, role) do
     repository = AdminUserRepository.impl()

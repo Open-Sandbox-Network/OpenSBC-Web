@@ -1,0 +1,24 @@
+<div class="container container--prose stack">
+  <.page_header title="Consented account view">
+    <:breadcrumbs>
+      <li><a href={~p"/support/tickets/#{@ticket_id}"}>Support ticket</a></li>
+    </:breadcrumbs>
+  </.page_header>
+  <p class="muted">Read-only access for diagnosis. This view is recorded.</p>
+  <dl class="definition-list">
+    <dt>Username</dt>
+    <dd>{@account.username}</dd>
+    <dt>Display name</dt>
+    <dd>{@account.display_name || "Not set"}</dd>
+  </dl>
+  <section class="stack">
+    <h2>Active owned sandboxes</h2>
+    <ul class="stack">
+      <li :for={sandbox <- @account.sandboxes} class="panel">
+        <strong>{sandbox.name}</strong>
+        <p>Listing: {if sandbox.published, do: "Published", else: "Unpublished"}</p>
+        <p>Publishing: {if sandbox.publishing_suspended, do: "Suspended", else: "Enabled"}</p>
+      </li>
+    </ul>
+  </section>
+</div>

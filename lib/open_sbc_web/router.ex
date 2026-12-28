@@ -9,6 +9,7 @@ defmodule OpenSbcWeb.Router do
     plug OpenSbcWeb.Plugs.SecurityHeaders
     plug OpenSbcWeb.Plugs.PageContext
     plug OpenSbcWeb.Plugs.Viewer, :fetch
+    plug OpenSbcWeb.Plugs.CaptureSupportDiagnostics
     plug OpenSbcWeb.Plugs.SiteBanner
     plug :put_root_layout, html: {OpenSbcWeb.Layouts, :root}
   end
@@ -85,6 +86,16 @@ defmodule OpenSbcWeb.Router do
     pipe_through [:browser, :signed_in]
 
     get "/sandboxes/:slug/updates/new", UpdateController, :new
+    get "/sandboxes/:slug/advertising", AdvertisingController, :index
+    post "/sandboxes/:slug/advertising", AdvertisingController, :create
+    delete "/sandboxes/:slug/advertising/:id", AdvertisingController, :pause
+    get "/support/tickets/new", SupportController, :new
+    get "/support/queue", SupportController, :staff_queue
+    get "/support/tickets/:id/account", SupportController, :account
+    post "/support/tickets/:id/account-consent", SupportController, :account_consent
+    post "/support/tickets", SupportController, :create
+    post "/support/tickets/:id/replies", SupportController, :reply
+    post "/support/diagnostics", SupportController, :diagnostics_consent
   end
 
   scope "/", OpenSbcWeb do
@@ -95,6 +106,8 @@ defmodule OpenSbcWeb.Router do
     get "/community", PageController, :community
     get "/terms", PageController, :terms
     get "/privacy", PageController, :privacy
+    get "/support", SupportController, :index
+    get "/support/tickets/:id", SupportController, :show
     post "/theme", ThemeController, :update
 
     get "/index/leaderboard", LeaderboardController, :index
@@ -120,6 +133,9 @@ defmodule OpenSbcWeb.Router do
     get "/technologies/:slug", TechnologyController, :show
     get "/jobs", JobController, :index
     get "/jobs/:id", JobController, :show
+    get "/jobs/:id/applications", JobController, :applications
+    post "/jobs/:id/applications", JobController, :submit_application
+    put "/jobs/:id/applications/:application_id", JobController, :update_application
     get "/people", PeopleController, :index
     get "/users/:username", ProfileController, :show
 
@@ -324,6 +340,17 @@ defmodule OpenSbcWeb.Router do
     post "/banners", BannerController, :create
     put "/banners/:id", BannerController, :update
     delete "/banners/:id", BannerController, :delete
+    get "/support", OpenSbcWeb.SupportController, :staff_queue
+    put "/support/:id", OpenSbcWeb.SupportController, :status
+    get "/feature-flags", FeatureFlagController, :index
+    post "/feature-flags", FeatureFlagController, :create
+    put "/feature-flags/:id", FeatureFlagController, :update
+    get "/rollout", RolloutController, :index
+    put "/rollout", RolloutController, :update
+    get "/promotions", PromotionController, :index
+    post "/promotions/house", PromotionController, :create_house_ad
+    put "/promotions/house/:id", PromotionController, :update_house_ad
+    put "/promotions/campaigns/:id", PromotionController, :suspend
 
     get "/owner-content", OwnerContentController, :index
     put "/reviews/:id/featured", ReviewController, :toggle_featured

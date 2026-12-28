@@ -1,0 +1,65 @@
+<div class="container stack">
+  <.page_header title="Promote your sandbox">
+    <:breadcrumbs>
+      <li><a href={~p"/sandboxes/#{@sandbox.slug}"}>{@sandbox.name}</a></li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <p class="muted">
+    Promotions appear in sponsored slots on the Index home page or Jobs board. Each placement
+    follows its scheduled release and trial window.
+  </p>
+
+  <section class="panel stack">
+    <h2>Release schedule</h2>
+    <dl class="definition-list">
+      <dt>Sandbox promotions</dt>
+      <dd>{feature_state(@states["sandbox"])}</dd>
+      <dt>Job promotions</dt>
+      <dd>{feature_state(@states["job"])}</dd>
+      <dt>Update promotions</dt>
+      <dd>{feature_state(@states["update"])}</dd>
+    </dl>
+    <p :if={:payment_required in Map.values(@states)} class="muted">
+      Trial placements are paused.       Paid promotion will remain unavailable until billing is integrated and configured.
+    </p>
+  </section>
+
+  <section :if={@targets != []} class="panel stack">
+    <h2>Start a promotion</h2>
+    <.form for={%{}} as={:campaign} action={~p"/sandboxes/#{@sandbox.slug}/advertising"} class="form">
+      <label class="input-label" for="campaign-target">Sandbox, job, or update</label>
+      <select id="campaign-target" name="campaign[target]" class="input" required>
+        <option value="">Choose an item</option>
+        <option
+          :for={target <- @targets}
+          value={"#{target.target_type}:#{target.target_id}"}
+        >
+          {target_label(target.target_type)}: {target.label}
+        </option>
+      </select>
+      <.button type="submit" variant="primary">Promote</.button>
+    </.form>
+  </section>
+
+  <section class="stack">
+    <h2>Current promotions</h2>
+    <p :if={@campaigns == []} class="muted">No promotions have been created.</p>
+    <article :for={campaign <- @campaigns} class="panel cluster cluster--spread">
+      <div>
+        <strong>{target_label(campaign.target_type)}: {campaign.label}</strong>
+        <.badge :if={campaign.suspended} tone="warning">Suspended by OpenSBC</.badge>
+        <.badge :if={campaign.active and not campaign.suspended} tone="positive">Active</.badge>
+        <.badge :if={!campaign.active}>Paused</.badge>
+      </div>
+      <.action_button
+        :if={campaign.active}
+        action={~p"/sandboxes/#{@sandbox.slug}/advertising/#{campaign.id}"}
+        method="delete"
+        size="small"
+      >
+        Pause
+      </.action_button>
+    </article>
+  </section>
+</div>

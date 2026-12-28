@@ -16,6 +16,30 @@
         avatar, reviews, comments and listings.
       </li>
       <li>
+        <strong>Job applications:</strong> if you apply for a role, we store the name, email,
+        resume or portfolio links, and application note you submit. The role's hiring managers can
+        review this information and add private hiring notes. Applications are removed when the
+        associated role is deleted.
+      </li>
+      <li>
+        <strong>Support tickets:</strong> ticket text and replies are stored with your account.
+        Tickets are private unless you choose to make them public; public tickets can be read and
+        searched by anyone. Tickets are removed with your account.
+      </li>
+      <li>
+        <strong>Support account access:</strong> sandbox owners may grant support read-only access
+        to their username, display name, and active owned sandbox listing and publishing status
+        for an open ticket. Access can be revoked, ends when the ticket is resolved, and views are
+        recorded in the ticket's access history.
+      </li>
+      <li>
+        <strong>Optional support diagnostics:</strong> only after you enable them, we store your
+        recent server-error status codes and page paths for up to 30 days (up to 100 events).
+        Request contents, query values, and raw log messages are not collected. Disabling
+        diagnostics deletes the stored events. Issue suggestions are generated locally, not sent to
+        an external AI service.
+      </li>
+      <li>
         <strong>Security records:</strong> sign-in attempts with their time, IP address and
         browser, so we can spot attacks on your account.
       </li>
@@ -47,8 +71,9 @@
     <h2>Your choices</h2>
     <p>
       You can change your profile and email address at any time. You can delete your account from
-      your settings; this removes your profile and personal details. If you have questions, ask us
-      on Discord.
+      your settings; this removes your profile and personal details. To request deletion of a job
+      application, contact the hiring team for that role. You can manage support diagnostics or
+      open a ticket in the <a href={~p"/support"}>support portal</a>.
     </p>
   </div>
 </article>

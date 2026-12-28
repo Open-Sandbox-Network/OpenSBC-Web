@@ -116,6 +116,24 @@
               :if={@detail.user.role == :user}
               action={~p"/admin/users/#{@detail.user.id}"}
               method="put"
+              params={%{"change" => "role", "role" => "support_agent"}}
+              size="small"
+            >
+              Make support agent
+            </.action_button>
+            <.action_button
+              :if={@detail.user.role == :support_agent}
+              action={~p"/admin/users/#{@detail.user.id}"}
+              method="put"
+              params={%{"change" => "role", "role" => "user"}}
+              size="small"
+            >
+              Remove support agent role
+            </.action_button>
+            <.action_button
+              :if={@detail.user.role == :user}
+              action={~p"/admin/users/#{@detail.user.id}"}
+              method="put"
               params={%{"change" => "role", "role" => "admin"}}
               size="small"
             >

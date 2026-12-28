@@ -1,0 +1,79 @@
+<div class="container container--prose stack">
+  <.page_header title={@ticket.subject}>
+    <:breadcrumbs>
+      <li><a href={~p"/support"}>Support</a></li>
+    </:breadcrumbs>
+    <:actions>
+      <.badge>{ticket_status(@ticket.status)}</.badge>
+      <.badge :if={@ticket.public}>Public</.badge>
+      <.badge :if={!@ticket.public}>Private</.badge>
+    </:actions>
+  </.page_header>
+
+  <article class="panel stack">
+    <p class="prose">{@ticket.description}</p>
+    <p class="subtle">Opened <.date at={@ticket.inserted_at} /></p>
+    <aside :if={@can_reply and @ticket.diagnostic_summary} class="notice" role="status">
+      <strong>OpenSBC’s diagnosis</strong>
+      <p>{@ticket.diagnostic_summary}</p>
+    </aside>
+  </article>
+
+  <section :if={@can_grant_account_access or @can_revoke_account_access} class="panel stack">
+    <h2>Support account access</h2>
+    <p>
+      You can let support agents view your username, display name, and active owned sandboxes,
+      including listing and publishing-suspension status, for this ticket. They cannot change
+      your account, security settings, sandbox content, or applicant data. Access ends when the
+      ticket is resolved and can be revoked at any time.
+    </p>
+    <form action={~p"/support/tickets/#{@ticket.id}/account-consent"} method="post">
+      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+      <input type="hidden" name="consent" value={if @can_revoke_account_access, do: "revoke", else: "grant"} />
+      <.button type="submit">
+        {if @can_revoke_account_access, do: "Revoke account access", else: "Grant read-only account access"}
+      </.button>
+    </form>
+  </section>
+
+  <p :if={@can_view_account}>
+    <a href={~p"/support/tickets/#{@ticket.id}/account"}>View consented account details</a>
+  </p>
+
+  <section :if={@account_access_events != []} class="stack">
+    <h2>Account access history</h2>
+    <ul>
+      <li :for={event <- @account_access_events}>
+        {event.username || "Former support agent"} — <.date at={event.accessed_at} />
+      </li>
+    </ul>
+  </section>
+
+  <section class="stack" aria-labelledby="support-replies">
+    <h2 id="support-replies">Conversation</h2>
+    <article :for={reply <- @replies} class="panel stack stack--tight">
+      <div class="cluster cluster--spread">
+        <strong>{reply.author}</strong>
+        <.date at={reply.inserted_at} />
+      </div>
+      <p class="prose">{reply.body}</p>
+    </article>
+    <p :if={@replies == []} class="muted">No replies yet.</p>
+  </section>
+
+  <.form :if={@can_reply} for={@form} action={~p"/support/tickets/#{@ticket.id}/replies"} class="form">
+    <.input field={@form[:body]} type="textarea" label="Reply" rows="5" maxlength="4000" required />
+    <.button type="submit" variant="primary">Send reply</.button>
+  </.form>
+
+  <form :if={@can_manage} action={~p"/admin/support/#{@ticket.id}"} method="post" class="cluster">
+    <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+    <input type="hidden" name="_method" value="put" />
+    <label for="support-status">Status</label>
+    <select id="support-status" name="status" class="input">
+      <option value="open" selected={@ticket.status == "open"}>Open</option>
+      <option value="resolved" selected={@ticket.status == "resolved"}>Resolved</option>
+    </select>
+    <.button type="submit">Update status</.button>
+  </form>
+</div>

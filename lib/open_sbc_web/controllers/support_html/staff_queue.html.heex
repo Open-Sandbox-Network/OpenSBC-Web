@@ -1,0 +1,27 @@
+<div class="container stack">
+  <.page_header title="Support queue">
+    <:breadcrumbs>
+      <li><a href={~p"/admin"}>Admin</a></li>
+    </:breadcrumbs>
+  </.page_header>
+  <nav aria-label="Ticket status" class="cluster">
+    <a href={~p"/support/queue?status=open"} aria-current={@status == "open" && "page"}>Open</a>
+    <a href={~p"/support/queue?status=resolved"} aria-current={@status == "resolved" && "page"}>Resolved</a>
+  </nav>
+  <p :if={@tickets == []} class="muted">No {@status} tickets.</p>
+  <ul class="stack">
+    <li :for={ticket <- @tickets} class="panel stack stack--tight">
+      <div class="cluster cluster--spread">
+        <h2><a href={~p"/support/tickets/#{ticket.id}"}>{ticket.subject}</a></h2>
+        <.badge>{if ticket.public, do: "Public", else: "Private"}</.badge>
+      </div>
+      <p :if={Map.get(ticket, :username)} class="muted">Submitted by @{ticket.username}</p>
+      <p>{String.slice(ticket.description, 0, 240)}</p>
+    </li>
+  </ul>
+  <nav class="cluster" aria-label="Ticket pages">
+    <a :if={@page > 1} href={~p"/support/queue?status=#{@status}&page=#{@page - 1}"}>Previous</a>
+    <span>Page {@page}</span>
+    <a :if={@has_next} href={~p"/support/queue?status=#{@status}&page=#{@page + 1}"}>Next</a>
+  </nav>
+</div>

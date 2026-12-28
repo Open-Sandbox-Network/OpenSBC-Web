@@ -20,6 +20,7 @@ defmodule OpenSbc.Community.Infrastructure.EctoJobRepository do
     :application_method,
     :compensation_type,
     :compensation_details,
+    :ats_enabled,
     :deadline,
     :status,
     :closed_at
@@ -138,6 +139,7 @@ defmodule OpenSbc.Community.Infrastructure.EctoJobRepository do
         compensation_type: j.compensation_type,
         compensation_details: j.compensation_details,
         status: j.status,
+        ats_enabled: j.ats_enabled,
         deadline: j.deadline,
         closed_at: j.closed_at,
         inserted_at: j.inserted_at,

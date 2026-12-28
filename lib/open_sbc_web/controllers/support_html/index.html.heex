@@ -1,0 +1,78 @@
+<div class="container stack">
+  <.page_header title="Support portal">
+    <:actions>
+      <.link_button :if={@portal_available and @viewer} href={~p"/support/tickets/new"} variant="primary">
+        Contact support
+      </.link_button>
+      <.link_button :if={@portal_available and !@viewer} href={~p"/sign-in?#{[next: "/support/tickets/new"]}"} variant="primary">
+        Sign in to contact support
+      </.link_button>
+    </:actions>
+  </.page_header>
+
+  <p :if={!@portal_available} class="muted">
+    New support requests are currently unavailable. You can still view your tickets and revoke consent.
+  </p>
+
+  <p :if={OpenSbc.Accounts.Domain.Viewer.support?(@viewer)}>
+    <a href={~p"/support/queue"}>Open support queue</a>
+  </p>
+
+  <section :if={@viewer} class="panel stack">
+    <h2>Server diagnostics</h2>
+    <p class="muted">
+      With your consent, OpenSBC stores only recent server-error status codes and page paths for
+      your account. It does not collect request contents or query values. Turn this off to erase
+      the stored diagnostics.
+    </p>
+    <form :if={@portal_available or @diagnostics_consent} action={~p"/support/diagnostics"} method="post" class="cluster">
+      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+      <input type="hidden" name="enabled" value={to_string(!@diagnostics_consent)} />
+      <.button type="submit" variant={if @diagnostics_consent, do: "quiet", else: "primary"}>
+        {if @diagnostics_consent, do: "Disable and delete diagnostics", else: "Enable server diagnostics"}
+      </.button>
+      <span :if={@diagnostics_consent} class="subtle">Currently enabled</span>
+    </form>
+  </section>
+
+  <section :if={@portal_available} class="stack">
+    <h2>Search public tickets</h2>
+    <form action={~p"/support"} method="get" class="cluster">
+      <label class="visually-hidden" for="support-search">Search public tickets</label>
+      <input
+        id="support-search"
+        class="input"
+        type="search"
+        name="q"
+        value={@query}
+        maxlength="100"
+        placeholder="Search issues and resolutions"
+      />
+      <.button type="submit">Search</.button>
+    </form>
+    <p :if={@public_tickets == []} class="muted">No matching public tickets.</p>
+    <ul class="stack">
+      <li :for={ticket <- @public_tickets} class="panel stack stack--tight">
+        <div class="cluster cluster--tight">
+          <.badge tone={if ticket.status == "resolved", do: "positive", else: "warning"}>
+            {ticket_status(ticket.status)}
+          </.badge>
+          <.badge>Public ticket</.badge>
+        </div>
+        <h3><a href={~p"/support/tickets/#{ticket.id}"}>{ticket.subject}</a></h3>
+        <p class="muted">{String.slice(ticket.description, 0, 240)}</p>
+      </li>
+    </ul>
+  </section>
+
+  <section :if={@viewer} class="stack">
+    <h2>Your tickets</h2>
+    <p :if={@my_tickets == []} class="muted">You haven’t opened a support ticket yet.</p>
+    <ul class="stack">
+      <li :for={ticket <- @my_tickets} class="panel cluster cluster--spread">
+        <a href={~p"/support/tickets/#{ticket.id}"}>{ticket.subject}</a>
+        <.badge>{ticket_status(ticket.status)}</.badge>
+      </li>
+    </ul>
+  </section>
+</div>

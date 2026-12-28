@@ -1,0 +1,87 @@
+defmodule OpenSbc.Advertising.AdminPromotionsTest do
+  use OpenSbc.DataCase, async: true
+
+  alias OpenSbc.Accounts.Domain.Viewer
+  alias OpenSbc.Accounts.Infrastructure.UserRecord
+  alias OpenSbc.Advertising.Application.ManagePromotions
+  alias OpenSbc.Advertising.Infrastructure.{AdCampaignRecord, EctoCampaignRepository, HouseAdRecord}
+  alias OpenSbc.Community.Infrastructure.{JobRecord, UpdateRecord}
+  alias OpenSbc.Directory.Infrastructure.SandboxRecord
+
+  @admin %Viewer{id: 1, username: "admin", role: :admin}
+  @user %Viewer{id: 2, username: "user", role: :user}
+  @agent %Viewer{id: 3, username: "agent", role: :support_agent}
+
+  test "only administrators can manage house ads and suspend campaigns" do
+    assert {:error, :forbidden} = ManagePromotions.house_ads(@user)
+    assert {:error, :forbidden} = ManagePromotions.create_house_ad(@user, %{})
+    assert {:error, :forbidden} = ManagePromotions.set_suspended(@user, 1, true)
+    assert {:error, :forbidden} = ManagePromotions.set_suspended(@agent, 1, true)
+  end
+
+  test "administrators can create and edit house promotions" do
+    attrs = %{
+      "title" => "Explore support",
+      "path" => "/support",
+      "surface" => "home",
+      "position" => "4",
+      "active" => "true"
+    }
+
+    assert :ok = ManagePromotions.create_house_ad(@admin, attrs)
+    ad = Repo.get_by!(HouseAdRecord, title: "Explore support")
+    assert :ok = ManagePromotions.update_house_ad(@admin, ad.id, Map.put(attrs, "active", "false"))
+    refute Repo.get!(HouseAdRecord, ad.id).active
+    assert {:error, :not_found} = ManagePromotions.update_house_ad(@admin, 999_999, attrs)
+  end
+
+  test "suspension survives owner pause and reactivation" do
+    sandbox = Repo.insert!(%SandboxRecord{name: "Example", slug: "ad-example", published: true})
+    campaign =
+      Repo.insert!(%AdCampaignRecord{
+        sandbox_id: sandbox.id,
+        target_type: "sandbox",
+        target_id: sandbox.id,
+        active: true
+      })
+
+    assert [%{title: "Example"}] = EctoCampaignRepository.featured("sandbox", 10)
+    assert :ok = ManagePromotions.set_suspended(@admin, campaign.id, true)
+    assert EctoCampaignRepository.featured("sandbox", 10) == []
+    assert :ok = EctoCampaignRepository.pause(sandbox.id, campaign.id)
+    assert {:ok, _id} = EctoCampaignRepository.create(sandbox.id, "sandbox", sandbox.id)
+    assert EctoCampaignRepository.featured("sandbox", 10) == []
+    assert :ok = ManagePromotions.set_suspended(@admin, campaign.id, false)
+    assert [%{title: "Example"}] = EctoCampaignRepository.featured("sandbox", 10)
+  end
+
+  test "job and update campaigns are hidden while suspended" do
+    owner = Repo.insert!(%UserRecord{username: "ad-owner", password_hash: "test"})
+    sandbox = Repo.insert!(%SandboxRecord{name: "Example", slug: "ad-targets", published: true})
+    job = Repo.insert!(%JobRecord{
+      sandbox_id: sandbox.id, author_id: owner.id, position_type: "moderator",
+      title: "Moderator", description: "Help", requirements: "Experience",
+      application_method: ""
+    })
+    update = Repo.insert!(%UpdateRecord{
+      sandbox_id: sandbox.id, author_id: owner.id, title: "News",
+      content: "Update", status: "published"
+    })
+
+    for {type, target, title} <- [{"job", job, "Moderator"}, {"update", update, "News"}] do
+      campaign = Repo.insert!(%AdCampaignRecord{
+        sandbox_id: sandbox.id, target_type: type, target_id: target.id, active: true
+      })
+
+      assert [%{title: ^title}] = EctoCampaignRepository.featured(type, 10)
+      assert :ok = ManagePromotions.set_suspended(@admin, campaign.id, true)
+      assert EctoCampaignRepository.featured(type, 10) == []
+      assert :ok = ManagePromotions.set_suspended(@admin, campaign.id, false)
+      assert [%{title: ^title}] = EctoCampaignRepository.featured(type, 10)
+    end
+
+    assert {:ok, campaigns} = ManagePromotions.campaigns(@admin, 1)
+    assert Enum.any?(campaigns, &(&1.target_title == "Moderator"))
+    assert Enum.any?(campaigns, &(&1.target_title == "News"))
+  end
+end

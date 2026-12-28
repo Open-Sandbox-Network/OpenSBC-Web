@@ -40,6 +40,14 @@ config :open_sbc, :adapters, %{
   OpenSbc.Accounts.Application.SessionStore => OpenSbc.Accounts.Infrastructure.EctoSessionStore,
   OpenSbc.Accounts.Application.TwoFactorRepository =>
     OpenSbc.Accounts.Infrastructure.EctoTwoFactorRepository,
+  OpenSbc.FeatureFlags.Application.FeatureFlagRepository =>
+    OpenSbc.FeatureFlags.Infrastructure.EctoFeatureFlagRepository,
+  OpenSbc.Advertising.Application.CampaignRepository =>
+    OpenSbc.Advertising.Infrastructure.EctoCampaignRepository,
+  OpenSbc.Advertising.Application.HouseAdRepository =>
+    OpenSbc.Advertising.Infrastructure.EctoHouseAdRepository,
+  OpenSbc.Support.Application.SupportRepository =>
+    OpenSbc.Support.Infrastructure.EctoSupportRepository,
   OpenSbc.Community.Application.Admin.AdminContentReader =>
     OpenSbc.Community.Infrastructure.Admin.EctoAdminContentReader,
   OpenSbc.Community.Application.Admin.AdminSuggestionRepository =>
@@ -48,6 +56,10 @@ config :open_sbc, :adapters, %{
     OpenSbc.Community.Infrastructure.Comments.EctoCommentRepository,
   OpenSbc.Community.Application.JobRepository =>
     OpenSbc.Community.Infrastructure.EctoJobRepository,
+  OpenSbc.Community.Application.JobApplicationRepository =>
+    OpenSbc.Community.Infrastructure.EctoJobApplicationRepository,
+  OpenSbc.Community.Application.JobApplicationNoticeRepository =>
+    OpenSbc.Community.Infrastructure.EctoJobApplicationNoticeRepository,
   OpenSbc.Community.Application.ReactionRepository =>
     OpenSbc.Community.Infrastructure.EctoReactionRepository,
   OpenSbc.Community.Application.SitemapReader =>
