@@ -1,0 +1,81 @@
+<.admin_shell
+  current={:users}
+  title={"Restore access for " <> @account.username}
+  lede="Check who you are talking to first. Each of these can hand the account to someone else."
+>
+  <:crumb>
+    <li><a href={~p"/admin/users"}>Users</a></li>
+  </:crumb>
+  <:crumb>
+    <li><a href={~p"/admin/users/#{@account.id}"}>{@account.username}</a></li>
+  </:crumb>
+
+  <div class="admin-narrow stack stack--loose">
+    <section class="panel stack" aria-labelledby="email-title">
+      <h2 id="email-title" class="admin-panel-title">Email address</h2>
+      <p>{email_status(@account)}</p>
+      <.form
+        for={@email_form}
+        action={~p"/admin/users/#{@account.id}/restore/email"}
+        method="put"
+        class="form admin-inline-form"
+      >
+        <.input
+          field={@email_form[:email]}
+          type="email"
+          label="Address to use"
+          hint="Counts as confirmed as soon as you save it. Password links made earlier stop working."
+          autocomplete="off"
+          maxlength="190"
+          required
+        />
+        <div>
+          <.button type="submit" size="small">Save email address</.button>
+        </div>
+      </.form>
+    </section>
+
+    <section id="password" class="panel stack" aria-labelledby="password-title">
+      <h2 id="password-title" class="admin-panel-title">Password</h2>
+      <p>Create a link that lets them choose a new password. It works once, for 24 hours.</p>
+      <.notice :if={@password_link} tone="positive" icon="key">
+        <.input
+          id="password-link"
+          name="password_link"
+          value={@password_link}
+          label="Password link"
+          hint="Copy it now and send it to them privately. You will not see it again."
+          readonly
+        />
+      </.notice>
+      <div>
+        <.action_button
+          action={~p"/admin/users/#{@account.id}/restore/password-link" <> "#password"}
+          size="small"
+        >
+          {if @password_link, do: "Create another link", else: "Create password link"}
+        </.action_button>
+      </div>
+    </section>
+
+    <section class="panel stack" aria-labelledby="checks-title">
+      <h2 id="checks-title" class="admin-panel-title">Two-factor and passkeys</h2>
+      <p>{sign_in_checks_status(@account)}</p>
+      <div :if={sign_in_checks?(@account)} class="stack stack--tight">
+        <p class="muted">
+          Remove these if they lost their device or someone else got in. It also signs the account out everywhere.
+        </p>
+        <div>
+          <.action_button
+            action={~p"/admin/users/#{@account.id}/restore/sign-in-checks"}
+            method="delete"
+            variant="danger"
+            size="small"
+          >
+            Remove two-factor and passkeys
+          </.action_button>
+        </div>
+      </div>
+    </section>
+  </div>
+</.admin_shell>

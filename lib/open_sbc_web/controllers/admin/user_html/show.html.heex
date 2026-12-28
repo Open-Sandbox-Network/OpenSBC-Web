@@ -176,6 +176,22 @@
       </p>
 
       <section
+        :if={@detail.can.restore_access}
+        class="panel stack"
+        aria-labelledby="restore-title"
+      >
+        <h2 id="restore-title" class="admin-panel-title">Restore access</h2>
+        <p class="muted">
+          For someone who lost their password, email address, two-factor device or passkey.
+        </p>
+        <div>
+          <.link_button href={~p"/admin/users/#{@detail.user.id}/restore"} size="small">
+            Choose what to restore
+          </.link_button>
+        </div>
+      </section>
+
+      <section
         :if={@detail.can.delete}
         class="panel stack admin-danger"
         aria-labelledby="delete-title"

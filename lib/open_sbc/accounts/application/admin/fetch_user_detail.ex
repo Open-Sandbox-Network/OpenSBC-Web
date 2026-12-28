@@ -17,7 +17,12 @@ defmodule OpenSbc.Accounts.Application.Admin.FetchUserDetail do
                owned: non_neg_integer(),
                remaining: non_neg_integer()
              },
-             can: %{edit: boolean(), change_role: boolean(), delete: boolean()}
+             can: %{
+               edit: boolean(),
+               restore_access: boolean(),
+               change_role: boolean(),
+               delete: boolean()
+             }
            }}
           | {:error, :forbidden | :not_found}
   def call(viewer, id) do
@@ -38,6 +43,7 @@ defmodule OpenSbc.Accounts.Application.Admin.FetchUserDetail do
          },
          can: %{
            edit: AccountPolicy.can_edit_account?(viewer, user.id, user.role),
+           restore_access: AccountPolicy.can_restore_access?(viewer, user.role),
            change_role: AccountPolicy.can_change_role?(viewer, user.role),
            delete: AccountPolicy.can_delete?(viewer, user.role)
          }

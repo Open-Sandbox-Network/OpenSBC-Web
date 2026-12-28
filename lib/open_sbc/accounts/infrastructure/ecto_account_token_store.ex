@@ -38,21 +38,21 @@ defmodule OpenSbc.Accounts.Infrastructure.EctoAccountTokenStore do
            :ok <- ensure_unclaimed(token.sent_to, token.user_id) do
         now = now()
         consume_open_tokens(token.user_id, @contexts.email_verification, now)
-
-        Repo.update_all(
-          from(u in UserRecord,
-            where:
-              u.email == ^token.sent_to and is_nil(u.email_verified_at) and
-                u.id != ^token.user_id
-          ),
-          set: [email: nil, updated_at: now]
-        )
-
-        Repo.update_all(from(u in UserRecord, where: u.id == ^token.user_id),
-          set: [email: token.sent_to, email_verified_at: now, updated_at: now]
-        )
-
+        assign_confirmed_email(token.user_id, token.sent_to, now)
         {:ok, token.user_id}
+      end
+    end)
+  end
+
+  @impl true
+  def restore_email(user_id, email) do
+    Repo.transact(fn ->
+      with :ok <- ensure_unclaimed(email, user_id) do
+        now = now()
+        consume_open_tokens(user_id, @contexts.email_verification, now)
+        consume_open_tokens(user_id, @contexts.password_reset, now)
+        assign_confirmed_email(user_id, email, now)
+        {:ok, user_id}
       end
     end)
   end
@@ -112,6 +112,19 @@ defmodule OpenSbc.Accounts.Infrastructure.EctoAccountTokenStore do
       )
 
     if claimed, do: {:error, :email_taken}, else: :ok
+  end
+
+  defp assign_confirmed_email(user_id, email, now) do
+    Repo.update_all(
+      from(u in UserRecord,
+        where: u.email == ^email and is_nil(u.email_verified_at) and u.id != ^user_id
+      ),
+      set: [email: nil, updated_at: now]
+    )
+
+    Repo.update_all(from(u in UserRecord, where: u.id == ^user_id),
+      set: [email: email, email_verified_at: now, updated_at: now]
+    )
   end
 
   defp consume_open_tokens(user_id, context, now) do

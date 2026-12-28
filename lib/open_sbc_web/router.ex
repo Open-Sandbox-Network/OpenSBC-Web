@@ -294,6 +294,13 @@ defmodule OpenSbcWeb.Router do
     put "/users/:id", UserController, :update
     get "/users/:id/delete", UserController, :confirm_delete
     delete "/users/:id", UserController, :delete
+    get "/users/:id/restore", AccountRestorationController, :show
+    put "/users/:id/restore/email", AccountRestorationController, :update_email
+    post "/users/:id/restore/password-link", AccountRestorationController, :create_password_link
+
+    delete "/users/:id/restore/sign-in-checks",
+           AccountRestorationController,
+           :remove_sign_in_checks
 
     get "/claims", ClaimController, :index
     put "/claims/:id", ClaimController, :decide

@@ -1,8 +1,7 @@
 defmodule OpenSbc.Accounts.Application.SendEmailConfirmation do
   @moduledoc false
 
-  alias OpenSbc.Accounts.Application.AccountTokenStore
-  alias OpenSbc.Accounts.Domain.LinkToken
+  alias OpenSbc.Accounts.Application.IssueLinkToken
   alias OpenSbc.Mail.Application.SendMessage
   alias OpenSbc.Mail.Domain.Message
 
@@ -11,19 +10,7 @@ defmodule OpenSbc.Accounts.Application.SendEmailConfirmation do
   @spec call(pos_integer(), String.t(), (String.t() -> String.t())) ::
           :ok | {:error, :delivery_failed}
   def call(user_id, email, link_for) do
-    token = LinkToken.from_bytes(:crypto.strong_rand_bytes(LinkToken.random_bytes_needed()))
-
-    expires_at =
-      DateTime.utc_now() |> DateTime.add(@lifetime_minutes * 60) |> DateTime.truncate(:second)
-
-    :ok =
-      AccountTokenStore.impl().issue(
-        :email_verification,
-        user_id,
-        email,
-        LinkToken.digest(token),
-        expires_at
-      )
+    token = IssueLinkToken.call(:email_verification, user_id, email, @lifetime_minutes)
 
     case SendMessage.call(message(email, link_for.(token))) do
       :ok -> :ok

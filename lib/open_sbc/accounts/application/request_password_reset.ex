@@ -1,8 +1,8 @@
 defmodule OpenSbc.Accounts.Application.RequestPasswordReset do
   @moduledoc false
 
-  alias OpenSbc.Accounts.Application.{AccountRepository, AccountTokenStore, RecordAuthEvent}
-  alias OpenSbc.Accounts.Domain.{Account, Credentials, LinkToken}
+  alias OpenSbc.Accounts.Application.{AccountRepository, IssueLinkToken, RecordAuthEvent}
+  alias OpenSbc.Accounts.Domain.{Account, Credentials}
   alias OpenSbc.Mail.Application.SendMessage
   alias OpenSbc.Mail.Domain.Message
   alias OpenSbc.Protection.Application.{CheckRate, VerifyHuman}
@@ -61,19 +61,7 @@ defmodule OpenSbc.Accounts.Application.RequestPasswordReset do
   end
 
   defp send_link(account, email, link_for) do
-    token = LinkToken.from_bytes(:crypto.strong_rand_bytes(LinkToken.random_bytes_needed()))
-
-    expires_at =
-      DateTime.utc_now() |> DateTime.add(@lifetime_minutes * 60) |> DateTime.truncate(:second)
-
-    :ok =
-      AccountTokenStore.impl().issue(
-        :password_reset,
-        account.id,
-        email,
-        LinkToken.digest(token),
-        expires_at
-      )
+    token = IssueLinkToken.call(:password_reset, account.id, email, @lifetime_minutes)
 
     SendMessage.call(%Message{
       to: email,

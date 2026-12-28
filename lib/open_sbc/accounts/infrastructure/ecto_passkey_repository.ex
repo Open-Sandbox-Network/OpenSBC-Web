@@ -56,6 +56,12 @@ defmodule OpenSbc.Accounts.Infrastructure.EctoPasskeyRepository do
     end
   end
 
+  @impl true
+  def remove_all(user_id) do
+    Repo.delete_all(from p in PasskeyRecord, where: p.user_id == ^user_id)
+    :ok
+  end
+
   defp insert(user_id, new_passkey) do
     %PasskeyRecord{user_id: user_id}
     |> Changeset.change(

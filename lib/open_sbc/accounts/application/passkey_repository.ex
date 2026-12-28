@@ -21,6 +21,7 @@ defmodule OpenSbc.Accounts.Application.PasskeyRepository do
   @callback record_use(passkey_id :: pos_integer(), sign_count :: non_neg_integer()) :: :ok
   @callback remove(user_id :: pos_integer(), passkey_id :: pos_integer()) ::
               :ok | {:error, :not_found}
+  @callback remove_all(user_id :: pos_integer()) :: :ok
 
   def impl, do: OpenSbc.Adapters.of(__MODULE__)
 end
