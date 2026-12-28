@@ -1,9 +1,9 @@
 defmodule OpenSbc.Advertising.AdminPromotionsTest do
-  use OpenSbc.DataCase, async: true
+  use OpenSbc.DataCase, async: false
 
   alias OpenSbc.Accounts.Domain.Viewer
   alias OpenSbc.Accounts.Infrastructure.UserRecord
-  alias OpenSbc.Advertising.Application.ManagePromotions
+  alias OpenSbc.Advertising.Application.{ManagePromotions, Promotions}
 
   alias OpenSbc.Advertising.Infrastructure.{
     AdCampaignRecord,
@@ -13,6 +13,7 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
 
   alias OpenSbc.Community.Infrastructure.{JobRecord, UpdateRecord}
   alias OpenSbc.Directory.Infrastructure.SandboxRecord
+  alias OpenSbc.FeatureFlags.Infrastructure.FeatureFlagRecord
 
   @admin %Viewer{id: 1, username: "admin", role: :admin}
   @user %Viewer{id: 2, username: "user", role: :user}
@@ -42,6 +43,18 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
 
     refute Repo.get!(HouseAdRecord, ad.id).active
     assert {:error, :not_found} = ManagePromotions.update_house_ad(@admin, 999_999, attrs)
+  end
+
+  test "oversized campaign and target IDs are rejected before lookup" do
+    sandbox = Repo.insert!(%SandboxRecord{name: "Example", slug: "ad-ids", published: true})
+
+    Repo.get!(FeatureFlagRecord, "advertising_jobs")
+    |> Ecto.Changeset.change(enabled: true, starts_at: nil, trial_until: nil)
+    |> Repo.update!()
+
+    id = "99999999999999999999"
+    assert {:error, :invalid_target} = Promotions.create(sandbox.slug, @admin, "job", id)
+    assert {:error, :invalid_target} = Promotions.pause(sandbox.slug, @admin, id)
   end
 
   test "suspension survives owner pause and reactivation" do

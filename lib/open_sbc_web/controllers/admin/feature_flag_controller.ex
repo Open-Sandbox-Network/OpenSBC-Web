@@ -28,7 +28,7 @@ defmodule OpenSbcWeb.Admin.FeatureFlagController do
     end
   end
 
-  def create(conn, %{"flag" => params}) do
+  def create(conn, %{"flag" => params}) when is_map(params) and not is_struct(params) do
     case ManageFeatureFlags.create(conn.assigns.viewer, params) do
       :ok ->
         conn
@@ -50,7 +50,10 @@ defmodule OpenSbcWeb.Admin.FeatureFlagController do
     end
   end
 
-  def update(conn, %{"id" => key, "flag" => params}) do
+  def create(conn, _params), do: invalid_form(conn)
+
+  def update(conn, %{"id" => key, "flag" => params})
+      when is_map(params) and not is_struct(params) do
     case ManageFeatureFlags.update(conn.assigns.viewer, key, params) do
       :ok ->
         conn
@@ -65,5 +68,13 @@ defmodule OpenSbcWeb.Admin.FeatureFlagController do
       {:error, reason} ->
         refuse(conn, reason)
     end
+  end
+
+  def update(conn, _params), do: invalid_form(conn)
+
+  defp invalid_form(conn) do
+    conn
+    |> put_flash(:error, "Enter valid feature settings.")
+    |> redirect(to: ~p"/admin/feature-flags")
   end
 end

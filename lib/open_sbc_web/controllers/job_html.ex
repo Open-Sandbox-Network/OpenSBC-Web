@@ -29,13 +29,18 @@ defmodule OpenSbcWeb.JobHTML do
       <.notice icon="info">
         <p>
           <strong>New: built-in applications</strong>
-          <span :if={!@ats_available}>
-            launch {@ats_schedule.launch_on}. You can opt in then; existing instructions stay
-            available until {@ats_schedule.retirement_on}.
+          <span :if={@ats_schedule.launch_on}>
+            launch on {@ats_schedule.launch_on}. You can opt in then.
+          </span>
+          <span :if={!@ats_available and !@ats_schedule.launch_on}>
+            are not currently available.
           </span>
           <span :if={@ats_available and not @legacy_application_retired}>
-            are live. Opt in below; existing instructions stay available until
-            {@ats_schedule.retirement_on}.
+            are live. Opt in below.
+          </span>
+          <span :if={@legacy_application_retired}>are now required for all roles.</span>
+          <span :if={!@legacy_application_retired and @ats_schedule.retirement_on}>
+            Existing instructions stay available until {@ats_schedule.retirement_on}.
           </span>
         </p>
       </.notice>
@@ -116,8 +121,8 @@ defmodule OpenSbcWeb.JobHTML do
           “Review applicants” on the role page to manage stages and private notes.
         </p>
         <p :if={!@ats_available} class="muted">
-          The ATS launches {@ats_schedule.launch_on}. Until then, candidates continue to use the current
-          application instructions.
+          <span :if={@ats_schedule.launch_on}>The ATS launches on {@ats_schedule.launch_on}.</span>
+          Candidates use the current application instructions.
         </p>
         <.input
           :if={!@legacy_application_retired}
@@ -172,7 +177,8 @@ defmodule OpenSbcWeb.JobHTML do
           "status" => assigns.application.status,
           "internal_notes" => assigns.application.internal_notes
         },
-        as: :application
+        as: :application,
+        id: "application-#{assigns.application.id}"
       )
 
     assigns = assign(assigns, :form, form)

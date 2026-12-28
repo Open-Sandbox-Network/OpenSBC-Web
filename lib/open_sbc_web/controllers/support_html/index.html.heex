@@ -1,10 +1,18 @@
 <div class="container stack">
   <.page_header title="Support portal">
     <:actions>
-      <.link_button :if={@portal_available and @viewer} href={~p"/support/tickets/new"} variant="primary">
+      <.link_button
+        :if={@portal_available and @viewer}
+        href={~p"/support/tickets/new"}
+        variant="primary"
+      >
         Contact support
       </.link_button>
-      <.link_button :if={@portal_available and !@viewer} href={~p"/sign-in?#{[next: "/support/tickets/new"]}"} variant="primary">
+      <.link_button
+        :if={@portal_available and !@viewer}
+        href={~p"/sign-in?#{[next: "/support/tickets/new"]}"}
+        variant="primary"
+      >
         Sign in to contact support
       </.link_button>
     </:actions>
@@ -25,11 +33,18 @@
       your account. It does not collect request contents or query values. Turn this off to erase
       the stored diagnostics.
     </p>
-    <form :if={@portal_available or @diagnostics_consent} action={~p"/support/diagnostics"} method="post" class="cluster">
+    <form
+      :if={@portal_available or @diagnostics_consent}
+      action={~p"/support/diagnostics"}
+      method="post"
+      class="cluster"
+    >
       <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
       <input type="hidden" name="enabled" value={to_string(!@diagnostics_consent)} />
       <.button type="submit" variant={if @diagnostics_consent, do: "quiet", else: "primary"}>
-        {if @diagnostics_consent, do: "Disable and delete diagnostics", else: "Enable server diagnostics"}
+        {if @diagnostics_consent,
+          do: "Disable and delete diagnostics",
+          else: "Enable server diagnostics"}
       </.button>
       <span :if={@diagnostics_consent} class="subtle">Currently enabled</span>
     </form>

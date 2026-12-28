@@ -19,16 +19,8 @@ defmodule OpenSbc.Support.Infrastructure.DiagnosticPruner do
 
   @impl true
   def handle_info(:prune, state) do
-    case PruneDiagnostics.call(DateTime.utc_now(:second)) do
-      {:ok, count} when count > 0 ->
-        Logger.info("Removed #{count} expired support diagnostic events.")
-
-      {:ok, _count} ->
-        :ok
-
-      {:error, reason} ->
-        Logger.error("Pruning support diagnostic events failed: #{inspect(reason)}")
-    end
+    {:ok, count} = PruneDiagnostics.call(DateTime.utc_now(:second))
+    if count > 0, do: Logger.info("Removed #{count} expired support diagnostic events.")
 
     Process.send_after(self(), :prune, @interval_ms)
     {:noreply, state}

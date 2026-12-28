@@ -20,7 +20,7 @@ defmodule OpenSbc.Community.Application.ShowJob do
        %{
          job: job,
          sandbox: sandbox,
-         accepting: Job.accepting?(job, today),
+         accepting: sandbox.published and Job.accepting?(job, today),
          can_manage: SandboxAuthority.can_publish?(sandbox),
          publishing_suspended: SandboxAuthority.suspended_owner?(sandbox)
        }}

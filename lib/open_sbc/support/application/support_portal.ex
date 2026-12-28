@@ -2,8 +2,9 @@ defmodule OpenSbc.Support.Application.SupportPortal do
   @moduledoc false
 
   alias OpenSbc.Accounts.Domain.Viewer
-  alias OpenSbc.Site.Application.HealthProbe
+  alias OpenSbc.Community.Domain.RecordId
   alias OpenSbc.Protection.Application.CheckRate
+  alias OpenSbc.Site.Application.HealthProbe
   alias OpenSbc.Support.Application.SupportRepository
   alias OpenSbc.Support.Domain.{IssueDiagnosis, TicketInput}
 
@@ -17,20 +18,12 @@ defmodule OpenSbc.Support.Application.SupportPortal do
   end
 
   def create_ticket(%Viewer{} = viewer, params) do
-    with :ok <-
-           CheckRate.call(
-             "support-ticket",
-             Integer.to_string(viewer.id),
-             5,
-             3600
-           ),
-         {:ok, fields} <- TicketInput.ticket(params) do
+    with {:ok, fields} <- TicketInput.ticket(params),
+         :ok <- CheckRate.call("support-ticket", viewer.id, 5, 3600) do
       repository = SupportRepository.impl()
-      consent? = fields.diagnostics_consent
-      if consent?, do: repository.set_diagnostic_consent(viewer.id, true)
 
       diagnostics =
-        if consent?,
+        if fields.diagnostics_consent and diagnostic_consent?(viewer),
           do: repository.recent_diagnostics(viewer.id, @diagnostic_limit),
           else: []
 
@@ -63,7 +56,7 @@ defmodule OpenSbc.Support.Application.SupportPortal do
   def diagnostic_consent?(_viewer), do: false
 
   def show_ticket(id, viewer) do
-    with {:ok, ticket_id} <- parse_id(id),
+    with {:ok, ticket_id} <- RecordId.parse(id),
          {:ok, ticket} <- SupportRepository.impl().fetch(ticket_id),
          true <- can_view?(ticket, viewer) || {:error, :not_found} do
       public_only? = not Viewer.support?(viewer) and not owner?(ticket, viewer)
@@ -88,7 +81,8 @@ defmodule OpenSbc.Support.Application.SupportPortal do
            is_owner? and not is_nil(Map.get(ticket, :account_access_granted_at)),
          can_view_account:
            Viewer.support?(viewer) and ticket.status == "open" and
-             not is_nil(Map.get(ticket, :account_access_granted_at)),
+             not is_nil(ticket.account_access_granted_at) and
+             SupportRepository.impl().sandbox_owner?(ticket.user_id),
          account_access_events:
            if(is_owner?,
              do: SupportRepository.impl().account_access_events(ticket_id, viewer.id),
@@ -131,7 +125,7 @@ defmodule OpenSbc.Support.Application.SupportPortal do
   def staff_queue(_viewer, _status, _page), do: {:error, :invalid_status}
 
   def reply(id, %Viewer{} = viewer, params) do
-    with {:ok, ticket_id} <- parse_id(id),
+    with {:ok, ticket_id} <- RecordId.parse(id),
          {:ok, ticket} <- SupportRepository.impl().fetch(ticket_id),
          true <- (owner?(ticket, viewer) or Viewer.support?(viewer)) || {:error, :not_found},
          {:ok, body} <- TicketInput.reply(params) do
@@ -146,7 +140,7 @@ defmodule OpenSbc.Support.Application.SupportPortal do
 
   def set_status(id, %Viewer{} = viewer, status) when status in ["open", "resolved"] do
     with true <- Viewer.staff?(viewer) || {:error, :forbidden},
-         {:ok, ticket_id} <- parse_id(id) do
+         {:ok, ticket_id} <- RecordId.parse(id) do
       SupportRepository.impl().set_status(ticket_id, status)
     end
   end
@@ -154,7 +148,7 @@ defmodule OpenSbc.Support.Application.SupportPortal do
   def set_status(_id, _viewer, _status), do: {:error, :invalid_status}
 
   def set_account_consent(id, %Viewer{} = viewer, enabled) when is_boolean(enabled) do
-    with {:ok, ticket_id} <- parse_id(id) do
+    with {:ok, ticket_id} <- RecordId.parse(id) do
       SupportRepository.impl().set_account_consent(ticket_id, viewer.id, enabled)
     end
   end
@@ -163,7 +157,7 @@ defmodule OpenSbc.Support.Application.SupportPortal do
 
   def account_snapshot(id, %Viewer{} = viewer) do
     with true <- Viewer.support?(viewer) || {:error, :forbidden},
-         {:ok, ticket_id} <- parse_id(id) do
+         {:ok, ticket_id} <- RecordId.parse(id) do
       SupportRepository.impl().account_snapshot(ticket_id, viewer.id)
     end
   end
@@ -179,15 +173,4 @@ defmodule OpenSbc.Support.Application.SupportPortal do
 
   defp owner?(%{user_id: user_id}, %Viewer{id: user_id}), do: true
   defp owner?(_ticket, _viewer), do: false
-
-  defp parse_id(id) when is_integer(id) and id > 0, do: {:ok, id}
-
-  defp parse_id(id) when is_binary(id) do
-    case Integer.parse(id) do
-      {value, ""} when value > 0 -> {:ok, value}
-      _other -> {:error, :not_found}
-    end
-  end
-
-  defp parse_id(_id), do: {:error, :not_found}
 end

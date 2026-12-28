@@ -3,7 +3,8 @@
     <h2>House promotions</h2>
     <p class="muted">
       Up to four active promotions appear per placement. The
-      <a href={~p"/admin/feature-flags"}>house_feature_ads schedule</a> controls when they appear.
+      <a href={~p"/admin/feature-flags"}>house_feature_ads schedule</a>
+      controls when they appear.
     </p>
     <article :for={ad <- @house_ads} class="panel stack">
       <h3>{ad.title}</h3>
@@ -31,7 +32,11 @@
         <span :if={!campaign.target_title}>Unavailable item</span>
       </h3>
       <p>{campaign.sandbox_name} · {campaign.target_type} · Campaign {campaign.id}</p>
-      <p>{if campaign.active, do: "Owner: active", else: "Owner: paused"} · {if campaign.suspended, do: "Suspended", else: "Not suspended"}</p>
+      <p>
+        {if campaign.active, do: "Owner: active", else: "Owner: paused"} · {if campaign.suspended,
+          do: "Suspended",
+          else: "Not suspended"}
+      </p>
       <form action={~p"/admin/promotions/campaigns/#{campaign.id}"} method="post">
         <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
         <input type="hidden" name="_method" value="put" />

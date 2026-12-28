@@ -1,5 +1,5 @@
 defmodule OpenSbc.Community.ManageRolloutNoticeTest do
-  use OpenSbc.DataCase, async: true
+  use OpenSbc.DataCase, async: false
 
   alias OpenSbc.Accounts.Domain.Viewer
   alias OpenSbc.Community.Application.ManageRolloutNotice

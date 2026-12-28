@@ -26,7 +26,7 @@
       field={@form[:diagnostics_consent]}
       type="checkbox"
       label="Use my consented server-error diagnostics to suggest a likely cause"
-      hint="Diagnosis stays inside OpenSBC. Only error status and page paths are stored, and only after consent. Enable diagnostics from the support portal before an issue if you want earlier errors included."
+      hint="This uses only errors already recorded by OpenSBC. It does not turn on recording. You can enable server diagnostics in the support portal."
     />
     <.button type="submit" variant="primary">Create ticket</.button>
   </.form>

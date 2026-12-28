@@ -161,7 +161,14 @@ defmodule OpenSbcWeb.JobController do
       {:error, {:invalid, errors}} ->
         case FetchManagedJob.call(id, conn.assigns.viewer) do
           {:ok, %{job: job, sandbox: sandbox}} ->
-            render_form(conn, :edit, sandbox, job, form_for(job_params, "job", errors), 422)
+            render_form(
+              conn,
+              :edit,
+              sandbox,
+              job,
+              form_for(redisplayable(job_params), "job", errors),
+              422
+            )
 
           {:error, reason} ->
             refuse(conn, reason)
@@ -227,7 +234,7 @@ defmodule OpenSbcWeb.JobController do
       {:ok, _application_id} ->
         conn
         |> put_flash(:info, "Your application has been sent to the hiring team.")
-        |> redirect(to: ~p"/jobs/#{id}#application-received")
+        |> redirect(to: ~p"/jobs/#{id}" <> "#application-received")
 
       {:error, {:invalid, errors}} ->
         rerender_job(conn, id, application_params, errors, 422)
@@ -235,7 +242,7 @@ defmodule OpenSbcWeb.JobController do
       {:error, :duplicate} ->
         conn
         |> put_flash(:error, "An application with this email address is already on file.")
-        |> redirect(to: ~p"/jobs/#{id}#apply")
+        |> redirect(to: ~p"/jobs/#{id}" <> "#apply")
 
       {:error, :closed} ->
         conn
@@ -250,7 +257,7 @@ defmodule OpenSbcWeb.JobController do
       {:error, :rate_limited} ->
         conn
         |> put_flash(:error, "You have sent several applications recently. Try again later.")
-        |> redirect(to: ~p"/jobs/#{id}#apply")
+        |> redirect(to: ~p"/jobs/#{id}" <> "#apply")
 
       {:error, :not_found} ->
         not_found(conn)
@@ -258,7 +265,7 @@ defmodule OpenSbcWeb.JobController do
       {:error, :storage} ->
         conn
         |> put_flash(:error, "We could not save your application. Please try again.")
-        |> redirect(to: ~p"/jobs/#{id}#apply")
+        |> redirect(to: ~p"/jobs/#{id}" <> "#apply")
     end
   end
 
@@ -303,7 +310,7 @@ defmodule OpenSbcWeb.JobController do
         )
         |> render(
           :show,
-          Map.put(view, :application_form, form_for(params, "application", errors))
+          Map.put(view, :application_form, form_for(redisplayable(params), "application", errors))
         )
 
       {:error, :not_found} ->
@@ -314,7 +321,14 @@ defmodule OpenSbcWeb.JobController do
   defp rerender_new(conn, slug, job_params, errors, status) do
     case AuthorisePosting.call(slug, conn.assigns.viewer) do
       {:ok, sandbox} ->
-        render_form(conn, :new, sandbox, nil, form_for(job_params, "job", errors), status)
+        render_form(
+          conn,
+          :new,
+          sandbox,
+          nil,
+          form_for(redisplayable(job_params), "job", errors),
+          status
+        )
 
       {:error, reason} ->
         refuse(conn, reason)

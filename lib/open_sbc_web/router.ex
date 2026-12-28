@@ -340,8 +340,8 @@ defmodule OpenSbcWeb.Router do
     post "/banners", BannerController, :create
     put "/banners/:id", BannerController, :update
     delete "/banners/:id", BannerController, :delete
-    get "/support", OpenSbcWeb.SupportController, :staff_queue
-    put "/support/:id", OpenSbcWeb.SupportController, :status
+    get "/support", OpenSbcWeb.SupportController, :staff_queue, alias: false
+    put "/support/:id", OpenSbcWeb.SupportController, :status, alias: false
     get "/feature-flags", FeatureFlagController, :index
     post "/feature-flags", FeatureFlagController, :create
     put "/feature-flags/:id", FeatureFlagController, :update

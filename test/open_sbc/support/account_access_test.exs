@@ -5,6 +5,7 @@ defmodule OpenSbc.Support.AccountAccessTest do
   alias OpenSbc.Accounts.Domain.Viewer
   alias OpenSbc.Accounts.Infrastructure.UserRecord
   alias OpenSbc.Directory.Infrastructure.{OwnerRecord, SandboxRecord}
+  alias OpenSbc.Protection.Application.ClearAttempts
   alias OpenSbc.Support.Application.SupportPortal
   alias OpenSbc.Support.Infrastructure.{EctoSupportRepository, TicketRecord}
 
@@ -77,7 +78,9 @@ defmodule OpenSbc.Support.AccountAccessTest do
   test "access requires active ownership and ends when the ticket is resolved", context do
     %{owner: owner, agent: agent, ticket: ticket, ownership: ownership} = context
     assert :ok = SupportPortal.set_account_consent(ticket.id, owner, true)
+    assert {:ok, %{can_view_account: true}} = SupportPortal.show_ticket(ticket.id, agent)
     ownership |> Ecto.Changeset.change(active: false) |> Repo.update!()
+    assert {:ok, %{can_view_account: false}} = SupportPortal.show_ticket(ticket.id, agent)
     assert {:error, :not_found} = SupportPortal.account_snapshot(ticket.id, agent)
     assert {:error, :not_owner} = SupportPortal.set_account_consent(ticket.id, owner, true)
 
@@ -86,5 +89,40 @@ defmodule OpenSbc.Support.AccountAccessTest do
     assert {:error, :not_found} = SupportPortal.account_snapshot(ticket.id, agent)
     assert :ok = EctoSupportRepository.set_status(ticket.id, "open")
     assert {:error, :not_found} = SupportPortal.account_snapshot(ticket.id, agent)
+  end
+
+  test "asking to use diagnostics for a ticket does not opt into future recording", %{
+    owner: owner
+  } do
+    on_exit(fn -> ClearAttempts.call("support-ticket", owner.id) end)
+
+    params = %{
+      "subject" => "Error",
+      "description" => "Page failed",
+      "diagnostics_consent" => "true"
+    }
+
+    assert {:ok, _id} = SupportPortal.create_ticket(owner, params)
+    refute SupportPortal.diagnostic_consent?(owner)
+
+    :ok = SupportPortal.set_diagnostic_consent(owner, true)
+    :ok = EctoSupportRepository.record_server_error(owner.id, "/jobs", 500)
+    assert {:ok, id} = SupportPortal.create_ticket(owner, params)
+    assert {:ok, %{ticket: ticket}} = SupportPortal.show_ticket(id, owner)
+    assert ticket.diagnostic_summary =~ "/jobs"
+  end
+
+  test "corrections to an invalid ticket do not exhaust the ticket allowance", %{owner: owner} do
+    on_exit(fn -> ClearAttempts.call("support-ticket", owner.id) end)
+
+    for _ <- 1..5 do
+      assert {:error, {:invalid, _}} = SupportPortal.create_ticket(owner, %{})
+    end
+
+    assert {:ok, _id} =
+             SupportPortal.create_ticket(owner, %{
+               "subject" => "Error",
+               "description" => "Page failed"
+             })
   end
 end

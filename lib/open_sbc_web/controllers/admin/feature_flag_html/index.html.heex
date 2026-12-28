@@ -1,7 +1,6 @@
 <.admin_shell current={:feature_flags} title="Feature flags">
   <p class="muted">
-    Configure release timing without code changes. Timestamps must include a UTC offset, such as
-    <code>YYYY-MM-DDTHH:MM:SSZ</code>. Required dates continue to enforce mandatory features.
+    Configure release timing without code changes. Timestamps must include a UTC offset, such as <code>YYYY-MM-DDTHH:MM:SSZ</code>. Required dates continue to enforce mandatory features.
   </p>
   <p class="muted">
     The support_portal flag controls public search and new tickets. Signed-in users can still
@@ -27,13 +26,33 @@
         <span>Enabled (a required date overrides this after it begins)</span>
       </label>
       <label class="field__label" for={"#{flag.key}-starts"}>Starts at (UTC)</label>
-      <input id={"#{flag.key}-starts"} class="input" name="flag[starts_at]" value={iso8601(flag.starts_at)} />
+      <input
+        id={"#{flag.key}-starts"}
+        class="input"
+        name="flag[starts_at]"
+        value={iso8601(flag.starts_at)}
+      />
       <label class="field__label" for={"#{flag.key}-ends"}>Ends at (UTC)</label>
-      <input id={"#{flag.key}-ends"} class="input" name="flag[ends_at]" value={iso8601(flag.ends_at)} />
+      <input
+        id={"#{flag.key}-ends"}
+        class="input"
+        name="flag[ends_at]"
+        value={iso8601(flag.ends_at)}
+      />
       <label class="field__label" for={"#{flag.key}-trial"}>Free trial ends at (UTC)</label>
-      <input id={"#{flag.key}-trial"} class="input" name="flag[trial_until]" value={iso8601(flag.trial_until)} />
+      <input
+        id={"#{flag.key}-trial"}
+        class="input"
+        name="flag[trial_until]"
+        value={iso8601(flag.trial_until)}
+      />
       <label class="field__label" for={"#{flag.key}-required"}>Required from (UTC)</label>
-      <input id={"#{flag.key}-required"} class="input" name="flag[required_at]" value={iso8601(flag.required_at)} />
+      <input
+        id={"#{flag.key}-required"}
+        class="input"
+        name="flag[required_at]"
+        value={iso8601(flag.required_at)}
+      />
       <.button type="submit">Save schedule</.button>
     </form>
   </section>

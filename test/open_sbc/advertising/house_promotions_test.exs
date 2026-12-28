@@ -1,5 +1,5 @@
 defmodule OpenSbc.Advertising.HousePromotionsTest do
-  use OpenSbc.DataCase, async: true
+  use OpenSbc.DataCase, async: false
 
   alias OpenSbc.Advertising.Application.HousePromotions
   alias OpenSbc.Advertising.Infrastructure.HouseAdRecord

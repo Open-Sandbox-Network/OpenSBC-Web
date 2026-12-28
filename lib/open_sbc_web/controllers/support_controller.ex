@@ -4,7 +4,7 @@ defmodule OpenSbcWeb.SupportController do
   use OpenSbcWeb, :controller
 
   alias OpenSbc.Accounts.Domain.Viewer
-  alias OpenSbc.FeatureFlags.Application.FeatureFlags
+  alias OpenSbc.Input.Domain.Text
   alias OpenSbc.Support.Application.SupportPortal
 
   plug(:require_portal_available when action in [:new, :create])
@@ -12,9 +12,8 @@ defmodule OpenSbcWeb.SupportController do
   def index(conn, params) do
     available? = portal_available?(conn)
 
-    if available? or conn.assigns.viewer do
-      query = params["q"] || ""
-
+    with true <- available? or not is_nil(conn.assigns.viewer),
+         {:ok, query} <- Text.fetch(params, "q") do
       {:ok, public_tickets} =
         if available?, do: SupportPortal.search_public(query), else: {:ok, []}
 
@@ -33,7 +32,8 @@ defmodule OpenSbcWeb.SupportController do
         diagnostics_consent: SupportPortal.diagnostic_consent?(conn.assigns.viewer)
       )
     else
-      not_found(conn)
+      false -> not_found(conn)
+      :error -> not_found(conn)
     end
   end
 
@@ -43,7 +43,7 @@ defmodule OpenSbcWeb.SupportController do
     |> render(:new, form: form_for(%{}, "ticket"))
   end
 
-  def create(conn, %{"ticket" => params}) do
+  def create(conn, %{"ticket" => params}) when is_map(params) and not is_struct(params) do
     case SupportPortal.create_ticket(conn.assigns.viewer, params) do
       {:ok, id} ->
         conn
@@ -54,7 +54,7 @@ defmodule OpenSbcWeb.SupportController do
         conn
         |> put_status(422)
         |> put_page(page_title: "Contact support")
-        |> render(:new, form: form_for(params, "ticket", errors))
+        |> render(:new, form: form_for(redisplayable(params), "ticket", errors))
 
       {:error, :forbidden} ->
         forbidden(conn)
@@ -74,7 +74,11 @@ defmodule OpenSbcWeb.SupportController do
     end
   end
 
-  def create(conn, _params), do: redirect(conn, to: ~p"/support")
+  def create(conn, _params) do
+    conn
+    |> put_flash(:error, "Enter the ticket details.")
+    |> redirect(to: ~p"/support/tickets/new")
+  end
 
   def show(conn, %{"id" => id}) do
     case SupportPortal.show_ticket(id, conn.assigns.viewer) do
@@ -88,7 +92,8 @@ defmodule OpenSbcWeb.SupportController do
     end
   end
 
-  def reply(conn, %{"id" => id, "reply" => params}) do
+  def reply(conn, %{"id" => id, "reply" => params})
+      when is_map(params) and not is_struct(params) do
     case SupportPortal.reply(id, conn.assigns.viewer, params) do
       :ok ->
         conn
@@ -101,7 +106,10 @@ defmodule OpenSbcWeb.SupportController do
             conn
             |> put_status(422)
             |> put_page(page_title: view.ticket.subject)
-            |> render(:show, view |> Map.put(:form, form_for(params, "reply", errors)))
+            |> render(
+              :show,
+              Map.put(view, :form, form_for(redisplayable(params), "reply", errors))
+            )
 
           _error ->
             not_found(conn)
@@ -116,6 +124,8 @@ defmodule OpenSbcWeb.SupportController do
         |> redirect(to: ~p"/support/tickets/#{id}")
     end
   end
+
+  def reply(conn, _params), do: not_found(conn)
 
   def diagnostics_consent(conn, %{"enabled" => enabled}) do
     enabled? = enabled in ["true", "1", "on"]
@@ -233,5 +243,5 @@ defmodule OpenSbcWeb.SupportController do
   end
 
   defp portal_available?(conn),
-    do: FeatureFlags.enabled?("support_portal") or Viewer.support?(conn.assigns.viewer)
+    do: conn.assigns.support_portal_available or Viewer.support?(conn.assigns.viewer)
 end

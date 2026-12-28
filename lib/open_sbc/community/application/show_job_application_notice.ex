@@ -13,9 +13,13 @@ defmodule OpenSbc.Community.Application.ShowJobApplicationNotice do
 
   def rollout_dates do
     flag = EvaluateFeatureFlag.call("ats_applications")
-    %{launch_on: date_label(flag.starts_at), retirement_on: date_label(flag.required_at)}
+
+    %{
+      launch_on: if(flag.state == :scheduled, do: date_label(flag.starts_at)),
+      retirement_on: date_label(flag.required_at)
+    }
   end
 
-  defp date_label(nil), do: "not scheduled"
+  defp date_label(nil), do: nil
   defp date_label(%DateTime{} = value), do: value |> DateTime.to_date() |> Date.to_iso8601()
 end

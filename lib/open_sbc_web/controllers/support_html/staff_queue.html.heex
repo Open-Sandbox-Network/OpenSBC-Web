@@ -1,7 +1,8 @@
 <div class="container stack">
   <.page_header title="Support queue">
     <:breadcrumbs>
-      <li><a href={~p"/admin"}>Admin</a></li>
+      <li :if={OpenSbc.Accounts.Domain.Viewer.staff?(@viewer)}><a href={~p"/admin"}>Admin</a></li>
+      <li><a href={~p"/support"}>Support</a></li>
     </:breadcrumbs>
   </.page_header>
   <nav aria-label="Ticket status" class="cluster">

@@ -24,20 +24,31 @@ defmodule OpenSbcWeb.Admin.PromotionHTML do
     <form action={@action} method="post" class="form">
       <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
       <input :if={@editing} type="hidden" name="_method" value="put" />
-      <label>Title
-        <input class="input" name="ad[title]" value={@ad.title} maxlength="200" required />
+      <label>
+        Title <input class="input" name="ad[title]" value={@ad.title} maxlength="200" required />
       </label>
-      <label>Local link path
+      <label>
+        Local link path
         <input class="input" name="ad[path]" value={@ad.path} maxlength="500" required />
       </label>
-      <label>Placement
+      <label>
+        Placement
         <select class="input" name="ad[surface]">
           <option value="home" selected={@ad.surface == "home"}>Home</option>
           <option value="jobs" selected={@ad.surface == "jobs"}>Jobs</option>
         </select>
       </label>
-      <label>Position
-        <input class="input" type="number" name="ad[position]" value={@ad.position} min="0" max="999" required />
+      <label>
+        Position
+        <input
+          class="input"
+          type="number"
+          name="ad[position]"
+          value={@ad.position}
+          min="0"
+          max="999"
+          required
+        />
       </label>
       <input type="hidden" name="ad[active]" value="false" />
       <label class="choice">

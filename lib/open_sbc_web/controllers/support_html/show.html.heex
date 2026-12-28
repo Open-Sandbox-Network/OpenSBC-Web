@@ -29,9 +29,15 @@
     </p>
     <form action={~p"/support/tickets/#{@ticket.id}/account-consent"} method="post">
       <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
-      <input type="hidden" name="consent" value={if @can_revoke_account_access, do: "revoke", else: "grant"} />
+      <input
+        type="hidden"
+        name="consent"
+        value={if @can_revoke_account_access, do: "revoke", else: "grant"}
+      />
       <.button type="submit">
-        {if @can_revoke_account_access, do: "Revoke account access", else: "Grant read-only account access"}
+        {if @can_revoke_account_access,
+          do: "Revoke account access",
+          else: "Grant read-only account access"}
       </.button>
     </form>
   </section>
@@ -61,7 +67,12 @@
     <p :if={@replies == []} class="muted">No replies yet.</p>
   </section>
 
-  <.form :if={@can_reply} for={@form} action={~p"/support/tickets/#{@ticket.id}/replies"} class="form">
+  <.form
+    :if={@can_reply}
+    for={@form}
+    action={~p"/support/tickets/#{@ticket.id}/replies"}
+    class="form"
+  >
     <.input field={@form[:body]} type="textarea" label="Reply" rows="5" maxlength="4000" required />
     <.button type="submit" variant="primary">Send reply</.button>
   </.form>

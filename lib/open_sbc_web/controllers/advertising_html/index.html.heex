@@ -27,7 +27,12 @@
 
   <section :if={@targets != []} class="panel stack">
     <h2>Start a promotion</h2>
-    <.form for={%{}} as={:campaign} action={~p"/sandboxes/#{@sandbox.slug}/advertising"} class="form">
+    <.form
+      for={%{}}
+      as={:campaign}
+      action={~p"/sandboxes/#{@sandbox.slug}/advertising"}
+      class="form"
+    >
       <label class="input-label" for="campaign-target">Sandbox, job, or update</label>
       <select id="campaign-target" name="campaign[target]" class="input" required>
         <option value="">Choose an item</option>

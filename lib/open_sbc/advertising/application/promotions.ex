@@ -3,6 +3,7 @@ defmodule OpenSbc.Advertising.Application.Promotions do
 
   alias OpenSbc.Advertising.Application.CampaignRepository
   alias OpenSbc.Community.Application.AuthorisePosting
+  alias OpenSbc.Community.Domain.RecordId
   alias OpenSbc.FeatureFlags.Application.FeatureFlags
 
   @limit 4
@@ -30,6 +31,7 @@ defmodule OpenSbc.Advertising.Application.Promotions do
   def manage(slug, viewer) do
     with {:ok, sandbox} <- AuthorisePosting.call(slug, viewer) do
       all_targets = CampaignRepository.impl().targets_for_sandbox(sandbox.id)
+      states = Map.new(@feature_keys, fn {type, key} -> {type, FeatureFlags.state(key)} end)
 
       target_labels =
         Map.new(all_targets, fn target ->
@@ -50,9 +52,8 @@ defmodule OpenSbc.Advertising.Application.Promotions do
        %{
          sandbox: sandbox,
          campaigns: campaigns,
-         targets:
-           Enum.filter(all_targets, &(feature_state(&1.target_type) in [:trial, :on, :required])),
-         states: Map.new(@feature_keys, fn {type, _key} -> {type, feature_state(type)} end)
+         targets: Enum.filter(all_targets, &(states[&1.target_type] in [:trial, :on, :required])),
+         states: states
        }}
     end
   end
@@ -61,9 +62,8 @@ defmodule OpenSbc.Advertising.Application.Promotions do
     with {:ok, sandbox} <- AuthorisePosting.call(slug, viewer),
          true <-
            feature_state(target_type) in [:trial, :on, :required] || {:error, :not_available},
-         {:ok, id} <- positive_id(target_id),
-         result <- CampaignRepository.impl().create(sandbox.id, target_type, id) do
-      result
+         {:ok, id} <- positive_id(target_id) do
+      CampaignRepository.impl().create(sandbox.id, target_type, id)
     end
   end
 
@@ -76,14 +76,10 @@ defmodule OpenSbc.Advertising.Application.Promotions do
     end
   end
 
-  defp positive_id(value) when is_integer(value) and value > 0, do: {:ok, value}
-
-  defp positive_id(value) when is_binary(value) do
-    case Integer.parse(value) do
-      {id, ""} when id > 0 -> {:ok, id}
-      _other -> {:error, :invalid_target}
+  defp positive_id(value) do
+    case RecordId.parse(value) do
+      {:ok, id} -> {:ok, id}
+      {:error, :not_found} -> {:error, :invalid_target}
     end
   end
-
-  defp positive_id(_value), do: {:error, :invalid_target}
 end

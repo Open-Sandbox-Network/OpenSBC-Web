@@ -23,8 +23,8 @@ defmodule OpenSbcWeb.AdvertisingController do
     end
   end
 
-  def create(conn, %{"slug" => slug, "campaign" => params}) do
-    case parse_target(params["target"]) do
+  def create(conn, %{"slug" => slug, "campaign" => %{"target" => target}}) do
+    case parse_target(target) do
       {:ok, type, id} ->
         create_campaign(conn, slug, type, id)
 
@@ -63,7 +63,7 @@ defmodule OpenSbcWeb.AdvertisingController do
     case Promotions.create(slug, conn.assigns.viewer, type, id) do
       {:ok, _id} ->
         conn
-        |> put_flash(:info, "Promotion is active.")
+        |> put_flash(:info, "Promotion saved.")
         |> redirect(to: ~p"/sandboxes/#{slug}/advertising")
 
       {:error, :not_available} ->
