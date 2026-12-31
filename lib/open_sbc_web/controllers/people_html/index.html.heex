@@ -10,30 +10,51 @@
         class="input"
         type="search"
         name="q"
-        value={@query}
+        value={@filters.query}
         placeholder="Search by name"
         maxlength={Person.max_query_length()}
         autocomplete="off"
       />
     </div>
-    <.button type="submit">Search</.button>
+    <.input
+      name="initiative"
+      id="filter-initiative"
+      type="select"
+      label="Initiative"
+      value={@filters.initiative}
+      options={PeopleFilters.initiative_options()}
+    />
+    <.input
+      name="sort"
+      id="filter-sort"
+      type="select"
+      label="Sort"
+      value={@filters.sort}
+      options={PeopleFilters.sort_options()}
+    />
+    <div class="cluster cluster--tight">
+      <.button type="submit">Search</.button>
+      <.link_button :if={@filter_params != %{}} href={~p"/people"} variant="quiet">
+        Clear
+      </.link_button>
+    </div>
   </form>
 
-  <p :if={@people != []} class="muted">{summary(@total, @query)}</p>
+  <p :if={@people != []} class="muted">{summary(@total, @filters.query)}</p>
 
   <ul :if={@people != []} class="grid profiles-people">
     <.person_card :for={person <- @people} person={person} />
   </ul>
 
-  <.empty_state :if={@people == [] and @query != ""} title="No one matches that name">
-    <p>Check the spelling or try part of the name.</p>
+  <.empty_state :if={@people == [] and @filter_params != %{}} title="No one matches">
+    <p>Change the filters or try a different name.</p>
     <:action>
       <.link_button href={~p"/people"}>Show everyone</.link_button>
     </:action>
   </.empty_state>
 
   <.empty_state
-    :if={@people == [] and @query == "" and @page > 1}
+    :if={@people == [] and @filter_params == %{}}
     title="There is no one on this page"
   >
     <:action>
@@ -41,5 +62,5 @@
     </:action>
   </.empty_state>
 
-  <.page_links page={@page} has_next={@has_next} path={~p"/people"} params={%{"q" => @query}} />
+  <.page_links page={@page} has_next={@has_next} path={~p"/people"} params={@filter_params} />
 </div>

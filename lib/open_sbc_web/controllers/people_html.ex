@@ -5,7 +5,7 @@ defmodule OpenSbcWeb.PeopleHTML do
 
   import OpenSbcWeb.ProfileComponents
 
-  alias OpenSbc.Profiles.Domain.Person
+  alias OpenSbc.Profiles.Domain.{PeopleFilters, Person}
 
   embed_templates "people_html/*"
 

@@ -11,7 +11,7 @@ defmodule OpenSbc.Profiles.Infrastructure.EctoProfileRepository do
   alias OpenSbc.Search.Infrastructure.FullText
   alias OpenSbc.Directory.Infrastructure.{OwnerRecord, SandboxRecord}
   alias OpenSbc.Media.Infrastructure.MediaRecord
-  alias OpenSbc.Profiles.Domain.Profile
+  alias OpenSbc.Profiles.Domain.{PeopleFilters, Profile}
   alias OpenSbc.Profiles.Infrastructure.{SandboxProfileRecord, VouchRecord}
   alias OpenSbc.Repo
   alias OpenSbc.Reviews.Infrastructure.ReviewRecord
@@ -213,8 +213,16 @@ defmodule OpenSbc.Profiles.Infrastructure.EctoProfileRepository do
   end
 
   @impl true
-  def search_people(text, offset, limit) do
-    base = from(u in UserRecord, as: :user) |> matching(text)
+  def search_people(%PeopleFilters{} = filters, offset, limit) do
+    base =
+      from(u in UserRecord, as: :user)
+      |> matching(filters.query)
+      |> filter_initiative(filters.initiative)
+
+    vouches =
+      from v in VouchRecord,
+        group_by: v.vouched_id,
+        select: %{vouched_id: v.vouched_id, count: count()}
 
     rows =
       base
@@ -222,26 +230,25 @@ defmodule OpenSbc.Profiles.Infrastructure.EctoProfileRepository do
         as: :avatar,
         on: avatar.id == u.avatar_media_id
       )
-      |> order_by([user: u],
-        asc: fragment("coalesce(?, ?) COLLATE NOCASE", u.display_name, u.username),
-        asc: u.id
+      |> join(:left, [user: u], vc in subquery(vouches),
+        as: :vouch_counts,
+        on: vc.vouched_id == u.id
       )
+      |> sort_people(filters.sort)
       |> offset(^offset)
       |> limit(^limit)
-      |> select([user: u, avatar: avatar], %{
+      |> select([user: u, avatar: avatar, vouch_counts: vc], %{
         id: u.id,
         username: u.username,
         display_name: u.display_name,
         bio: u.bio,
         initiative_member: u.initiative_member,
-        avatar_file: coalesce(avatar.display_file, avatar.original_file)
+        avatar_file: coalesce(avatar.display_file, avatar.original_file),
+        vouch_count: coalesce(vc.count, 0)
       })
       |> Repo.all()
 
-    counts = vouch_counts(Enum.map(rows, & &1.id))
-
-    {Enum.map(rows, &Map.put(&1, :vouch_count, Map.get(counts, &1.id, 0))),
-     Repo.aggregate(base, :count)}
+    {rows, Repo.aggregate(base, :count)}
   end
 
   defp matching(query, ""), do: query
@@ -267,16 +274,38 @@ defmodule OpenSbc.Profiles.Infrastructure.EctoProfileRepository do
     String.replace(text, ["\\", "%", "_"], fn character -> "\\" <> character end)
   end
 
-  defp vouch_counts([]), do: %{}
+  defp filter_initiative(query, "all"), do: query
+  defp filter_initiative(query, "yes"), do: where(query, [user: u], u.initiative_member == true)
+  defp filter_initiative(query, "no"), do: where(query, [user: u], u.initiative_member == false)
 
-  defp vouch_counts(user_ids) do
-    from(v in VouchRecord,
-      where: v.vouched_id in ^user_ids,
-      group_by: v.vouched_id,
-      select: {v.vouched_id, count()}
+  defp sort_people(query, "name_asc") do
+    order_by(query, [user: u],
+      asc: fragment("coalesce(?, ?) COLLATE NOCASE", u.display_name, u.username),
+      asc: u.id
     )
-    |> Repo.all()
-    |> Map.new()
+  end
+
+  defp sort_people(query, "name_desc") do
+    order_by(query, [user: u],
+      desc: fragment("coalesce(?, ?) COLLATE NOCASE", u.display_name, u.username),
+      desc: u.id
+    )
+  end
+
+  defp sort_people(query, "newest") do
+    order_by(query, [user: u], desc: u.inserted_at, desc: u.id)
+  end
+
+  defp sort_people(query, "oldest") do
+    order_by(query, [user: u], asc: u.inserted_at, asc: u.id)
+  end
+
+  defp sort_people(query, "most_vouches") do
+    order_by(query, [user: u, vouch_counts: vc],
+      desc: coalesce(vc.count, 0),
+      asc: fragment("coalesce(?, ?) COLLATE NOCASE", u.display_name, u.username),
+      asc: u.id
+    )
   end
 
   defp visible(query, true), do: query

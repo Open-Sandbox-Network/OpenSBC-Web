@@ -1,7 +1,7 @@
 defmodule OpenSbc.Profiles.Application.ProfileRepository do
   @moduledoc false
 
-  alias OpenSbc.Profiles.Domain.{Person, Profile}
+  alias OpenSbc.Profiles.Domain.{PeopleFilters, Person, Profile}
 
   @type sandbox :: %{
           id: pos_integer(),
@@ -61,7 +61,11 @@ defmodule OpenSbc.Profiles.Application.ProfileRepository do
   @callback owned_sandbox_icon(user_id :: pos_integer(), sandbox_id :: pos_integer()) ::
               {:ok, media_id :: String.t()} | {:error, :not_found}
   @callback update_profile(user_id :: pos_integer(), changes()) :: :ok
-  @callback search_people(query :: String.t(), offset :: non_neg_integer(), pos_integer()) ::
+  @callback search_people(
+              filters :: PeopleFilters.t(),
+              offset :: non_neg_integer(),
+              pos_integer()
+            ) ::
               {[Person.row()], total :: non_neg_integer()}
 
   def impl, do: OpenSbc.Adapters.of(__MODULE__)
