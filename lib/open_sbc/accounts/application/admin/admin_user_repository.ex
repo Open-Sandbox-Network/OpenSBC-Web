@@ -1,6 +1,7 @@
 defmodule OpenSbc.Accounts.Application.Admin.AdminUserRepository do
   @moduledoc false
 
+  alias OpenSbc.Accounts.Domain.Admin.UserFilters
   alias OpenSbc.Accounts.Domain.Viewer
 
   @type list_row :: %{
@@ -38,7 +39,7 @@ defmodule OpenSbc.Accounts.Application.Admin.AdminUserRepository do
           optional(:listing_limit) => non_neg_integer() | nil
         }
 
-  @callback search(query :: String.t(), offset :: non_neg_integer(), limit :: pos_integer()) ::
+  @callback search(filters :: UserFilters.t(), offset :: non_neg_integer(), limit :: pos_integer()) ::
               [list_row()]
   @callback detail(id :: pos_integer()) :: {:ok, detail()} | {:error, :not_found}
   @callback target(id :: pos_integer()) :: {:ok, target()} | {:error, :not_found}

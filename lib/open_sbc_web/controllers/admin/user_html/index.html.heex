@@ -5,23 +5,55 @@
       <input
         type="search"
         name="q"
-        value={@result.query}
+        value={@result.filters.query}
         class="input"
         placeholder="Username or display name"
         aria-label="Search users"
         maxlength="80"
       />
     </div>
+    <.input
+      name="role"
+      id="filter-role"
+      type="select"
+      label="Role"
+      value={@result.filters.role}
+      options={UserFilters.role_options()}
+    />
+    <.input
+      name="initiative"
+      id="filter-initiative"
+      type="select"
+      label="Initiative"
+      value={@result.filters.initiative_member}
+      options={UserFilters.flag_options("initiative member")}
+    />
+    <.input
+      name="suggestions"
+      id="filter-suggestions"
+      type="select"
+      label="Suggestions"
+      value={@result.filters.suggestions_banned}
+      options={UserFilters.flag_options("suggestions ban")}
+    />
+    <.input
+      name="sort"
+      id="filter-sort"
+      type="select"
+      label="Sort"
+      value={@result.filters.sort}
+      options={UserFilters.sort_options()}
+    />
     <div class="cluster cluster--tight admin-filters__actions">
-      <.button type="submit">Search</.button>
-      <.link_button :if={@result.query != ""} href={~p"/admin/users"} variant="quiet">
+      <.button type="submit">Filter</.button>
+      <.link_button :if={@filter_params != %{}} href={~p"/admin/users"} variant="quiet">
         Clear
       </.link_button>
     </div>
   </form>
 
   <.empty_state :if={@result.rows == []} title="No accounts match">
-    <p>Try part of the username instead.</p>
+    <p>Change the filters or try part of the username instead.</p>
   </.empty_state>
 
   <div :if={@result.rows != []} class="table-wrap">
@@ -69,6 +101,6 @@
     page={@result.page}
     has_next={@result.has_next}
     path={~p"/admin/users"}
-    params={@query_params}
+    params={@filter_params}
   />
 </.admin_shell>

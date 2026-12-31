@@ -16,12 +16,14 @@ defmodule OpenSbcWeb.Admin.UserController do
     SetSuggestionsBan
   }
 
+  alias OpenSbc.Accounts.Domain.Admin.UserFilters
+
   def index(conn, params) do
-    case SearchUsers.call(conn.assigns.viewer, params["q"], page_number(params)) do
+    case SearchUsers.call(conn.assigns.viewer, params, page_number(params)) do
       {:ok, result} ->
         conn
         |> put_page(page_title: "Users")
-        |> render(:index, result: result, query_params: query_params(result.query))
+        |> render(:index, result: result, filter_params: UserFilters.to_params(result.filters))
 
       {:error, reason} ->
         refuse(conn, reason)
@@ -115,9 +117,6 @@ defmodule OpenSbcWeb.Admin.UserController do
         refuse(conn, reason)
     end
   end
-
-  defp query_params(""), do: %{}
-  defp query_params(query), do: %{"q" => query}
 
   defp role_message(%{username: username, role: :admin}),
     do: "#{username} is now an administrator."

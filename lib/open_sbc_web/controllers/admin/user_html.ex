@@ -5,6 +5,8 @@ defmodule OpenSbcWeb.Admin.UserHTML do
 
   import OpenSbcWeb.AdminComponents
 
+  alias OpenSbc.Accounts.Domain.Admin.UserFilters
+
   embed_templates "user_html/*"
 
   attr :role, :atom, required: true

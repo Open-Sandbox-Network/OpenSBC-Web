@@ -8,6 +8,7 @@ defmodule OpenSbc.Accounts.Infrastructure.Admin.EctoAdminUserRepository do
 
   require OpenSbc.Search.Infrastructure.FullText
 
+  alias OpenSbc.Accounts.Domain.Admin.UserFilters
   alias OpenSbc.Accounts.Domain.Viewer
   alias OpenSbc.Search.Infrastructure.FullText
   alias OpenSbc.Accounts.Infrastructure.UserRecord
@@ -18,7 +19,7 @@ defmodule OpenSbc.Accounts.Infrastructure.Admin.EctoAdminUserRepository do
   @claims_limit 20
 
   @impl true
-  def search(query, offset, limit) do
+  def search(%UserFilters{} = filters, offset, limit) do
     owned =
       from o in OwnerRecord,
         where: o.active,
@@ -30,11 +31,6 @@ defmodule OpenSbc.Accounts.Infrastructure.Admin.EctoAdminUserRepository do
       on: m.id == u.avatar_media_id,
       left_join: oc in subquery(owned),
       on: oc.user_id == u.id,
-      order_by: [
-        asc: fragment("CASE ? WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 ELSE 2 END", u.role),
-        asc: u.username,
-        asc: u.id
-      ],
       offset: ^offset,
       limit: ^limit,
       select: %{
@@ -49,7 +45,11 @@ defmodule OpenSbc.Accounts.Infrastructure.Admin.EctoAdminUserRepository do
         owned: coalesce(oc.count, 0)
       }
     )
-    |> filter_query(query)
+    |> filter_query(filters.query)
+    |> filter_role(filters.role)
+    |> filter_flag(filters.initiative_member, :initiative_member)
+    |> filter_flag(filters.suggestions_banned, :suggestions_banned)
+    |> sort_query(filters.sort)
     |> Repo.all()
     |> Enum.map(&%{&1 | role: Viewer.role_from_string(&1.role)})
   end
@@ -147,6 +147,34 @@ defmodule OpenSbc.Accounts.Infrastructure.Admin.EctoAdminUserRepository do
           contains_text(u.username, ^needle) or contains_text(u.display_name, ^needle)
         )
     end
+  end
+
+  defp filter_role(query, "all"), do: query
+  defp filter_role(query, role), do: where(query, [u], u.role == ^role)
+
+  defp filter_flag(query, "all", _field), do: query
+  defp filter_flag(query, "yes", field), do: where(query, [u], field(u, ^field) == true)
+  defp filter_flag(query, "no", field), do: where(query, [u], field(u, ^field) == false)
+
+  defp sort_query(query, "role") do
+    order_by(query, [u],
+      asc: fragment("CASE ? WHEN 'owner' THEN 0 WHEN 'admin' THEN 1 ELSE 2 END", u.role),
+      asc: u.username,
+      asc: u.id
+    )
+  end
+
+  defp sort_query(query, "username_asc"), do: order_by(query, [u], asc: u.username, asc: u.id)
+  defp sort_query(query, "username_desc"), do: order_by(query, [u], desc: u.username, desc: u.id)
+  defp sort_query(query, "joined_desc"), do: order_by(query, [u], desc: u.inserted_at, desc: u.id)
+  defp sort_query(query, "joined_asc"), do: order_by(query, [u], asc: u.inserted_at, asc: u.id)
+
+  defp sort_query(query, "sandboxes_desc") do
+    order_by(query, [u, oc], desc: coalesce(oc.count, 0), asc: u.username, asc: u.id)
+  end
+
+  defp sort_query(query, "sandboxes_asc") do
+    order_by(query, [u, oc], asc: coalesce(oc.count, 0), asc: u.username, asc: u.id)
   end
 
   defp owned_sandboxes(user_id) do
