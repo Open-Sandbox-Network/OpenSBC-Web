@@ -8,7 +8,7 @@ defmodule OpenSbcWeb.SandboxRecordController do
   alias OpenSbc.Records.Application.ListRecords
 
   def index(conn, %{"slug" => slug} = params) do
-    query = Map.take(params, ["type", "page"])
+    query = Map.take(params, ["q", "type", "sort", "page"])
 
     case FetchSandboxSummary.call(slug, conn.assigns.viewer) do
       {:ok, sandbox} -> live_sandbox(conn, sandbox, query)

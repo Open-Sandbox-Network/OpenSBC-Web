@@ -18,6 +18,7 @@ defmodule OpenSbc.Records.Domain.Entry do
     :sandbox_id,
     :sandbox_slug,
     :sandbox_name,
+    :sandbox_icon,
     :sequence,
     :kind,
     :title,
@@ -48,6 +49,7 @@ defmodule OpenSbc.Records.Domain.Entry do
           sandbox_id: pos_integer() | nil,
           sandbox_slug: String.t(),
           sandbox_name: String.t(),
+          sandbox_icon: String.t() | nil,
           sequence: pos_integer(),
           kind: kind(),
           title: String.t(),
@@ -80,4 +82,33 @@ defmodule OpenSbc.Records.Domain.Entry do
   def label(:correction), do: "Correction"
   def label(:policy_change), do: "Policy change"
   def label(:deleted), do: "Deleted"
+
+  @spec description(kind()) :: String.t()
+  def description(:statement),
+    do: "A public statement signed by the people running the sandbox."
+
+  def description(:event), do: "A notable moment in the sandbox's history."
+
+  def description(:transfer),
+    do: "Ownership of the sandbox passed to a different account."
+
+  def description(:shutdown), do: "The sandbox was taken offline by its operators."
+  def description(:reopened), do: "A shut-down sandbox was brought back online."
+  def description(:correction), do: "Amends or corrects an earlier record in the chain."
+
+  def description(:policy_change),
+    do: "The sandbox's privacy policy or terms of service changed."
+
+  def description(:deleted),
+    do: "The sandbox and its listing were permanently deleted."
+
+  @spec icon(kind()) :: String.t()
+  def icon(:statement), do: "flag"
+  def icon(:event), do: "star"
+  def icon(:transfer), do: "users"
+  def icon(:shutdown), do: "alert"
+  def icon(:reopened), do: "check"
+  def icon(:correction), do: "edit"
+  def icon(:policy_change), do: "shield"
+  def icon(:deleted), do: "trash"
 end

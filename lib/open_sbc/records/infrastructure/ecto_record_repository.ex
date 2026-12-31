@@ -5,10 +5,14 @@ defmodule OpenSbc.Records.Infrastructure.EctoRecordRepository do
 
   import Ecto.Query
 
+  require OpenSbc.Search.Infrastructure.FullText
+
   alias OpenSbc.Directory.Infrastructure.SandboxRecord
+  alias OpenSbc.Media.Infrastructure.MediaRecord
   alias OpenSbc.Records.Domain.Entry
   alias OpenSbc.Records.Infrastructure.RecordEntryRecord
   alias OpenSbc.Repo
+  alias OpenSbc.Search.Infrastructure.FullText
 
   @kinds Map.new(Entry.kinds(), &{Atom.to_string(&1), &1})
 
@@ -32,19 +36,25 @@ defmodule OpenSbc.Records.Infrastructure.EctoRecordRepository do
     visible()
     |> filter_kind(filters[:kind])
     |> filter_sandbox(filters[:sandbox_id])
-    |> order_by([entry: e], desc: e.recorded_at, desc: e.id)
+    |> filter_text(filters[:q])
+    |> sort(filters[:sort])
     |> limit(^filters.limit)
     |> offset(^filters.offset)
+    |> select([entry: e, icon: icon], {e, coalesce(icon.display_file, icon.original_file)})
     |> Repo.all()
-    |> Enum.map(&to_entry/1)
+    |> Enum.map(fn {record, icon_file} -> to_entry(record, icon_file) end)
   end
 
   @impl true
   def get(id) do
     visible()
     |> where([entry: e], e.id == ^id)
+    |> select([entry: e, icon: icon], {e, coalesce(icon.display_file, icon.original_file)})
     |> Repo.one()
-    |> then(&(&1 && to_entry(&1)))
+    |> then(fn
+      nil -> nil
+      {record, icon_file} -> to_entry(record, icon_file)
+    end)
   end
 
   @impl true
@@ -105,7 +115,11 @@ defmodule OpenSbc.Records.Infrastructure.EctoRecordRepository do
     from e in RecordEntryRecord,
       as: :entry,
       left_join: s in SandboxRecord,
+      as: :sandbox,
       on: s.id == e.sandbox_id,
+      left_join: icon in MediaRecord,
+      as: :icon,
+      on: icon.id == s.icon_media_id,
       where: is_nil(e.sandbox_id) or s.published
   end
 
@@ -118,6 +132,44 @@ defmodule OpenSbc.Records.Infrastructure.EctoRecordRepository do
 
   defp filter_sandbox(query, sandbox_id),
     do: where(query, [entry: e], e.chain_sandbox_id == ^sandbox_id)
+
+  defp filter_text(query, text) when text in [nil, ""], do: query
+
+  defp filter_text(query, text) do
+    case FullText.phrase(text, ~w(title body sandbox_name)) do
+      {:indexed, phrase} ->
+        where(query, [entry: e], FullText.indexed(e.id, "record_search", ^phrase))
+
+      {:scan, needle} ->
+        pattern = "%" <> escape_like(needle) <> "%"
+
+        where(
+          query,
+          [entry: e],
+          fragment(
+            "lower(coalesce(?, '') || ' ' || coalesce(?, '') || ' ' || coalesce(?, '')) LIKE ? ESCAPE '\\'",
+            e.title,
+            e.body,
+            e.sandbox_name,
+            ^pattern
+          )
+        )
+    end
+  end
+
+  defp escape_like(text), do: String.replace(text, ["\\", "%", "_"], &("\\" <> &1))
+
+  defp sort(query, "oldest"), do: order_by(query, [entry: e], asc: e.recorded_at, asc: e.id)
+
+  defp sort(query, "sandbox"),
+    do:
+      order_by(query, [entry: e],
+        asc: fragment("lower(?)", e.sandbox_name),
+        desc: e.recorded_at,
+        desc: e.id
+      )
+
+  defp sort(query, _sort), do: order_by(query, [entry: e], desc: e.recorded_at, desc: e.id)
 
   defp to_record(%Entry{} = entry) do
     %RecordEntryRecord{
@@ -140,12 +192,13 @@ defmodule OpenSbc.Records.Infrastructure.EctoRecordRepository do
     }
   end
 
-  defp to_entry(%RecordEntryRecord{} = record) do
+  defp to_entry(%RecordEntryRecord{} = record, icon_file \\ nil) do
     %Entry{
       id: record.id,
       sandbox_id: record.chain_sandbox_id,
       sandbox_slug: record.sandbox_slug,
       sandbox_name: record.sandbox_name,
+      sandbox_icon: icon_file,
       sequence: record.sequence,
       kind: Map.fetch!(@kinds, record.kind),
       title: record.title,

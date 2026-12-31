@@ -313,6 +313,10 @@
   margin-bottom: var(--space-7);
 }
 
+.stack > .page-header {
+  margin-bottom: 0;
+}
+
 .page-header__lede {
   max-width: var(--width-prose);
   color: var(--color-ink-muted);

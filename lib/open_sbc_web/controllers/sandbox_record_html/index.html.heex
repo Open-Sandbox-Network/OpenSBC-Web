@@ -12,9 +12,24 @@
       </.link_button>
     </div>
 
-    <.kind_filter base={~p"/sandboxes/#{@sandbox.slug}/records"} current={@page.kind} />
+    <div class="stack stack--tight">
+      <.record_filters base={~p"/sandboxes/#{@sandbox.slug}/records"} query={@page.query} />
+      <.active_filters base={~p"/sandboxes/#{@sandbox.slug}/records"} query={@page.query} />
+    </div>
 
-    <p :if={@page.entries == []} class="muted">No records yet.</p>
+    <.kind_legend />
+
+    <.empty_state :if={@page.entries == []} title="No records found">
+      <p>Try a different search term or fewer filters.</p>
+      <:action>
+        <.link_button
+          :if={RecordQuery.filtered?(@page.query)}
+          href={~p"/sandboxes/#{@sandbox.slug}/records"}
+        >
+          Clear filters
+        </.link_button>
+      </:action>
+    </.empty_state>
 
     <ol :if={@page.entries != []} class="record-list">
       <.record_card :for={entry <- @page.entries} entry={entry} show_sandbox={false} />
@@ -24,7 +39,7 @@
       page={@page.page}
       has_next={@page.has_next}
       path={~p"/sandboxes/#{@sandbox.slug}/records"}
-      params={kind_params(@page.kind)}
+      params={RecordQuery.to_params(@page.query)}
     />
   </section>
 

@@ -5,6 +5,7 @@ defmodule OpenSbcWeb.SandboxRecordHTML do
 
   import OpenSbcWeb.RecordComponents
 
+  alias OpenSbc.Records.Domain.RecordQuery
   alias OpenSbcWeb.SandboxComponents
 
   embed_templates "sandbox_record_html/*"

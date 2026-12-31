@@ -7,7 +7,7 @@ defmodule OpenSbcWeb.RecordController do
   alias OpenSbcWeb.RecordJSON
 
   def index(conn, %{"sandbox" => slug} = params) when is_binary(slug) and slug != "" do
-    query = Map.take(params, ["type", "page"])
+    query = Map.take(params, ["q", "type", "sort", "page"])
     path = ~p"/sandboxes/#{slug}/records"
     redirect(conn, to: if(query == %{}, do: path, else: path <> "?" <> URI.encode_query(query)))
   end

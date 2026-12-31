@@ -2,13 +2,13 @@ defmodule OpenSbc.Records.Application.ListRecords do
   @moduledoc false
 
   alias OpenSbc.Records.Application.RecordRepository
-  alias OpenSbc.Records.Domain.Entry
+  alias OpenSbc.Records.Domain.{Entry, RecordQuery}
 
   @page_size 30
 
   @type page :: %{
           entries: [Entry.t()],
-          kind: Entry.kind() | nil,
+          query: RecordQuery.t(),
           sandbox: RecordRepository.chain_sandbox() | nil,
           page: pos_integer(),
           has_next: boolean()
@@ -17,23 +17,24 @@ defmodule OpenSbc.Records.Application.ListRecords do
   @spec call(map()) :: {:ok, page()} | {:error, :not_found}
   def call(params) when is_map(params) do
     repository = RecordRepository.impl()
-    kind = Entry.kind_from_param(params["type"])
-    page = page_number(params["page"])
+    query = RecordQuery.from_params(params)
 
     with {:ok, sandbox} <- sandbox(repository, params["sandbox"]) do
       rows =
         repository.list(
-          %{limit: @page_size + 1, offset: (page - 1) * @page_size}
-          |> put_if(:kind, kind)
+          %{limit: @page_size + 1, offset: (query.page - 1) * @page_size}
+          |> put_if(:kind, query.kind)
           |> put_if(:sandbox_id, sandbox && sandbox.id)
+          |> put_if(:q, query.text)
+          |> put_if(:sort, query.sort)
         )
 
       {:ok,
        %{
          entries: Enum.take(rows, @page_size),
-         kind: kind,
+         query: query,
          sandbox: sandbox,
-         page: page,
+         page: query.page,
          has_next: length(rows) > @page_size
        }}
     end
@@ -53,15 +54,7 @@ defmodule OpenSbc.Records.Application.ListRecords do
 
   defp sandbox(_repository, _slug), do: {:error, :not_found}
 
-  defp page_number(value) when is_binary(value) do
-    case Integer.parse(value) do
-      {page, ""} when page in 1..10_000 -> page
-      _invalid -> 1
-    end
-  end
-
-  defp page_number(_value), do: 1
-
   defp put_if(map, _key, nil), do: map
+  defp put_if(map, _key, ""), do: map
   defp put_if(map, key, value), do: Map.put(map, key, value)
 end

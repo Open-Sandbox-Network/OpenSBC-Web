@@ -14,6 +14,8 @@ defmodule OpenSbc.Records.Application.RecordRepository do
   @type filters :: %{
           optional(:kind) => Entry.kind(),
           optional(:sandbox_id) => pos_integer(),
+          optional(:q) => String.t(),
+          optional(:sort) => String.t(),
           limit: pos_integer(),
           offset: non_neg_integer()
         }

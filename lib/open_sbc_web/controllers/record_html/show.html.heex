@@ -11,16 +11,34 @@
     </:breadcrumbs>
   </.page_header>
 
-  <div class="cluster cluster--tight">
-    <span class={["record__kind", "record__kind--#{@record.entry.kind}"]}>
-      {OpenSbc.Records.Domain.Entry.label(@record.entry.kind)}
+  <a
+    href={~p"/sandboxes/#{@record.entry.sandbox_slug}/records"}
+    class="record-show__sandbox"
+  >
+    <.platform_icon
+      name={@record.entry.sandbox_name}
+      src={MediaUrls.url(@record.entry.sandbox_icon)}
+    />
+    <span class="stack stack--tight">
+      <span class="record-show__sandbox-name">{@record.entry.sandbox_name}</span>
+      <span class="subtle">View all records for this sandbox</span>
     </span>
-    <span :if={@record.entry.occurred_on} class="muted">
-      Happened on <.date at={@record.entry.occurred_on} />
-    </span>
-    <span :if={@record.entry.corrects_sequence} class="muted">
-      Corrects #{@record.entry.corrects_sequence}
-    </span>
+  </a>
+
+  <div class="stack stack--tight">
+    <div class="cluster cluster--tight">
+      <span class={["record__kind", "record__kind--#{@record.entry.kind}"]}>
+        <.icon name={Entry.icon(@record.entry.kind)} class="icon--small" />
+        {Entry.label(@record.entry.kind)}
+      </span>
+      <span :if={@record.entry.occurred_on} class="muted">
+        Happened on <.date at={@record.entry.occurred_on} />
+      </span>
+      <span :if={@record.entry.corrects_sequence} class="muted">
+        Corrects #{@record.entry.corrects_sequence}
+      </span>
+    </div>
+    <p class="muted">{Entry.description(@record.entry.kind)}</p>
   </div>
 
   <div :if={@record.entry.body} class="prose">

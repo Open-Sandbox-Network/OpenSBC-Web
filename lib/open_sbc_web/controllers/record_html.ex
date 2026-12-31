@@ -5,5 +5,8 @@ defmodule OpenSbcWeb.RecordHTML do
 
   import OpenSbcWeb.RecordComponents
 
+  alias OpenSbc.Records.Domain.{Entry, RecordQuery}
+  alias OpenSbcWeb.MediaUrls
+
   embed_templates "record_html/*"
 end
