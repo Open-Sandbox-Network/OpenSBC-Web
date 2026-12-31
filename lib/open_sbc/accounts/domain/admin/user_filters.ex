@@ -6,7 +6,15 @@ defmodule OpenSbc.Accounts.Domain.Admin.UserFilters do
 
   @roles ["all", "owner", "admin", "user"]
   @flags ["all", "yes", "no"]
-  @sorts ["role", "username_asc", "username_desc", "joined_desc", "joined_asc", "sandboxes_desc", "sandboxes_asc"]
+  @sorts [
+    "role",
+    "username_asc",
+    "username_desc",
+    "joined_desc",
+    "joined_asc",
+    "sandboxes_desc",
+    "sandboxes_asc"
+  ]
   @max_query 80
 
   @enforce_keys [:query, :role, :initiative_member, :suggestions_banned, :sort]

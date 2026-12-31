@@ -152,9 +152,9 @@ defmodule OpenSbc.Accounts.Infrastructure.Admin.EctoAdminUserRepository do
   defp filter_role(query, "all"), do: query
   defp filter_role(query, role), do: where(query, [u], u.role == ^role)
 
-  defp filter_flag(query, "all", _field), do: query
-  defp filter_flag(query, "yes", field), do: where(query, [u], field(u, ^field) == true)
-  defp filter_flag(query, "no", field), do: where(query, [u], field(u, ^field) == false)
+  defp filter_flag(query, "all", _column), do: query
+  defp filter_flag(query, "yes", column), do: where(query, [u], field(u, ^column) == true)
+  defp filter_flag(query, "no", column), do: where(query, [u], field(u, ^column) == false)
 
   defp sort_query(query, "role") do
     order_by(query, [u],
@@ -170,11 +170,11 @@ defmodule OpenSbc.Accounts.Infrastructure.Admin.EctoAdminUserRepository do
   defp sort_query(query, "joined_asc"), do: order_by(query, [u], asc: u.inserted_at, asc: u.id)
 
   defp sort_query(query, "sandboxes_desc") do
-    order_by(query, [u, oc], desc: coalesce(oc.count, 0), asc: u.username, asc: u.id)
+    order_by(query, [u, _m, oc], desc: coalesce(oc.count, 0), asc: u.username, asc: u.id)
   end
 
   defp sort_query(query, "sandboxes_asc") do
-    order_by(query, [u, oc], asc: coalesce(oc.count, 0), asc: u.username, asc: u.id)
+    order_by(query, [u, _m, oc], asc: coalesce(oc.count, 0), asc: u.username, asc: u.id)
   end
 
   defp owned_sandboxes(user_id) do
