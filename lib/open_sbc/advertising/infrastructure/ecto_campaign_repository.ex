@@ -195,6 +195,8 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
   end
 
   defp featured_sandbox(limit, minimum_balance) do
+    comparison_balance = minimum_balance || 0
+
     from(c in AdCampaignRecord,
       join: s in SandboxRecord,
       on: s.id == c.target_id,
@@ -204,7 +206,7 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
         c.target_type == "sandbox" and not is_nil(c.advertiser_id) and
           c.sandbox_id == s.id and c.active and not c.suspended and
           s.published and
-          (is_nil(^minimum_balance) or w.balance_microunits >= ^minimum_balance) and
+          (is_nil(^minimum_balance) or w.balance_microunits >= ^comparison_balance) and
           is_nil(s.shut_down_on),
       order_by: [desc: c.inserted_at, desc: c.id],
       limit: ^limit,
@@ -223,6 +225,8 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
 
   @impl true
   def featured_sandboxes(limit, minimum_balance) do
+    comparison_balance = minimum_balance || 0
+
     campaign_ids =
       from(c in AdCampaignRecord,
         join: s in SandboxRecord,
@@ -233,7 +237,7 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
           c.target_type == "sandbox" and not is_nil(c.advertiser_id) and
             c.sandbox_id == s.id and c.active and not c.suspended and
             s.published and
-            (is_nil(^minimum_balance) or w.balance_microunits >= ^minimum_balance) and
+            (is_nil(^minimum_balance) or w.balance_microunits >= ^comparison_balance) and
             is_nil(s.shut_down_on),
         order_by: [desc: c.inserted_at, desc: c.id],
         limit: ^limit,
@@ -298,6 +302,7 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
 
   defp featured_job(limit, minimum_balance) do
     today = Date.utc_today()
+    comparison_balance = minimum_balance || 0
 
     from(c in AdCampaignRecord,
       join: j in JobRecord,
@@ -309,7 +314,7 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
       where:
         c.target_type == "job" and not is_nil(c.advertiser_id) and
           c.sandbox_id == j.sandbox_id and c.active and not c.suspended and
-          (is_nil(^minimum_balance) or w.balance_microunits >= ^minimum_balance) and
+          (is_nil(^minimum_balance) or w.balance_microunits >= ^comparison_balance) and
           j.status == "open" and (is_nil(j.deadline) or j.deadline >= ^today) and s.published and
           is_nil(s.shut_down_on),
       order_by: [desc: c.inserted_at, desc: c.id],
@@ -326,6 +331,8 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
   end
 
   defp featured_update(limit, minimum_balance) do
+    comparison_balance = minimum_balance || 0
+
     from(c in AdCampaignRecord,
       join: u in UpdateRecord,
       on: u.id == c.target_id,
@@ -337,7 +344,7 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
         c.target_type == "update" and not is_nil(c.advertiser_id) and
           c.sandbox_id == u.sandbox_id and c.active and
           not c.suspended and
-          (is_nil(^minimum_balance) or w.balance_microunits >= ^minimum_balance) and
+          (is_nil(^minimum_balance) or w.balance_microunits >= ^comparison_balance) and
           u.status == "published" and s.published and is_nil(s.shut_down_on),
       order_by: [desc: c.inserted_at, desc: c.id],
       limit: ^limit,

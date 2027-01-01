@@ -169,7 +169,7 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
 
     Repo.insert!(%AdvertiserWalletRecord{
       user_id: funded_owner.id,
-      balance_microunits: 1_000
+      balance_microunits: 10_000
     })
 
     for index <- 1..4 do
@@ -196,9 +196,56 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
     end
 
     assert [%{campaign_id: campaign_id}] =
-             EctoCampaignRepository.featured("sandbox", 4, 100)
+             EctoCampaignRepository.featured("sandbox", 4, 10_000)
 
     assert campaign_id == funded_campaign.id
+  end
+
+  test "paid campaigns need enough balance for a click" do
+    set_feature("advertising_sandboxes", enabled: true, starts_at: nil, trial_until: nil)
+    set_feature("advertising_billing", enabled: true)
+
+    previous_stripe = Application.get_env(:open_sbc, :stripe)
+    Application.put_env(:open_sbc, :stripe, secret_key: "sk_test", webhook_secret: "whsec_test")
+
+    on_exit(fn ->
+      if previous_stripe,
+        do: Application.put_env(:open_sbc, :stripe, previous_stripe),
+        else: Application.delete_env(:open_sbc, :stripe)
+    end)
+
+    advertiser = Repo.insert!(%UserRecord{username: "low-balance", password_hash: "test"})
+
+    sandbox =
+      Repo.insert!(%SandboxRecord{
+        name: "Low balance",
+        slug: "low-balance",
+        published: true
+      })
+
+    campaign =
+      Repo.insert!(%AdCampaignRecord{
+        sandbox_id: sandbox.id,
+        advertiser_id: advertiser.id,
+        target_type: "sandbox",
+        target_id: sandbox.id,
+        active: true
+      })
+
+    wallet =
+      Repo.insert!(%AdvertiserWalletRecord{
+        user_id: advertiser.id,
+        balance_microunits: 9_999
+      })
+
+    assert Promotions.featured("sandbox") == []
+
+    wallet
+    |> Ecto.Changeset.change(balance_microunits: 10_000)
+    |> Repo.update!()
+
+    assert [%{campaign_id: campaign_id}] = Promotions.featured("sandbox")
+    assert campaign_id == campaign.id
   end
 
   test "advertisers can pause their campaign after losing sandbox ownership" do
@@ -229,5 +276,11 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
     assert campaign_id == campaign.id
     assert :ok = Promotions.pause(sandbox.slug, viewer, Integer.to_string(campaign.id))
     refute Repo.get!(AdCampaignRecord, campaign.id).active
+  end
+
+  defp set_feature(key, attrs) do
+    Repo.get!(FeatureFlagRecord, key)
+    |> Ecto.Changeset.change(attrs)
+    |> Repo.update!()
   end
 end

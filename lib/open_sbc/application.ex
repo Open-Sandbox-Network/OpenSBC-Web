@@ -24,7 +24,8 @@ defmodule OpenSbc.Application do
         OpenSbc.Monitoring.Infrastructure.MonitorScheduler,
         OpenSbc.Policies.Infrastructure.PolicyScheduler,
         OpenSbc.Support.Infrastructure.DiagnosticPruner,
-        OpenSbc.Advertising.Infrastructure.BillingEventPruner
+        OpenSbc.Advertising.Infrastructure.BillingEventPruner,
+        OpenSbc.Community.Infrastructure.PendingJobApplicationPruner
       ],
       else: []
   end

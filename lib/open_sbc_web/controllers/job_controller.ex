@@ -6,6 +6,7 @@ defmodule OpenSbcWeb.JobController do
   alias OpenSbc.Community.Application.{
     AuthorisePosting,
     ChangeJobStatus,
+    ConfirmJobApplication,
     DeleteJob,
     FetchManagedJob,
     ListJobApplications,
@@ -231,20 +232,19 @@ defmodule OpenSbcWeb.JobController do
 
   def submit_application(conn, %{"id" => id} = params) do
     application_params = nested_params(params, "application")
+    link_for = fn token -> url(~p"/job-applications/confirm/#{token}") end
 
-    case SubmitJobApplication.call(id, application_params, ClientAddress.ip(conn)) do
-      {:ok, _application_id} ->
+    case SubmitJobApplication.call(id, application_params, ClientAddress.ip(conn), link_for) do
+      {:ok, :verification_sent} ->
         conn
-        |> put_flash(:info, "Your application has been sent to the hiring team.")
+        |> put_flash(
+          :info,
+          "If your application can be accepted, we'll email a link to confirm your address."
+        )
         |> redirect(to: ~p"/jobs/#{id}" <> "#application-received")
 
       {:error, {:invalid, errors}} ->
         rerender_job(conn, id, application_params, errors, 422)
-
-      {:error, :duplicate} ->
-        conn
-        |> put_flash(:error, "An application with this email address is already on file.")
-        |> redirect(to: ~p"/jobs/#{id}" <> "#apply")
 
       {:error, :closed} ->
         conn
@@ -268,6 +268,38 @@ defmodule OpenSbcWeb.JobController do
         conn
         |> put_flash(:error, "We could not save your application. Please try again.")
         |> redirect(to: ~p"/jobs/#{id}" <> "#apply")
+
+      {:error, :delivery_failed} ->
+        conn
+        |> put_flash(:error, "We could not send the confirmation email. Please try again.")
+        |> redirect(to: ~p"/jobs/#{id}" <> "#apply")
+
+      {:error, :invalid_request} ->
+        conn
+        |> put_flash(:error, "We could not process that application. Please try again.")
+        |> redirect(to: ~p"/jobs/#{id}" <> "#apply")
+    end
+  end
+
+  def confirm_application(conn, %{"token" => token}) do
+    case ConfirmJobApplication.call(token) do
+      {:ok, job_id} ->
+        conn
+        |> put_flash(
+          :info,
+          "Your email is confirmed. Your application was sent if still eligible."
+        )
+        |> redirect(to: ~p"/jobs/#{job_id}")
+
+      {:error, :invalid} ->
+        conn
+        |> put_flash(:error, "That application confirmation link expired or was already used.")
+        |> redirect(to: ~p"/jobs")
+
+      {:error, _reason} ->
+        conn
+        |> put_flash(:error, "We could not confirm your application. Please try again.")
+        |> redirect(to: ~p"/jobs")
     end
   end
 

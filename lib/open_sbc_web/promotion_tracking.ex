@@ -6,7 +6,7 @@ defmodule OpenSbcWeb.PromotionTracking do
 
   def token(campaign_id, event, visitor)
       when event in ["click", "view"] and is_binary(visitor) do
-    Phoenix.Token.sign(OpenSBCWeb.Endpoint, @salt, "#{campaign_id}:#{event}:#{visitor}")
+    Phoenix.Token.sign(OpenSbcWeb.Endpoint, @salt, "#{campaign_id}:#{event}:#{visitor}")
   end
 
   def valid?(campaign_id, event, token, visitor)

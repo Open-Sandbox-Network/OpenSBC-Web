@@ -44,6 +44,26 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
   end
 
   @impl true
+  def create_with_diagnostics(attrs, include_diagnostics?, diagnostic_limit, summary_for) do
+    Repo.transact(
+      fn ->
+        diagnostics =
+          if include_diagnostics? and diagnostic_consent?(attrs.user_id),
+            do: recent_diagnostics(attrs.user_id, diagnostic_limit),
+            else: []
+
+        attrs = Map.put(attrs, :diagnostic_summary, summary_for.(diagnostics))
+
+        case Repo.insert(TicketRecord.changeset(%TicketRecord{}, attrs)) do
+          {:ok, ticket} -> {:ok, ticket.id}
+          {:error, changeset} -> {:error, changeset}
+        end
+      end,
+      mode: :immediate
+    )
+  end
+
+  @impl true
   def fetch(id) do
     case Repo.get(TicketRecord, id) do
       nil -> {:error, :not_found}
@@ -160,7 +180,7 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
           )
         end
 
-        :ok
+        {:ok, :ok}
       end,
       mode: :immediate
     )
@@ -208,7 +228,7 @@ defmodule OpenSbc.Support.Infrastructure.EctoSupportRepository do
                end)
              end
 
-             :ok
+             {:ok, :ok}
            end,
            mode: :immediate
          ) do

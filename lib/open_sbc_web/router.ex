@@ -154,6 +154,7 @@ defmodule OpenSbcWeb.Router do
     get "/jobs/:id", JobController, :show
     get "/jobs/:id/applications", JobController, :applications
     post "/jobs/:id/applications", JobController, :submit_application
+    get "/job-applications/confirm/:token", JobController, :confirm_application
     put "/jobs/:id/applications/:application_id", JobController, :update_application
     get "/people", PeopleController, :index
     get "/users/:username", ProfileController, :show

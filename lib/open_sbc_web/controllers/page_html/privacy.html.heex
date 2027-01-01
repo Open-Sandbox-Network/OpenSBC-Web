@@ -18,8 +18,10 @@
       <li>
         <strong>Job applications:</strong> if you apply for a role, we store the name, email,
         resume or portfolio links, and application note you submit. The role's hiring managers can
-        review this information and add private hiring notes. Applications are removed when the
-        associated role is deleted.
+        review this information and add private hiring notes. We send a confirmation link to the
+        address before storing an application. The link expires after one hour; unconfirmed
+        submission details are removed by an hourly cleanup. Confirmed applications are removed
+        when the associated role is deleted.
       </li>
       <li>
         <strong>Support tickets:</strong> ticket text and replies are stored with your account.
@@ -51,9 +53,11 @@
     <h2>Cookies</h2>
     <p>
       We use one cookie to keep you signed in and protect forms, and one to remember the theme you
-      picked. We do not use advertising or tracking cookies. For ad billing integrity, we use a
-      campaign-specific, one-way hash of an IP address to avoid counting the same view or click
-      more than once per day; hashes are rotated daily and cleared on the next billing event.
+      picked. The session cookie also contains a random identifier used to bind advertising
+      measurement links to your browser; it is not used to track you across sites. For ad billing
+      integrity, we use a campaign-specific, one-way hash of an IP address to avoid counting the
+      same view or click more than once per day. Hashes for previous days are cleared by a daily
+      cleanup task.
     </p>
 
     <h2>Services we use</h2>

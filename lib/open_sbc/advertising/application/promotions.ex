@@ -9,7 +9,7 @@ defmodule OpenSbc.Advertising.Application.Promotions do
   alias OpenSbc.FeatureFlags.Application.FeatureFlags
 
   @limit 4
-  @minimum_view_balance 100
+  @minimum_paid_balance 10_000
   @feature_keys %{
     "sandbox" => "advertising_sandboxes",
     "job" => "advertising_jobs",
@@ -132,7 +132,7 @@ defmodule OpenSbc.Advertising.Application.Promotions do
     billing_available? = StripeCheckout.available?()
     balance_available? =
       billing_available? and
-        AdvertiserWallet.balance(viewer.id).balance_microunits >= @minimum_view_balance
+        AdvertiserWallet.balance(viewer.id).balance_microunits >= @minimum_paid_balance
 
     targets =
       Enum.filter(all_targets, fn target ->
@@ -178,7 +178,7 @@ defmodule OpenSbc.Advertising.Application.Promotions do
       StripeCheckout.billing_enabled?() and StripeCheckout.available?() and
           state in [:trial, :on, :required, :payment_required] and
           (state == :trial or
-             AdvertiserWallet.balance(user_id).balance_microunits >= @minimum_view_balance) ->
+             AdvertiserWallet.balance(user_id).balance_microunits >= @minimum_paid_balance) ->
         :ok
 
       not StripeCheckout.billing_enabled?() and state in [:trial, :on, :required] ->
@@ -190,7 +190,7 @@ defmodule OpenSbc.Advertising.Application.Promotions do
   end
 
   defp minimum_balance(:trial), do: nil
-  defp minimum_balance(_paid_state), do: @minimum_view_balance
+  defp minimum_balance(_paid_state), do: @minimum_paid_balance
 
   defp feature_states,
     do: Map.new(@feature_keys, fn {type, key} -> {type, FeatureFlags.state(key)} end)

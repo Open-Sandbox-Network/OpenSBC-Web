@@ -3,6 +3,12 @@ defmodule OpenSbc.Support.Application.SupportRepository do
 
   @callback search_public(String.t(), pos_integer()) :: [map()]
   @callback create(map()) :: {:ok, pos_integer()} | {:error, term()}
+  @callback create_with_diagnostics(
+              map(),
+              boolean(),
+              pos_integer(),
+              (list(map()) -> String.t())
+            ) :: {:ok, pos_integer()} | {:error, term()}
   @callback fetch(pos_integer()) :: {:ok, map()} | {:error, :not_found}
   @callback list_for_user(pos_integer()) :: [map()]
   @callback list_status(String.t(), pos_integer(), non_neg_integer()) :: [map()]

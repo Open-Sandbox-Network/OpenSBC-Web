@@ -22,23 +22,17 @@ defmodule OpenSbc.Support.Application.SupportPortal do
          :ok <- CheckRate.call("support-ticket", viewer.id, 5, 3600) do
       repository = SupportRepository.impl()
 
-      diagnostics =
-        if fields.diagnostics_consent and diagnostic_consent?(viewer),
-          do: repository.recent_diagnostics(viewer.id, @diagnostic_limit),
-          else: []
+      database_reachable? = HealthProbe.impl().database_reachable?()
 
-      summary =
-        IssueDiagnosis.analyze(
-          fields.description,
-          diagnostics,
-          HealthProbe.impl().database_reachable?()
-        )
+      summary_for = fn diagnostics ->
+        IssueDiagnosis.analyze(fields.description, diagnostics, database_reachable?)
+      end
 
-      repository.create(
-        Map.merge(fields, %{
-          user_id: viewer.id,
-          diagnostic_summary: summary
-        })
+      repository.create_with_diagnostics(
+        Map.put(fields, :user_id, viewer.id),
+        fields.diagnostics_consent,
+        @diagnostic_limit,
+        summary_for
       )
     end
   end

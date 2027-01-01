@@ -74,50 +74,53 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoAdvertiserWalletRepository do
 
   @impl true
   def record_usage(campaign_id, kind, visitor_hash, day, viewer_id, cost, milestone, reward) do
-    Repo.transaction(fn ->
-      case campaign_advertiser(campaign_id) do
-        nil ->
-          Repo.rollback(:not_found)
+    Repo.transact(
+      fn ->
+        case campaign_advertiser(campaign_id) do
+          nil ->
+            {:error, :not_found}
 
-        {user_id, _campaign} when user_id == viewer_id ->
-          Repo.rollback(:self_interaction)
+          {user_id, _campaign} when user_id == viewer_id ->
+            {:error, :self_interaction}
 
-        {user_id, campaign} ->
-          case billing_state(campaign.target_type) do
-            :trial ->
-              :free_trial
+          {user_id, campaign} ->
+            case billing_state(campaign.target_type) do
+              :trial ->
+                {:ok, :free_trial}
 
-            state when state in [:on, :required, :payment_required] ->
-              wallet = ensure_wallet(user_id)
-              now = DateTime.utc_now(:second)
+              state when state in [:on, :required, :payment_required] ->
+                wallet = ensure_wallet(user_id)
+                now = DateTime.utc_now(:second)
 
-              case Repo.insert_all(
-                     AdvertisingBillingEventRecord,
-                     [
-                       %{
-                         user_id: user_id,
-                         campaign_id: campaign.id,
-                         kind: "ad_#{kind}",
-                         amount_microunits: -cost,
-                         visitor_hash: visitor_hash,
-                         event_day: day,
-                         inserted_at: now
-                       }
-                     ],
-                     on_conflict: :nothing
-                   ) do
-                {1, _rows} ->
-                  debit_wallet(wallet, campaign, cost, milestone, reward)
+                case Repo.insert_all(
+                       AdvertisingBillingEventRecord,
+                       [
+                         %{
+                           user_id: user_id,
+                           campaign_id: campaign.id,
+                           kind: "ad_#{kind}",
+                           amount_microunits: -cost,
+                           visitor_hash: visitor_hash,
+                           event_day: day,
+                           inserted_at: now
+                         }
+                       ],
+                       on_conflict: :nothing
+                     ) do
+                  {1, _rows} ->
+                    {:ok, debit_wallet(wallet, campaign, cost, milestone, reward)}
 
-                {0, _rows} ->
-                  Repo.rollback(:duplicate)
-              end
+                  {0, _rows} ->
+                    {:error, :duplicate}
+                end
 
-            _unavailable ->
-              Repo.rollback(:not_available)
+              _unavailable ->
+                {:error, :not_available}
+            end
           end
-      end
-    end)
+        end,
+      mode: :immediate
+    )
     |> case do
       {:ok, result} -> result
       {:error, :duplicate} -> :duplicate

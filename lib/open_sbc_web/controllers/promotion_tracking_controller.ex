@@ -54,7 +54,8 @@ defmodule OpenSbcWeb.PromotionTrackingController do
                Date.utc_today(),
                viewer_id(conn)
              ) do
-          {:error, reason} when reason not in [:insufficient_balance, :not_found] ->
+          {:error, reason}
+          when reason not in [:insufficient_balance, :not_found, :not_available] ->
             send_resp(conn, :service_unavailable, "")
 
           _result ->
