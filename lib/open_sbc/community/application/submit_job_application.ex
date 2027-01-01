@@ -7,6 +7,7 @@ defmodule OpenSbc.Community.Application.SubmitJobApplication do
   alias OpenSbc.Mail.Domain.Message
   alias OpenSbc.Protection.Application.CheckRate
 
+  @applications_per_recipient_per_hour 3
   @applications_per_ip_per_hour 20
   @confirmation_lifetime_seconds 3600
 
@@ -16,6 +17,13 @@ defmodule OpenSbc.Community.Application.SubmitJobApplication do
          true <- job.ats_enabled || {:error, :not_enabled},
          true <- accepting? || {:error, :closed},
          {:ok, fields} <- JobApplication.validate_submission(params),
+         :ok <-
+           CheckRate.call(
+             "job-application-email",
+             hash("#{job.id}:#{fields.candidate_email}"),
+             @applications_per_recipient_per_hour,
+             3600
+           ),
          :ok <-
            CheckRate.call(
              "job-application-ip",
@@ -48,6 +56,8 @@ defmodule OpenSbc.Community.Application.SubmitJobApplication do
     digest = :crypto.hash(:sha256, token) |> Base.encode16(case: :lower)
     {:ok, token, digest}
   end
+
+  defp hash(value), do: :crypto.hash(:sha256, value) |> Base.encode16(case: :lower)
 
   defp deliver_confirmation(email, job_title, link, digest) do
     message = %Message{

@@ -176,6 +176,8 @@ defmodule OpenSbcWeb.JobApplicationTest do
     assert {:ok, :verification_sent} =
              SubmitJobApplication.call(Integer.to_string(job.id), params, client_ip, link_for)
 
+    token = Process.get(token_ref)
     Process.delete(token_ref)
+    token
   end
 end
