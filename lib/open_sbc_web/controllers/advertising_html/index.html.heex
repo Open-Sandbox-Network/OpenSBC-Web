@@ -97,7 +97,10 @@
         <strong>{target_label(campaign.target_type)}: {campaign.label}</strong>
         <.badge :if={campaign.suspended} tone="warning">Suspended by OpenSBC</.badge>
         <.badge
-          :if={campaign.active and not campaign.suspended and @billing_required and not @billing_available}
+          :if={
+            campaign.active and not campaign.suspended and @billing_required and
+              not @billing_available
+          }
           tone="warning"
         >
           Billing unavailable

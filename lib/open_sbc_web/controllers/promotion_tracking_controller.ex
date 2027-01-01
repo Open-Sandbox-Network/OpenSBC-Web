@@ -7,8 +7,8 @@ defmodule OpenSbcWeb.PromotionTrackingController do
   alias OpenSbc.Community.Domain.RecordId
   alias OpenSbcWeb.ClientAddress
 
-  @pixel <<71, 73, 70, 56, 57, 97, 1, 0, 1, 0, 128, 0, 0, 0, 0, 0, 255, 255, 255, 33, 249, 4,
-           1, 0, 0, 0, 0, 44, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 68, 1, 0, 59>>
+  @pixel <<71, 73, 70, 56, 57, 97, 1, 0, 1, 0, 128, 0, 0, 0, 0, 0, 255, 255, 255, 33, 249, 4, 1,
+           0, 0, 0, 0, 44, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 68, 1, 0, 59>>
 
   def view(conn, %{"id" => value}) do
     with {:ok, campaign_id} <- RecordId.parse(value) do
@@ -85,6 +85,7 @@ defmodule OpenSbcWeb.PromotionTrackingController do
 
     ip = ClientAddress.ip(conn)
     day = Date.utc_today() |> Date.to_iso8601()
+
     :crypto.mac(
       :hmac,
       :sha256,

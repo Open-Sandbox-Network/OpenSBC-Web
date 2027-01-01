@@ -78,8 +78,7 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
   def pause_for_advertiser(advertiser_id, campaign_id) do
     case Repo.update_all(
            from(c in AdCampaignRecord,
-             where:
-               c.id == ^campaign_id and c.advertiser_id == ^advertiser_id and c.active
+             where: c.id == ^campaign_id and c.advertiser_id == ^advertiser_id and c.active
            ),
            set: [active: false, updated_at: DateTime.utc_now(:second)]
          ) do
@@ -112,6 +111,7 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoCampaignRepository do
 
       sandbox ->
         sandbox_name = sandbox.name
+
         campaigns =
           from(c in AdCampaignRecord,
             left_join: j in JobRecord,

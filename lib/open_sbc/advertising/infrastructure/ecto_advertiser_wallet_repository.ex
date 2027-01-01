@@ -25,7 +25,9 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoAdvertiserWalletRepository do
   @impl true
   def balance(user_id) do
     case Repo.get_by(AdvertiserWalletRecord, user_id: user_id) do
-      nil -> %{balance_microunits: 0, total_spent_microunits: 0, milestone_credit_granted: false}
+      nil ->
+        %{balance_microunits: 0, total_spent_microunits: 0, milestone_credit_granted: false}
+
       wallet ->
         wallet
         |> Map.take([:balance_microunits, :total_spent_microunits, :milestone_credit_granted])
@@ -117,8 +119,8 @@ defmodule OpenSbc.Advertising.Infrastructure.EctoAdvertiserWalletRepository do
               _unavailable ->
                 {:error, :not_available}
             end
-          end
-        end,
+        end
+      end,
       mode: :immediate
     )
     |> case do

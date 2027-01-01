@@ -73,7 +73,9 @@ defmodule OpenSbc.Community.Application.SubmitJobApplication do
     }
 
     case SendMessage.call(message) do
-      :ok -> :ok
+      :ok ->
+        :ok
+
       {:error, _reason} ->
         JobApplicationRepository.impl().delete_pending(digest)
         {:error, :delivery_failed}

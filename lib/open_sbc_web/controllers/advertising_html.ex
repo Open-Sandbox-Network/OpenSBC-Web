@@ -17,6 +17,7 @@ defmodule OpenSbcWeb.AdvertisingHTML do
 
   def wallet_amount(microunits) when is_integer(microunits) do
     cents = div(microunits + 500, 1_000)
+
     "$#{div(cents, 100)}.#{cents |> rem(100) |> Integer.to_string() |> String.pad_leading(2, "0")}"
   end
 end

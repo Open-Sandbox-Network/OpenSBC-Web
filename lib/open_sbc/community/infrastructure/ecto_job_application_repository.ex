@@ -10,6 +10,7 @@ defmodule OpenSbc.Community.Infrastructure.EctoJobApplicationRepository do
     JobApplicationRecord,
     PendingJobApplicationRecord
   }
+
   alias OpenSbc.Directory.Infrastructure.SandboxRecord
   alias OpenSbc.FeatureFlags.Application.FeatureFlags
   alias OpenSbc.Repo

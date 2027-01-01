@@ -9,6 +9,7 @@ defmodule OpenSbcWeb.JobApplicationTest do
     JobRecord,
     PendingJobApplicationRecord
   }
+
   alias OpenSbc.Directory.Infrastructure.{OwnerRecord, SandboxRecord}
   alias OpenSbc.FeatureFlags.Infrastructure.FeatureFlagRecord
   alias OpenSbc.Repo

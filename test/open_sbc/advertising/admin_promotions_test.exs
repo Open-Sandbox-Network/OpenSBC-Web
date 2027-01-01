@@ -61,6 +61,7 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
   test "suspension survives owner pause and reactivation" do
     owner = Repo.insert!(%UserRecord{username: "sandbox-owner", password_hash: "test"})
     sandbox = Repo.insert!(%SandboxRecord{name: "Example", slug: "ad-example", published: true})
+
     Repo.insert!(%OwnerRecord{
       sandbox_id: sandbox.id,
       user_id: owner.id,
@@ -86,8 +87,10 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
     assert EctoCampaignRepository.featured("sandbox", 10) == []
     assert EctoCampaignRepository.featured_sandboxes(10) == []
     assert :ok = EctoCampaignRepository.pause(sandbox.id, campaign.id)
+
     assert {:ok, _id} =
              EctoCampaignRepository.create(sandbox.id, owner.id, "sandbox", sandbox.id)
+
     assert EctoCampaignRepository.featured("sandbox", 10) == []
     assert :ok = ManagePromotions.set_suspended(@admin, campaign.id, false)
     assert [%{title: "Example"}] = EctoCampaignRepository.featured("sandbox", 10)
@@ -96,6 +99,7 @@ defmodule OpenSbc.Advertising.AdminPromotionsTest do
   test "job and update campaigns are hidden while suspended" do
     owner = Repo.insert!(%UserRecord{username: "ad-owner", password_hash: "test"})
     sandbox = Repo.insert!(%SandboxRecord{name: "Example", slug: "ad-targets", published: true})
+
     Repo.insert!(%OwnerRecord{
       sandbox_id: sandbox.id,
       user_id: owner.id,

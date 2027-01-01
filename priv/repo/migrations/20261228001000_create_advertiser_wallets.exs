@@ -43,6 +43,7 @@ defmodule OpenSbc.Repo.Migrations.CreateAdvertiserWallets do
            ])
 
     create index(:advertising_billing_events, [:user_id, :kind])
+
     create index(
              :advertising_billing_events,
              [:event_day],

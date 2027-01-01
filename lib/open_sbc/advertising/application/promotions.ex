@@ -125,11 +125,13 @@ defmodule OpenSbc.Advertising.Application.Promotions do
       |> Enum.map(fn campaign ->
         label =
           Map.get(target_labels, {campaign.target_type, campaign.target_id}, "Unavailable item")
+
         Map.put(campaign, :label, label)
       end)
 
     billing_enabled? = StripeCheckout.billing_enabled?()
     billing_available? = StripeCheckout.available?()
+
     balance_available? =
       billing_available? and
         AdvertiserWallet.balance(viewer.id).balance_microunits >= @minimum_paid_balance
@@ -176,7 +178,7 @@ defmodule OpenSbc.Advertising.Application.Promotions do
 
     cond do
       StripeCheckout.billing_enabled?() and StripeCheckout.available?() and
-          state in [:trial, :on, :required, :payment_required] and
+        state in [:trial, :on, :required, :payment_required] and
           (state == :trial or
              AdvertiserWallet.balance(user_id).balance_microunits >= @minimum_paid_balance) ->
         :ok

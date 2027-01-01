@@ -34,26 +34,20 @@
       <article :for={ad <- @sponsored_ads} class="card stack stack--tight">
         <.badge tone="accent">Sponsored</.badge>
         <h3>
-          <a
-            href={
-              ~p"/advertising/#{ad.campaign_id}/click?token=#{OpenSbcWeb.PromotionTracking.token(
-                ad.campaign_id,
-                "click",
-                @tracking_visitor
-              )}"
-            }
-          >
+          <a href={
+            ~p"/advertising/#{ad.campaign_id}/click?token=#{OpenSbcWeb.PromotionTracking.token(ad.campaign_id,
+            "click",
+            @tracking_visitor)}"
+          }>
             {ad.title}
           </a>
         </h3>
         <img
           class="ad-view-pixel"
           src={
-            ~p"/advertising/#{ad.campaign_id}/view?token=#{OpenSbcWeb.PromotionTracking.token(
-              ad.campaign_id,
-              "view",
-              @tracking_visitor
-            )}"
+            ~p"/advertising/#{ad.campaign_id}/view?token=#{OpenSbcWeb.PromotionTracking.token(ad.campaign_id,
+            "view",
+            @tracking_visitor)}"
           }
           alt=""
           width="1"

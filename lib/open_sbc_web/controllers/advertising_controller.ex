@@ -13,7 +13,8 @@ defmodule OpenSbcWeb.AdvertisingController do
         conn
         |> maybe_checkout_flash(params)
         |> put_page(page_title: "Promote your sandbox · #{view.sandbox.name}", section: :index)
-        |> render(:index,
+        |> render(
+          :index,
           Map.merge(view, %{
             wallet: wallet,
             billing_available: StripeCheckout.available?(),

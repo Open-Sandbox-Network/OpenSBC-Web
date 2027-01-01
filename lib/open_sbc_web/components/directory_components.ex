@@ -66,11 +66,9 @@ defmodule OpenSbcWeb.DirectoryComponents do
         :if={@campaign_id}
         class="ad-view-pixel"
         src={
-          ~p"/advertising/#{@campaign_id}/view?token=#{OpenSbcWeb.PromotionTracking.token(
-            @campaign_id,
-            "view",
-            @tracking_visitor
-          )}"
+          ~p"/advertising/#{@campaign_id}/view?token=#{OpenSbcWeb.PromotionTracking.token(@campaign_id,
+          "view",
+          @tracking_visitor)}"
         }
         alt=""
         width="1"
@@ -87,6 +85,7 @@ defmodule OpenSbcWeb.DirectoryComponents do
   end
 
   def sandbox_row_path(slug, nil, _visitor), do: ~p"/sandboxes/#{slug}"
+
   def sandbox_row_path(_slug, campaign_id, visitor) do
     token = OpenSbcWeb.PromotionTracking.token(campaign_id, "click", visitor)
     ~p"/advertising/#{campaign_id}/click?token=#{token}"
