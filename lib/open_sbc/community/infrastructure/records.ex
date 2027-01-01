@@ -125,55 +125,6 @@ defmodule OpenSbc.Community.Infrastructure.JobApplicationRecord do
     timestamps()
   end
 
-  defmodule OpenSbc.Community.Infrastructure.PendingJobApplicationRecord do
-    @moduledoc false
-
-    use Ecto.Schema
-    import Ecto.Changeset
-
-    @timestamps_opts [type: :utc_datetime]
-
-    schema "pending_job_applications" do
-      field :candidate_name, :string
-      field :candidate_email, :string
-      field :resume_url, :string
-      field :portfolio_url, :string
-      field :cover_letter, :string
-      field :status, :string, default: "received"
-      field :token_digest, :string
-      field :expires_at, :utc_datetime
-
-      belongs_to :job, OpenSbc.Community.Infrastructure.JobRecord
-
-      timestamps()
-    end
-
-    def changeset(application, attributes) do
-      application
-      |> cast(attributes, [
-        :job_id,
-        :candidate_name,
-        :candidate_email,
-        :resume_url,
-        :portfolio_url,
-        :cover_letter,
-        :status,
-        :token_digest,
-        :expires_at
-      ])
-      |> validate_required([
-        :job_id,
-        :candidate_name,
-        :candidate_email,
-        :cover_letter,
-        :status,
-        :token_digest,
-        :expires_at
-      ])
-      |> unique_constraint(:token_digest)
-    end
-  end
-
   def changeset(application, attributes) do
     application
     |> cast(attributes, [
@@ -189,6 +140,55 @@ defmodule OpenSbc.Community.Infrastructure.JobApplicationRecord do
     |> unique_constraint(:candidate_email,
       name: :sandbox_job_applications_job_id_candidate_email_index
     )
+  end
+end
+
+defmodule OpenSbc.Community.Infrastructure.PendingJobApplicationRecord do
+  @moduledoc false
+
+  use Ecto.Schema
+  import Ecto.Changeset
+
+  @timestamps_opts [type: :utc_datetime]
+
+  schema "pending_job_applications" do
+    field :candidate_name, :string
+    field :candidate_email, :string
+    field :resume_url, :string
+    field :portfolio_url, :string
+    field :cover_letter, :string
+    field :status, :string, default: "received"
+    field :token_digest, :string
+    field :expires_at, :utc_datetime
+
+    belongs_to :job, OpenSbc.Community.Infrastructure.JobRecord
+
+    timestamps()
+  end
+
+  def changeset(application, attributes) do
+    application
+    |> cast(attributes, [
+      :job_id,
+      :candidate_name,
+      :candidate_email,
+      :resume_url,
+      :portfolio_url,
+      :cover_letter,
+      :status,
+      :token_digest,
+      :expires_at
+    ])
+    |> validate_required([
+      :job_id,
+      :candidate_name,
+      :candidate_email,
+      :cover_letter,
+      :status,
+      :token_digest,
+      :expires_at
+    ])
+    |> unique_constraint(:token_digest)
   end
 end
 
