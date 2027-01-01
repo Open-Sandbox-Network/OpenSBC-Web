@@ -5,22 +5,47 @@ defmodule OpenSbcWeb.JobHTML do
 
   import OpenSbcWeb.CommunityComponents
 
-  alias OpenSbc.Community.Domain.{Job, WebAddress}
+  alias OpenSbc.Community.Domain.{Job, JobApplication, WebAddress}
   alias OpenSbc.Input.Domain.Excerpt
   alias OpenSbcWeb.{Markdown, MediaUrls, SandboxComponents}
 
-  embed_templates "job_html/*"
+  embed_templates("job_html/*")
 
   @structured_description_length 5000
 
-  attr :form, Phoenix.HTML.Form, required: true
-  attr :action, :string, required: true
-  attr :method, :string, default: "post"
-  attr :submit_label, :string, required: true
-  attr :cancel_path, :string, required: true
+  attr(:form, Phoenix.HTML.Form, required: true)
+  attr(:action, :string, required: true)
+  attr(:method, :string, default: "post")
+  attr(:submit_label, :string, required: true)
+  attr(:cancel_path, :string, required: true)
+  attr(:ats_notice_visible, :boolean, required: true)
+  attr(:ats_available, :boolean, required: true)
+  attr(:legacy_application_retired, :boolean, required: true)
+  attr(:ats_schedule, :map, required: true)
 
   def job_form(assigns) do
     ~H"""
+    <aside :if={@ats_notice_visible} class="stack">
+      <.notice icon="info">
+        <p>
+          <strong>New: built-in applications</strong>
+          <span :if={@ats_schedule.launch_on}>
+            launch on {@ats_schedule.launch_on}. You can opt in then.
+          </span>
+          <span :if={!@ats_available and !@ats_schedule.launch_on}>
+            are not currently available.
+          </span>
+          <span :if={@ats_available and not @legacy_application_retired}>
+            are live. Opt in below.
+          </span>
+          <span :if={@legacy_application_retired}>are now required for all roles.</span>
+          <span :if={!@legacy_application_retired and @ats_schedule.retirement_on}>
+            Existing instructions stay available until {@ats_schedule.retirement_on}.
+          </span>
+        </p>
+      </.notice>
+    </aside>
+
     <.form for={@form} action={@action} method={@method} class="form">
       <fieldset class="fieldset">
         <legend>The role</legend>
@@ -76,14 +101,43 @@ defmodule OpenSbcWeb.JobHTML do
       <fieldset class="fieldset">
         <legend>Applying and pay</legend>
         <.input
+          :if={@ats_available and not @legacy_application_retired}
+          field={@form[:ats_enabled]}
+          type="checkbox"
+          label="Use the built-in application system"
+          hint="Adds a candidate form and private Applicants pipeline for sandbox managers."
+        />
+        <.input
+          :if={@legacy_application_retired}
+          field={@form[:ats_enabled]}
+          type="checkbox"
+          label="Use the built-in application system"
+          hint="ATS is required for every role; manual instructions are retired."
+          checked
+          disabled
+        />
+        <p :if={@ats_available and not @legacy_application_retired} class="muted">
+          When enabled, candidates can submit a resume link and cover note. After saving, use
+          “Review applicants” on the role page to manage stages and private notes.
+        </p>
+        <p :if={!@ats_available} class="muted">
+          <span :if={@ats_schedule.launch_on}>The ATS launches on {@ats_schedule.launch_on}.</span>
+          Candidates use the current application instructions.
+        </p>
+        <.input
+          :if={!@legacy_application_retired}
           field={@form[:application_method]}
           type="textarea"
-          label="How to apply"
-          hint="Where to send a message or an application. Markdown works here."
+          label="Application instructions"
+          hint="Used for the existing process, or as extra context with the ATS."
           rows="4"
           maxlength={Job.max_length(:application_method)}
-          required
+          optional
         />
+        <p :if={@legacy_application_retired} class="muted">
+          The old manual application instructions have been retired. Candidates apply through the
+          built-in form.
+        </p>
         <.input
           field={@form[:compensation_type]}
           type="select"
@@ -113,7 +167,49 @@ defmodule OpenSbcWeb.JobHTML do
     """
   end
 
-  def structured_data(job, sandbox, true) do
+  attr(:job_id, :integer, required: true)
+  attr(:application, :map, required: true)
+
+  def job_application_review(assigns) do
+    form =
+      Phoenix.Component.to_form(
+        %{
+          "status" => assigns.application.status,
+          "internal_notes" => assigns.application.internal_notes
+        },
+        as: :application,
+        id: "application-#{assigns.application.id}"
+      )
+
+    assigns = assign(assigns, :form, form)
+
+    ~H"""
+    <.form
+      for={@form}
+      action={~p"/jobs/#{@job_id}/applications/#{@application.id}"}
+      method="put"
+      class="form community-job-review"
+    >
+      <.input
+        field={@form[:status]}
+        type="select"
+        label="Stage"
+        options={JobApplication.stage_options()}
+      />
+      <.input
+        field={@form[:internal_notes]}
+        type="textarea"
+        label="Internal notes"
+        rows="3"
+        hint="Private to the hiring team."
+        optional
+      />
+      <.button type="submit" size="small">Save review</.button>
+    </.form>
+    """
+  end
+
+  def structured_data(job, sandbox, true, direct_apply?) do
     json_ld(
       without_blank_values(%{
         "@context" => "https://schema.org",
@@ -135,13 +231,13 @@ defmodule OpenSbcWeb.JobHTML do
           "@type" => "AdministrativeArea",
           "name" => "Worldwide"
         },
-        "directApply" => false,
+        "directApply" => direct_apply?,
         "url" => OpenSbcWeb.Endpoint.url() <> ~p"/jobs/#{job.id}"
       })
     )
   end
 
-  def structured_data(_job, _sandbox, _accepting), do: ""
+  def structured_data(_job, _sandbox, _accepting, _direct_apply?), do: ""
 
   def show_all_path(sandbox, true), do: ~p"/sandboxes/#{sandbox.slug}/jobs?#{%{show: "all"}}"
   def show_all_path(sandbox, false), do: ~p"/sandboxes/#{sandbox.slug}/jobs"

@@ -1,0 +1,139 @@
+<div class="container stack">
+  <.page_header title="Promote your sandbox">
+    <:breadcrumbs>
+      <li><a href={~p"/sandboxes/#{@sandbox.slug}"}>{@sandbox.name}</a></li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <p class="muted">
+    Promotions appear as sponsored listings on the Index, or in sponsored slots on the home page
+    and Jobs board. Each placement follows its scheduled release and trial window.
+  </p>
+
+  <section class="panel stack">
+    <h2>Advertising balance</h2>
+    <p class="muted">
+      Available credits: <strong>{wallet_amount(@wallet.balance_microunits)}</strong>
+    </p>
+    <p class="muted">
+      Promotion spend so far: {wallet_amount(@wallet.total_spent_microunits)}
+    </p>
+    <p :if={@wallet.milestone_credit_granted} class="muted">
+      Your one-time $50 advertising credit has been added.
+    </p>
+    <p class="muted">
+      Clicks cost $0.10 each and 1,000 views cost $1.00. Spend $50 on promotions to earn a
+      one-time $50 advertising credit.
+    </p>
+    <form
+      :if={@billing_available}
+      action={~p"/sandboxes/#{@sandbox.slug}/advertising/top-up"}
+      method="post"
+      class="form"
+    >
+      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+      <label class="field__label" for="advertising-top-up">Add credits</label>
+      <select id="advertising-top-up" name="amount_cents" class="input" required>
+        <option value="500">$5</option>
+        <option value="1000">$10</option>
+        <option value="2500">$25</option>
+        <option value="5000">$50</option>
+        <option value="10000">$100</option>
+        <option value="50000">$500</option>
+      </select>
+      <.button type="submit" variant="primary">Continue to Stripe Checkout</.button>
+    </form>
+    <p :if={!@billing_available} class="muted">
+      Advertising payments are unavailable until Stripe is configured and billing is enabled.
+    </p>
+  </section>
+
+  <section class="panel stack">
+    <h2>Release schedule</h2>
+    <dl class="definition-list">
+      <dt>Sandbox promotions</dt>
+      <dd>{feature_state(@states["sandbox"])}</dd>
+      <dt>Job promotions</dt>
+      <dd>{feature_state(@states["job"])}</dd>
+      <dt>Update promotions</dt>
+      <dd>{feature_state(@states["update"])}</dd>
+    </dl>
+    <p :if={:payment_required in Map.values(@states) and not @billing_available} class="muted">
+      The free trial has ended. Paid promotions are unavailable until Stripe is configured and
+      advertising_billing is enabled.
+    </p>
+    <p :if={:payment_required in Map.values(@states) and @billing_available} class="muted">
+      The free trial has ended. Add advertising credits to start or continue paid promotions.
+    </p>
+  </section>
+
+  <section :if={@targets != []} class="panel stack">
+    <h2>Start a promotion</h2>
+    <.form
+      for={%{}}
+      as={:campaign}
+      action={~p"/sandboxes/#{@sandbox.slug}/advertising"}
+      class="form"
+    >
+      <label class="input-label" for="campaign-target">Sandbox, job, or update</label>
+      <select id="campaign-target" name="campaign[target]" class="input" required>
+        <option value="">Choose an item</option>
+        <option
+          :for={target <- @targets}
+          value={"#{target.target_type}:#{target.target_id}"}
+        >
+          {target_label(target.target_type)}: {target.label}
+        </option>
+      </select>
+      <.button type="submit" variant="primary">Promote</.button>
+    </.form>
+  </section>
+
+  <section class="stack">
+    <h2>Current promotions</h2>
+    <p :if={@campaigns == []} class="muted">No promotions have been created.</p>
+    <article :for={campaign <- @campaigns} class="panel cluster cluster--spread">
+      <div>
+        <strong>{target_label(campaign.target_type)}: {campaign.label}</strong>
+        <.badge :if={campaign.suspended} tone="warning">Suspended by OpenSBC</.badge>
+        <.badge
+          :if={
+            campaign.active and not campaign.suspended and @billing_required and
+              not @billing_available
+          }
+          tone="warning"
+        >
+          Billing unavailable
+        </.badge>
+        <.badge
+          :if={
+            campaign.active and not campaign.suspended and @billing_available and
+              @wallet.balance_microunits < 100
+          }
+          tone="warning"
+        >
+          Out of credits
+        </.badge>
+        <.badge
+          :if={
+            campaign.active and not campaign.suspended and
+              (not @billing_required or
+                 (@billing_available and @wallet.balance_microunits >= 100))
+          }
+          tone="positive"
+        >
+          Active
+        </.badge>
+        <.badge :if={!campaign.active}>Paused</.badge>
+      </div>
+      <.action_button
+        :if={campaign.active}
+        action={~p"/sandboxes/#{@sandbox.slug}/advertising/#{campaign.id}"}
+        method="delete"
+        size="small"
+      >
+        Pause
+      </.action_button>
+    </article>
+  </section>
+</div>

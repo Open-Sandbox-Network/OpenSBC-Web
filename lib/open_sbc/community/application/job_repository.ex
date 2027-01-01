@@ -15,6 +15,7 @@ defmodule OpenSbc.Community.Application.JobRepository do
           compensation_type: String.t(),
           compensation_details: String.t() | nil,
           status: String.t(),
+          ats_enabled: boolean(),
           deadline: Date.t() | nil,
           closed_at: DateTime.t() | nil,
           inserted_at: DateTime.t(),

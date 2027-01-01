@@ -17,6 +17,10 @@ development_records_key = "8oKOkdV267uICqBwjNuKwamaU3n8iD55Cf9+06czrsY="
 
 config :open_sbc, :records_signing_key, development_records_key
 
+config :open_sbc, :stripe,
+  secret_key: System.get_env("STRIPE_SECRET_KEY"),
+  webhook_secret: System.get_env("STRIPE_WEBHOOK_SECRET")
+
 config :open_sbc, :discord,
   client_id: System.get_env("DISCORD_CLIENT_ID"),
   client_secret: System.get_env("DISCORD_CLIENT_SECRET")
@@ -40,6 +44,16 @@ config :open_sbc, :adapters, %{
   OpenSbc.Accounts.Application.SessionStore => OpenSbc.Accounts.Infrastructure.EctoSessionStore,
   OpenSbc.Accounts.Application.TwoFactorRepository =>
     OpenSbc.Accounts.Infrastructure.EctoTwoFactorRepository,
+  OpenSbc.FeatureFlags.Application.FeatureFlagRepository =>
+    OpenSbc.FeatureFlags.Infrastructure.EctoFeatureFlagRepository,
+  OpenSbc.Advertising.Application.CampaignRepository =>
+    OpenSbc.Advertising.Infrastructure.EctoCampaignRepository,
+  OpenSbc.Advertising.Application.WalletRepository =>
+    OpenSbc.Advertising.Infrastructure.EctoAdvertiserWalletRepository,
+  OpenSbc.Advertising.Application.HouseAdRepository =>
+    OpenSbc.Advertising.Infrastructure.EctoHouseAdRepository,
+  OpenSbc.Support.Application.SupportRepository =>
+    OpenSbc.Support.Infrastructure.EctoSupportRepository,
   OpenSbc.Community.Application.Admin.AdminContentReader =>
     OpenSbc.Community.Infrastructure.Admin.EctoAdminContentReader,
   OpenSbc.Community.Application.Admin.AdminSuggestionRepository =>
@@ -48,6 +62,10 @@ config :open_sbc, :adapters, %{
     OpenSbc.Community.Infrastructure.Comments.EctoCommentRepository,
   OpenSbc.Community.Application.JobRepository =>
     OpenSbc.Community.Infrastructure.EctoJobRepository,
+  OpenSbc.Community.Application.JobApplicationRepository =>
+    OpenSbc.Community.Infrastructure.EctoJobApplicationRepository,
+  OpenSbc.Community.Application.JobApplicationNoticeRepository =>
+    OpenSbc.Community.Infrastructure.EctoJobApplicationNoticeRepository,
   OpenSbc.Community.Application.ReactionRepository =>
     OpenSbc.Community.Infrastructure.EctoReactionRepository,
   OpenSbc.Community.Application.SitemapReader =>

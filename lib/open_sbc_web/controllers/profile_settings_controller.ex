@@ -83,11 +83,4 @@ defmodule OpenSbcWeb.ProfileSettingsController do
   end
 
   defp sandbox_id(_value), do: nil
-
-  defp redisplayable(submitted) do
-    Map.new(submitted, fn
-      {key, value} when is_binary(value) -> {key, value}
-      {key, _value} -> {key, ""}
-    end)
-  end
 end

@@ -36,7 +36,9 @@ defmodule OpenSbcWeb.Endpoint do
   plug Plug.Telemetry, event_prefix: [:phoenix, :endpoint]
 
   plug Plug.Parsers,
-    parsers: [:urlencoded, :multipart],
+    parsers: [:urlencoded, :multipart, :json],
+    json_decoder: Jason,
+    body_reader: {OpenSbcWeb.Plugs.StripeRawBodyReader, :read_body, []},
     pass: ["text/html", "application/x-www-form-urlencoded", "multipart/form-data"],
     length: 12_000_000
 

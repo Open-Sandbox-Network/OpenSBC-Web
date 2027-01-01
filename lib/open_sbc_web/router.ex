@@ -4,11 +4,13 @@ defmodule OpenSbcWeb.Router do
   pipeline :browser do
     plug :accepts, ["html"]
     plug :fetch_session
+    plug OpenSbcWeb.Plugs.PromotionTrackingVisitor
     plug :fetch_flash
     plug :protect_from_forgery
     plug OpenSbcWeb.Plugs.SecurityHeaders
     plug OpenSbcWeb.Plugs.PageContext
     plug OpenSbcWeb.Plugs.Viewer, :fetch
+    plug OpenSbcWeb.Plugs.CaptureSupportDiagnostics
     plug OpenSbcWeb.Plugs.SiteBanner
     plug :put_root_layout, html: {OpenSbcWeb.Layouts, :root}
   end
@@ -34,6 +36,10 @@ defmodule OpenSbcWeb.Router do
     plug :accepts, ["xml", "rss"]
   end
 
+  pipeline :stripe_webhook do
+    plug :accepts, ["json"]
+  end
+
   pipeline :signed_in do
     plug OpenSbcWeb.Plugs.Viewer, :require_signed_in
   end
@@ -56,6 +62,19 @@ defmodule OpenSbcWeb.Router do
     get "/updates.xml", FeedController, :updates
     get "/records.xml", FeedController, :records
     get "/sitemap.xml", FeedController, :sitemap
+  end
+
+  scope "/", OpenSbcWeb do
+    pipe_through :stripe_webhook
+
+    post "/stripe/webhook", StripeWebhookController, :create
+  end
+
+  scope "/", OpenSbcWeb do
+    pipe_through :browser
+
+    get "/advertising/:id/view", PromotionTrackingController, :view
+    get "/advertising/:id/click", PromotionTrackingController, :click
   end
 
   scope "/embed", OpenSbcWeb do
@@ -85,6 +104,17 @@ defmodule OpenSbcWeb.Router do
     pipe_through [:browser, :signed_in]
 
     get "/sandboxes/:slug/updates/new", UpdateController, :new
+    get "/sandboxes/:slug/advertising", AdvertisingController, :index
+    post "/sandboxes/:slug/advertising", AdvertisingController, :create
+    post "/sandboxes/:slug/advertising/top-up", AdvertisingController, :top_up
+    delete "/sandboxes/:slug/advertising/:id", AdvertisingController, :pause
+    get "/support/tickets/new", SupportController, :new
+    get "/support/queue", SupportController, :staff_queue
+    get "/support/tickets/:id/account", SupportController, :account
+    post "/support/tickets/:id/account-consent", SupportController, :account_consent
+    post "/support/tickets", SupportController, :create
+    post "/support/tickets/:id/replies", SupportController, :reply
+    post "/support/diagnostics", SupportController, :diagnostics_consent
   end
 
   scope "/", OpenSbcWeb do
@@ -95,6 +125,8 @@ defmodule OpenSbcWeb.Router do
     get "/community", PageController, :community
     get "/terms", PageController, :terms
     get "/privacy", PageController, :privacy
+    get "/support", SupportController, :index
+    get "/support/tickets/:id", SupportController, :show
     post "/theme", ThemeController, :update
 
     get "/index/leaderboard", LeaderboardController, :index
@@ -120,6 +152,10 @@ defmodule OpenSbcWeb.Router do
     get "/technologies/:slug", TechnologyController, :show
     get "/jobs", JobController, :index
     get "/jobs/:id", JobController, :show
+    get "/jobs/:id/applications", JobController, :applications
+    post "/jobs/:id/applications", JobController, :submit_application
+    get "/job-applications/confirm/:token", JobController, :confirm_application
+    put "/jobs/:id/applications/:application_id", JobController, :update_application
     get "/people", PeopleController, :index
     get "/users/:username", ProfileController, :show
 
@@ -324,6 +360,17 @@ defmodule OpenSbcWeb.Router do
     post "/banners", BannerController, :create
     put "/banners/:id", BannerController, :update
     delete "/banners/:id", BannerController, :delete
+    get "/support", OpenSbcWeb.SupportController, :staff_queue, alias: false
+    put "/support/:id", OpenSbcWeb.SupportController, :status, alias: false
+    get "/feature-flags", FeatureFlagController, :index
+    post "/feature-flags", FeatureFlagController, :create
+    put "/feature-flags/:id", FeatureFlagController, :update
+    get "/rollout", RolloutController, :index
+    put "/rollout", RolloutController, :update
+    get "/promotions", PromotionController, :index
+    post "/promotions/house", PromotionController, :create_house_ad
+    put "/promotions/house/:id", PromotionController, :update_house_ad
+    put "/promotions/campaigns/:id", PromotionController, :suspend
 
     get "/owner-content", OwnerContentController, :index
     put "/reviews/:id/featured", ReviewController, :toggle_featured

@@ -5,15 +5,17 @@ defmodule OpenSbc.Community.Application.PostJob do
   alias OpenSbc.Community.Application.{AuthorisePosting, JobRepository}
   alias OpenSbc.Community.Domain.{Job, SandboxAuthority}
   alias OpenSbc.Directory.Application.RecordOwnerActivity
+  alias OpenSbc.FeatureFlags.Application.FeatureFlags
 
   @spec call(String.t(), Viewer.t() | nil, map()) ::
           {:ok, %{sandbox: map(), job_id: pos_integer()}}
           | {:error, :not_found | :forbidden | :rate_limited | {:invalid, list()}}
   def call(slug, viewer, params) do
     now = DateTime.utc_now() |> DateTime.truncate(:second)
+    ats_state = FeatureFlags.state("ats_applications", now)
 
     with {:ok, sandbox} <- AuthorisePosting.call(slug, viewer),
-         {:ok, fields} <- Job.validate(params),
+         {:ok, fields} <- Job.validate(params, ats_state),
          :ok <- check_cooldown(sandbox.id, viewer.id, now),
          {:ok, job_id} <-
            JobRepository.impl().insert(

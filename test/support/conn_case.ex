@@ -19,4 +19,9 @@ defmodule OpenSbcWeb.ConnCase do
     OpenSbc.DataCase.setup_sandbox(tags)
     {:ok, conn: Phoenix.ConnTest.build_conn()}
   end
+
+  def sign_in(conn, user) do
+    {:ok, token} = OpenSbc.Accounts.Application.StartSession.call(user.id)
+    Plug.Test.init_test_session(conn, %{"session_token" => token})
+  end
 end

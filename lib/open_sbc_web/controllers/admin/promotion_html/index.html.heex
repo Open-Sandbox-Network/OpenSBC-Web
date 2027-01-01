@@ -1,0 +1,53 @@
+<.admin_shell current={:promotions} title="Promotions">
+  <section class="stack">
+    <h2>House promotions</h2>
+    <p class="muted">
+      Up to four active promotions appear per placement. The
+      <a href={~p"/admin/feature-flags"}>house_feature_ads schedule</a>
+      controls when they appear.
+    </p>
+    <article :for={ad <- @house_ads} class="panel stack">
+      <h3>{ad.title}</h3>
+      <.house_ad_form ad={ad} action={~p"/admin/promotions/house/#{ad.id}"} editing />
+    </article>
+    <section class="panel stack">
+      <h3>New house promotion</h3>
+      <.house_ad_form
+        ad={%{title: "", path: "", surface: "home", position: 0, active: true}}
+        action={~p"/admin/promotions/house"}
+      />
+    </section>
+  </section>
+
+  <section class="stack">
+    <h2>User campaigns</h2>
+    <p class="muted">
+      Suspending a campaign hides it even if its owner reactivates it. Reinstating it preserves
+      the owner's active or paused choice and does not bypass the promotion schedule.
+    </p>
+    <p :if={@campaigns == []} class="muted">No campaigns on this page.</p>
+    <article :for={campaign <- @campaigns} class="panel stack">
+      <h3>
+        <a :if={campaign.target_title && target_path(campaign)} href={target_path(campaign)}>{campaign.target_title}</a>
+        <span :if={!campaign.target_title}>Unavailable item</span>
+      </h3>
+      <p>{campaign.sandbox_name} · {campaign.target_type} · Campaign {campaign.id}</p>
+      <p>
+        {if campaign.active, do: "Owner: active", else: "Owner: paused"} · {if campaign.suspended,
+          do: "Suspended",
+          else: "Not suspended"}
+      </p>
+      <form action={~p"/admin/promotions/campaigns/#{campaign.id}"} method="post">
+        <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+        <input type="hidden" name="_method" value="put" />
+        <input type="hidden" name="suspended" value={to_string(!campaign.suspended)} />
+        <.button type="submit">{if campaign.suspended, do: "Reinstate", else: "Suspend"}</.button>
+      </form>
+    </article>
+    <nav class="cluster" aria-label="Campaign pages">
+      <a :if={@page > 1} href={~p"/admin/promotions?page=#{@page - 1}"}>Previous</a>
+      <span>Page {@page}</span>
+      <a :if={@has_next} href={~p"/admin/promotions?page=#{@page + 1}"}>Next</a>
+    </nav>
+  </section>
+</.admin_shell>

@@ -64,6 +64,9 @@
       <ul>
         <li><a href={~p"/platform"}>Platform</a></li>
         <li><a href={~p"/news"}>News</a></li>
+        <li :if={assigns[:support_portal_available] || assigns[:viewer]}>
+          <a href={~p"/support"}>Support portal</a>
+        </li>
         <li><a href={~p"/updates.xml"}>Sandbox updates feed</a></li>
         <li><a href={community_link(:source_url)} rel="noopener">Source code</a></li>
       </ul>

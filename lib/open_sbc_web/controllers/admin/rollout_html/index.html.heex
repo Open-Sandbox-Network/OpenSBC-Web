@@ -1,0 +1,33 @@
+<.admin_shell current={:rollout} title="Job feature guidance">
+  <p class="muted">
+    This controls the new-feature guidance on job forms. Times use ISO-8601 with a
+    UTC offset. House-ad timing is managed separately in <a href={~p"/admin/feature-flags"}>feature flags</a>;
+    changing this notice does not change the house-ad schedule.
+  </p>
+  <form action={~p"/admin/rollout"} method="post" class="form panel">
+    <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+    <input type="hidden" name="_method" value="put" />
+    <input type="hidden" name="notice[enabled]" value="false" />
+    <label class="choice">
+      <input type="checkbox" name="notice[enabled]" value="true" checked={@notice.enabled} />
+      <span>Show guidance during the scheduled window</span>
+    </label>
+    <label for="notice-start">Starts at (UTC)</label>
+    <input
+      id="notice-start"
+      class="input"
+      name="notice[visible_from]"
+      value={DateTime.to_iso8601(@notice.visible_from)}
+      required
+    />
+    <label for="notice-end">Ends at (UTC)</label>
+    <input
+      id="notice-end"
+      class="input"
+      name="notice[visible_until]"
+      value={DateTime.to_iso8601(@notice.visible_until)}
+      required
+    />
+    <.button type="submit">Save schedule</.button>
+  </form>
+</.admin_shell>

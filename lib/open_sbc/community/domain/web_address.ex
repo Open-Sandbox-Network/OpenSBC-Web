@@ -1,9 +1,9 @@
 defmodule OpenSbc.Community.Domain.WebAddress do
   @moduledoc false
 
-  @spec normalise(String.t(), pos_integer()) :: {:ok, String.t()} | :error
-  def normalise(value, max_length) when is_binary(value) do
-    with true <- byte_size(value) <= max_length,
+  @spec normalise(term(), pos_integer()) :: {:ok, String.t()} | :error
+  def normalise(value, max_length) do
+    with true <- is_binary(value) and byte_size(value) <= max_length,
          {:ok, %URI{scheme: scheme, host: host} = uri}
          when scheme in ["http", "https"] and is_binary(host) and host != "" <- URI.new(value),
          normalised = URI.to_string(uri),

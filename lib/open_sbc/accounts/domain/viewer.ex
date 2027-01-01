@@ -13,7 +13,7 @@ defmodule OpenSbc.Accounts.Domain.Viewer do
     listing_limit: nil
   ]
 
-  @type role :: :user | :admin | :owner
+  @type role :: :user | :support_agent | :admin | :owner
 
   @type t :: %__MODULE__{
           id: pos_integer(),
@@ -30,6 +30,10 @@ defmodule OpenSbc.Accounts.Domain.Viewer do
   def staff?(%__MODULE__{role: role}), do: role in [:admin, :owner]
   def staff?(nil), do: false
 
+  @spec support?(t() | nil) :: boolean()
+  def support?(%__MODULE__{role: role}), do: role in [:support_agent, :admin, :owner]
+  def support?(_viewer), do: false
+
   @spec owner?(t() | nil) :: boolean()
   def owner?(%__MODULE__{role: :owner}), do: true
   def owner?(_viewer), do: false
@@ -45,5 +49,6 @@ defmodule OpenSbc.Accounts.Domain.Viewer do
   @spec role_from_string(String.t()) :: role()
   def role_from_string("owner"), do: :owner
   def role_from_string("admin"), do: :admin
+  def role_from_string("support_agent"), do: :support_agent
   def role_from_string(_role), do: :user
 end

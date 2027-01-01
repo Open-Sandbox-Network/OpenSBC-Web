@@ -1,0 +1,33 @@
+<div class="container container--prose stack">
+  <.page_header title="Contact support">
+    <:breadcrumbs>
+      <li><a href={~p"/support"}>Support</a></li>
+    </:breadcrumbs>
+  </.page_header>
+
+  <.form for={@form} action={~p"/support/tickets"} class="form">
+    <.input field={@form[:subject]} label="Subject" maxlength="160" required />
+    <.input
+      field={@form[:description]}
+      type="textarea"
+      label="Describe the issue"
+      hint="Include what you expected, what happened, and the page where it occurred. Do not include passwords or private credentials."
+      rows="8"
+      maxlength="8000"
+      required
+    />
+    <.input
+      field={@form[:public]}
+      type="checkbox"
+      label="Make this ticket public and searchable"
+      hint="Public tickets can be read by anyone. Do not include personal or account details."
+    />
+    <.input
+      field={@form[:diagnostics_consent]}
+      type="checkbox"
+      label="Use my consented server-error diagnostics to suggest a likely cause"
+      hint="This uses only errors already recorded by OpenSBC. It does not turn on recording. You can enable server diagnostics in the support portal."
+    />
+    <.button type="submit" variant="primary">Create ticket</.button>
+  </.form>
+</div>

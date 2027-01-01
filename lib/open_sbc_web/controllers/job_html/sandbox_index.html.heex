@@ -13,6 +13,14 @@
         </nav>
         <.link_button
           :if={@can_post}
+          href={~p"/sandboxes/#{@sandbox.slug}/advertising"}
+          size="small"
+          variant="quiet"
+        >
+          Promote
+        </.link_button>
+        <.link_button
+          :if={@can_post}
           href={~p"/sandboxes/#{@sandbox.slug}/jobs/new"}
           variant="primary"
           size="small"

@@ -57,6 +57,13 @@ defmodule OpenSbcWeb.ControllerHelpers do
     )
   end
 
+  def redisplayable(submitted) do
+    Map.new(submitted, fn
+      {key, value} when is_binary(value) -> {key, value}
+      {key, _value} -> {key, ""}
+    end)
+  end
+
   def page_number(params) do
     with value when is_binary(value) <- Map.get(params, "page", "1"),
          {page, ""} when page >= 1 and page <= 10_000 <- Integer.parse(value) do

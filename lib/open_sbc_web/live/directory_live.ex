@@ -5,8 +5,10 @@ defmodule OpenSbcWeb.DirectoryLive do
 
   import OpenSbcWeb.DirectoryComponents
 
+  alias OpenSbc.Advertising.Application.Promotions
   alias OpenSbc.Directory.Application.SearchDirectory
   alias OpenSbc.Directory.Domain.DirectoryQuery
+  alias OpenSbc.FeatureFlags.Application.FeatureFlags
   alias OpenSbc.Site.Application.ShowActiveBanner
 
   @sort_options [
@@ -41,11 +43,15 @@ defmodule OpenSbcWeb.DirectoryLive do
   ]
 
   @impl true
-  def mount(_params, _session, socket) do
+  def mount(_params, session, socket) do
     {:ok,
      assign(socket,
+       tracking_visitor:
+         Map.get(session, "promotion_tracking_visitor") ||
+           Map.get(session, :promotion_tracking_visitor),
        section: :index,
        site_banner: ShowActiveBanner.call(),
+       support_portal_available: FeatureFlags.enabled?("support_portal"),
        page_title: "Index",
        page_description:
          "Sandbox communities and Roblox alternatives, rated and reviewed by players.",
@@ -62,10 +68,21 @@ defmodule OpenSbcWeb.DirectoryLive do
   def handle_params(params, uri, socket) do
     {:ok, result} = SearchDirectory.call(params)
 
+    sponsored_entries =
+      if DirectoryQuery.filtered?(result.query) do
+        []
+      else
+        Promotions.featured_sandboxes()
+      end
+
+    sponsored_ids = MapSet.new(sponsored_entries, & &1.entry.id)
+    entries = Enum.reject(result.entries, &MapSet.member?(sponsored_ids, &1.id))
+
     {:noreply,
      assign(socket,
        query: result.query,
-       entries: result.entries,
+       entries: entries,
+       sponsored_entries: sponsored_entries,
        total: result.total,
        has_more: result.has_more,
        technologies: result.technologies,

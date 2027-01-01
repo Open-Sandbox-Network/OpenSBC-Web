@@ -1,0 +1,80 @@
+<.admin_shell current={:feature_flags} title="Feature flags">
+  <p class="muted">
+    Configure release timing without code changes. Timestamps must include a UTC offset, such as <code>YYYY-MM-DDTHH:MM:SSZ</code>. Required dates continue to enforce mandatory features.
+  </p>
+  <p class="muted">
+    The support_portal flag controls public search and new tickets. Signed-in users can still
+    access their tickets and manage consent; support staff can still manage tickets.
+  </p>
+  <p class="muted">
+    Keep advertising_billing disabled until Stripe keys and the /stripe/webhook endpoint are
+    configured.
+  </p>
+
+  <section :for={flag <- @flags} class="panel stack">
+    <div class="cluster cluster--spread">
+      <div>
+        <h2>{flag.key}</h2>
+        <p class="subtle">Current state: {flag.state}</p>
+      </div>
+      <.badge tone={if effective_enabled?(flag), do: "positive", else: "warning"}>
+        {state_label(flag)}
+      </.badge>
+    </div>
+    <form action={~p"/admin/feature-flags/#{flag.key}"} method="post" class="form">
+      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+      <input type="hidden" name="_method" value="put" />
+      <input type="hidden" name="flag[enabled]" value="false" />
+      <label class="choice">
+        <input type="checkbox" name="flag[enabled]" value="true" checked={flag.enabled} />
+        <span>Enabled (a required date overrides this after it begins)</span>
+      </label>
+      <label class="field__label" for={"#{flag.key}-starts"}>Starts at (UTC)</label>
+      <input
+        id={"#{flag.key}-starts"}
+        class="input"
+        name="flag[starts_at]"
+        value={iso8601(flag.starts_at)}
+      />
+      <label class="field__label" for={"#{flag.key}-ends"}>Ends at (UTC)</label>
+      <input
+        id={"#{flag.key}-ends"}
+        class="input"
+        name="flag[ends_at]"
+        value={iso8601(flag.ends_at)}
+      />
+      <label class="field__label" for={"#{flag.key}-trial"}>Free trial ends at (UTC)</label>
+      <input
+        id={"#{flag.key}-trial"}
+        class="input"
+        name="flag[trial_until]"
+        value={iso8601(flag.trial_until)}
+      />
+      <label class="field__label" for={"#{flag.key}-required"}>Required from (UTC)</label>
+      <input
+        id={"#{flag.key}-required"}
+        class="input"
+        name="flag[required_at]"
+        value={iso8601(flag.required_at)}
+      />
+      <.button type="submit">Save schedule</.button>
+    </form>
+  </section>
+
+  <section class="panel stack">
+    <h2>Add a flag</h2>
+    <form action={~p"/admin/feature-flags"} method="post" class="form">
+      <input type="hidden" name="_csrf_token" value={get_csrf_token()} />
+      <input type="hidden" name="flag[enabled]" value="true" />
+      <label class="field__label" for="new-flag-key">Key</label>
+      <input id="new-flag-key" class="input" name="flag[key]" maxlength="64" required />
+      <label class="field__label" for="new-flag-start">Starts at (UTC)</label>
+      <input id="new-flag-start" class="input" name="flag[starts_at]" />
+      <label class="field__label" for="new-flag-trial">Free trial ends at (UTC)</label>
+      <input id="new-flag-trial" class="input" name="flag[trial_until]" />
+      <label class="field__label" for="new-flag-required">Required from (UTC)</label>
+      <input id="new-flag-required" class="input" name="flag[required_at]" />
+      <.button type="submit">Create feature flag</.button>
+    </form>
+  </section>
+</.admin_shell>

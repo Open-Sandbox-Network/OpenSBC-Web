@@ -15,6 +15,7 @@ defmodule OpenSbcWeb.Admin.UserHTML do
     ~H"""
     <.badge :if={@role == :owner} tone="accent">Owner</.badge>
     <.badge :if={@role == :admin} tone="accent">Administrator</.badge>
+    <.badge :if={@role == :support_agent} tone="accent">Support agent</.badge>
     """
   end
 

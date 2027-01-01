@@ -113,11 +113,22 @@
         <.link :if={filtered?(@query)} patch={~p"/index"}>Clear filters</.link>
       </div>
 
-      <ol :if={@entries != []} class="directory-list">
-        <.sandbox_row :for={entry <- @entries} entry={entry} />
+      <ol :if={@sponsored_entries != [] or @entries != []} class="directory-list">
+        <.sandbox_row
+          :for={promotion <- @sponsored_entries}
+          entry={promotion.entry}
+          campaign_id={promotion.campaign_id}
+          tracking_visitor={@tracking_visitor}
+          sponsored={true}
+        />
+        <.sandbox_row
+          :for={entry <- @entries}
+          entry={entry}
+          tracking_visitor={@tracking_visitor}
+        />
       </ol>
 
-      <.empty_state :if={@entries == []} title="No sandboxes match">
+      <.empty_state :if={@entries == [] and @sponsored_entries == []} title="No sandboxes match">
         <p>Try a shorter search or fewer filters.</p>
         <:action>
           <.link_button :if={filtered?(@query)} patch={~p"/index"}>Clear filters</.link_button>
